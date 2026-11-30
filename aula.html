@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clase gratuita · Milena Machado</title>
+<meta name="description" content="Registrate y accedé a la clase gratuita de Movimiento Directo con Milena Machado.">
+<meta name="theme-color" content="#14090F">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="preconnect" href="https://pdwooahpyustbqlrvlxz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ═══════════════════════════════════════════════════════════════
+     CLASE GRATUITA POR RUBRO (enlaces de ManyChat)
+       milenacmm.com/aula/nutricionista?origen=NUTRI
+       milenacmm.com/aula?origen=CLASE   → elige su rubro
+     1) se registra · 2) cuenta regresiva hasta el 27/12 · 3) la clase
+     ═══════════════════════════════════════════════════════════════ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55;min-height:100vh;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    --fondo:#14090F;--tinta:#FFF5F0;--suave:rgba(255,245,240,.72);--mudo:rgba(255,245,240,.45);
+    --linea:rgba(255,245,240,.12);--caja:rgba(255,245,240,.045);--oro:#FAC775;--oro2:#D4A356;--campo:rgba(255,245,240,.07);
+    background:radial-gradient(120% 60% at 50% 0%,#3A1220 0%,var(--fondo) 62%) fixed;background-color:var(--fondo);color:var(--tinta)}
+  .serif{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
+  button,input,select{font-family:inherit}
+  [hidden]{display:none !important}
+  .oro{color:var(--oro);font-style:italic}
+
+  .ancho{max-width:560px;margin:0 auto;padding:0 20px}
+  header{padding:22px 0 6px}
+  .marca{display:flex;align-items:center;gap:11px}
+  .marca-m{width:38px;height:38px;border-radius:10px;border:1px solid var(--oro2);display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;color:var(--oro)}
+  .marca-t{font-size:10.5px;letter-spacing:.24em;font-weight:600;line-height:1.5;color:var(--suave)}
+
+  main{padding:26px 0 60px}
+  .etiqueta{font-size:11px;letter-spacing:.22em;font-weight:700;color:var(--oro);margin-bottom:14px}
+  h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(36px,9vw,50px);line-height:1.04;margin-bottom:16px}
+  .lead{font-size:16.5px;color:var(--suave);margin-bottom:22px}
+  .lead b{color:var(--tinta)}
+
+  .foto{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+  .foto img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--oro2)}
+  .foto div{font-size:13.5px;color:var(--suave);line-height:1.4}
+  .foto b{display:block;color:var(--tinta);font-size:15px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-size:13.5px;
+    background:var(--caja);border:1px solid var(--linea);color:var(--tinta)}
+  .chip.vivo{border-color:rgba(255,95,110,.45);background:rgba(255,95,110,.09)}
+  .punto{width:8px;height:8px;border-radius:50%;background:#FF5F6E;box-shadow:0 0 0 0 rgba(255,95,110,.6);animation:late 1.8s infinite}
+  @keyframes late{0%{box-shadow:0 0 0 0 rgba(255,95,110,.55)}70%{box-shadow:0 0 0 9px rgba(255,95,110,0)}100%{box-shadow:0 0 0 0 rgba(255,95,110,0)}}
+
+  .tarjeta{padding:24px 20px;border-radius:22px;background:linear-gradient(160deg,rgba(255,245,240,.07),rgba(255,245,240,.025));
+    border:1px solid var(--linea);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .tarjeta h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:27px;line-height:1.1;margin-bottom:6px}
+  .tarjeta > p{font-size:14.5px;color:var(--suave);margin-bottom:18px}
+
+  .campo{display:block;margin-bottom:12px}
+  .campo span{display:block;font-size:10.5px;letter-spacing:.16em;font-weight:600;color:var(--mudo);margin-bottom:6px}
+  .campo input,.campo select{width:100%;padding:15px 16px;border-radius:12px;border:1px solid var(--linea);background:var(--campo);
+    color:var(--tinta);font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+  .campo select{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23D4A356' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center;padding-right:42px}
+  .campo select option{background:#1E0D15;color:#FFF5F0}
+  .campo input::placeholder{color:var(--mudo)}
+  .campo input:focus,.campo select:focus{border-color:var(--oro2);box-shadow:0 0 0 3px rgba(212,163,86,.2)}
+  .error{display:none;font-size:13px;color:#FF8090;background:rgba(255,128,144,.1);border:1px solid rgba(255,128,144,.3);
+    padding:10px 12px;border-radius:10px;margin-bottom:12px}
+  .error.ver{display:block}
+  .trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+  .boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;border:none;cursor:pointer;
+    padding:18px 24px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.14em;color:#3A1608;text-decoration:none;
+    background:linear-gradient(135deg,#F7CD7C,#DDA63F);box-shadow:0 10px 30px rgba(221,166,63,.35),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .18s,box-shadow .18s}
+  .boton:hover{transform:translateY(-2px)}
+  .boton:disabled{opacity:.6;cursor:wait;transform:none}
+  .boton.wa{background:linear-gradient(135deg,#5BE39A,#25B566);color:#06371A;box-shadow:0 10px 30px rgba(37,181,102,.3)}
+  .nota{font-size:12px;color:var(--mudo);text-align:center;margin-top:11px}
+
+  /* Cuenta regresiva */
+  .reloj{display:flex;gap:8px;margin:6px 0 20px}
+  .reloj div{flex:1;padding:12px 6px;border-radius:14px;text-align:center;background:var(--caja);border:1px solid var(--linea)}
+  .reloj b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:40px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;color:var(--oro)}
+  .reloj small{font-size:9.5px;letter-spacing:.16em;color:var(--mudo)}
+  .listo-ic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+    background:rgba(93,202,165,.15);border:1px solid rgba(93,202,165,.5);color:#5DCAA5}
+  .aviso{font-size:13.5px;color:var(--suave);padding:14px 16px;border-radius:14px;border:1px dashed var(--linea);margin-top:16px}
+  .aviso b{color:var(--tinta)}
+  .wa-zona{margin-top:16px}
+
+  /* La clase */
+  .video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--linea);margin-bottom:18px}
+  .video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .desc{font-size:15px;color:var(--suave);white-space:pre-line;margin-bottom:20px}
+
+  .cargando{min-height:60vh;display:flex;align-items:center;justify-content:center;color:var(--mudo);font-size:12px;letter-spacing:.2em}
+  footer{text-align:center;font-size:12px;color:var(--mudo);padding:0 0 30px}
+  footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="ancho">
+  <div class="marca"><div class="marca-m">M</div><div class="marca-t">MILENA<br>MACHADO</div></div>
+</header>
+
+<main class="ancho" id="app"><div class="cargando">CARGANDO…</div></main>
+
+<footer class="ancho">Creando Mentes Millonarias · <a href="/privacidad">Privacidad</a></footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+const CAP_URL = 'https://pdwooahpyustbqlrvlxz.supabase.co';
+const CAP_KEY = 'sb_publishable_3ED52aGMAAPuOTnFGRWM1Q_IHjmgmOp';
+const PAGINA = 'aula';                           // la fila en paginas_captura (registros y métricas)
+const LIBERA_DEF = '2026-12-27T00:00:00-03:00';  // por si la base no responde
+const VIVO_DEF = '2027-01-04T19:30:00-03:00';
+
+// Los mismos rubros que la página de captura y la pesquisa
+const RUBROS = {
+  'nutricionista':    { nombre: 'Nutricionista',               para: 'nutricionistas',               palabras: ['nutri', 'nutricionistas'] },
+  'abogada':          { nombre: 'Abogada',                     para: 'abogadas',                     palabras: ['abogado', 'abogadas'] },
+  'psicologa':        { nombre: 'Psicóloga',                   para: 'psicólogas',                   palabras: ['psico', 'psicologo', 'psicologas'] },
+  'arquitecta':       { nombre: 'Arquitecta',                  para: 'arquitectas',                  palabras: ['arqui', 'arquitecto', 'arquitectas'] },
+  'personal-trainer': { nombre: 'Personal trainer',            para: 'personal trainers',            palabras: ['trainer', 'personal', 'personaltrainer'] },
+  'estetica':         { nombre: 'Estética',                    para: 'profesionales de estética',    palabras: ['esteticista'] },
+  'contadora':        { nombre: 'Contadora',                   para: 'contadoras',                   palabras: ['conta', 'contador', 'contadoras'] },
+  'ingeniera':        { nombre: 'Ingeniera',                   para: 'ingenieras',                   palabras: ['inge', 'ingeniero', 'ingenieras'] },
+  'empresas':         { nombre: 'Dueña de empresa con equipo', para: 'dueñas de empresa con equipo', palabras: ['empresa', 'empresaria'] },
+  'estudiantes':      { nombre: 'Estudiante de último año',    para: 'estudiantes de último año',    palabras: ['estudiante'] }
+};
+const quitarTildes = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+function rubroDe(t){
+  const k = quitarTildes(t).toLowerCase().trim().replace(/[\s_]+/g, '-');
+  if(!k) return '';
+  if(RUBROS[k]) return k;
+  for(const r in RUBROS) if(RUBROS[r].palabras.includes(k) || RUBROS[r].palabras.includes(k.replace(/-/g, ''))) return r;
+  return '';
+}
+
+const PARAMS = new URLSearchParams(location.search);
+// /aula/nutricionista · /aula?rubro=NUTRI · /aula?origen=NUTRI
+const RUBRO_URL = (function(){
+  const m = location.pathname.match(/\/aula\/([^/?#]+)/i);
+  return rubroDe(decodeURIComponent(m ? m[1] : '') || PARAMS.get('rubro') || PARAMS.get('r') || '') || rubroDe(PARAMS.get('origen') || '');
+})();
+const ORIGEN = String(PARAMS.get('origen') || PARAMS.get('o') || '').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 30).toUpperCase();
+
+let RUBRO = RUBRO_URL;
+let YO = null;            // { nombre, email, whatsapp, rubro }
+let INFO = null;          // lo que devuelve aula_rubro
+let enviando = false;
+let reloj = null;
+
+const app = document.getElementById('app');
+const limpiar = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
+const FLECHA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICONO_WA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+const cabeceras = () => ({ apikey: CAP_KEY, Authorization: 'Bearer ' + CAP_KEY, 'Content-Type': 'application/json' });
+const para = () => RUBRO ? RUBROS[RUBRO].para : 'tu profesión';
+
+// ─── Fechas en hora de Paraguay ───
+const TZ = 'America/Asuncion';
+function partes(d){
+  const o = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(d)).forEach(p => { o[p.type] = p.value; });
+  return o;
+}
+const dia = d => { const p = partes(d); return p.day + '/' + p.month; };
+const hora = d => { const p = partes(d); return p.hour + ':' + p.minute; };
+const liberaEn = () => (INFO && INFO.libera_en) || LIBERA_DEF;
+const vivoEn = () => (INFO && INFO.vivo) || VIVO_DEF;
+function chipVivo(){
+  return '<span class="chip vivo"><span class="punto"></span>EN VIVO · ' + dia(vivoEn()) + ' a las ' + hora(vivoEn()) + ' (hora de Paraguay)</span>';
+}
+
+// ─── Lo que ya dejó en este celular ───
+function guardado(){
+  try{ return JSON.parse(localStorage.getItem('cmm_aula') || 'null'); }catch(e){ return null; }
+}
+function guardar(o){ try{ localStorage.setItem('cmm_aula', JSON.stringify(o)); }catch(e){} }
+
+async function consultar(){
+  try{
+    const r = await fetch(CAP_URL + '/rest/v1/rpc/aula_rubro', {
+      method: 'POST', headers: cabeceras(),
+      body: JSON.stringify({ p_rubro: RUBRO, p_email: YO ? YO.email : null })
+    });
+    const d = await r.json().catch(() => null);
+    if(r.ok && d && !d.error){ INFO = d; return d; }
+  }catch(e){}
+  return null;
+}
+
+// ═══ 1 · EL REGISTRO ═══════════════════════════════════════════════
+function pintarRegistro(){
+  const conSelector = !RUBRO_URL;
+  app.innerHTML =
+    '<div class="etiqueta">MOVIMIENTO DIRECTO · CLASE GRATUITA</div>' +
+    '<h1>Tu clase gratuita para <span class="oro" id="hPara">' + limpiar(para()) + '</span></h1>' +
+    '<p class="lead">Registrate en la plataforma y accedé a la clase gratuita. <b>Se libera el ' + dia(liberaEn()) + '</b>, y el <b>' +
+      dia(vivoEn()) + ' a las ' + hora(vivoEn()) + '</b> te espero en vivo.</p>' +
+    '<div class="chips"><span class="chip">🎁 Clase gratuita · se libera el ' + dia(liberaEn()) + '</span>' + chipVivo() + '</div>' +
+    '<div class="foto"><img src="/img/captura/milena-retrato.webp" alt="Milena Machado" width="58" height="58">' +
+      '<div><b>Milena Machado</b>Estrategia y posicionamiento para profesionales y empresas</div></div>' +
+    '<div class="tarjeta">' +
+      '<h2>Registrate gratis</h2>' +
+      '<p>Dejá tus datos y guardamos tu clase.</p>' +
+      '<form onsubmit="return registrar(event, this)" novalidate>' +
+        '<div class="error" role="alert"></div>' +
+        (conSelector
+          ? '<label class="campo"><span>¿A QUÉ TE DEDICÁS?</span><select name="rubro" onchange="elegirRubro(this.value)">' +
+              '<option value="">Elegí tu profesión</option>' +
+              Object.keys(RUBROS).map(k => '<option value="' + k + '"' + (k === RUBRO ? ' selected' : '') + '>' + limpiar(RUBROS[k].nombre) + '</option>').join('') +
+            '</select></label>'
+          : '') +
+        '<label class="campo"><span>TU NOMBRE</span><input name="nombre" autocomplete="given-name" placeholder="Cómo te llamás" maxlength="80"></label>' +
+        '<label class="campo"><span>TU WHATSAPP</span><input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0981 123 456" maxlength="25"></label>' +
+        '<label class="campo"><span>TU MEJOR EMAIL</span><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="vos@ejemplo.com" maxlength="120"></label>' +
+        '<input class="trampa" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<button class="boton" type="submit"><span>QUIERO MI CLASE GRATIS</span>' + FLECHA + '</button>' +
+        '<div class="nota">🔒 Gratis · Tus datos quedan solo con nosotros</div>' +
+      '</form>' +
+    '</div>';
+  const g = guardado();
+  const f = app.querySelector('form');
+  if(g && f){ f.nombre.value = g.nombre || ''; f.whatsapp.value = g.whatsapp || ''; f.email.value = g.email || ''; }
+}
+
+function elegirRubro(v){
+  RUBRO = rubroDe(v);
+  const h = document.getElementById('hPara');
+  if(h) h.textContent = para();
+}
+
+function deDonde(){
+  let campana = '';
+  try{
+    if(PARAMS.get('utm_source') || PARAMS.get('utm_campaign')) campana = [PARAMS.get('utm_source'), PARAMS.get('utm_medium'), PARAMS.get('utm_campaign')].filter(Boolean).join(' · ');
+    else if(PARAMS.get('fbclid')) campana = 'facebook · anuncio';
+  }catch(e){}
+  let ref = document.referrer || '';
+  const a = navigator.userAgent || '';
+  if(!ref || /milenacmm\.com/i.test(ref)){
+    if(/Instagram/i.test(a)) ref = 'instagram-app';
+    else if(/FBAN|FBAV|FB_IAB/i.test(a)) ref = 'facebook-app';
+    else if(ORIGEN) ref = 'manychat';
+  }
+  const disp = /iPad|Tablet/i.test(a) ? 'tablet' : /Mobi|Android|iPhone/i.test(a) ? 'celular' : 'computadora';
+  let vis = '';
+  try{ vis = localStorage.getItem('cmm_visitante') || ''; }catch(e){}
+  return { campana, referencia: ref, dispositivo: disp, visitante: vis };
+}
+
+async function registrar(ev, form){
+  ev.preventDefault();
+  if(enviando) return false;
+  const err = form.querySelector('.error');
+  const btn = form.querySelector('button[type=submit]');
+  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  err.classList.remove('ver');
+
+  const nombre = form.nombre.value.trim();
+  const whatsapp = form.whatsapp.value.trim();
+  const email = form.email.value.trim().toLowerCase();
+
+  if(form.sitio.value) return false;
+  if(!RUBRO){ ver('Elegí a qué te dedicás, así te damos la clase de tu profesión'); form.rubro && form.rubro.focus(); return false; }
+  if(nombre.length < 2){ ver('Poné tu nombre'); form.nombre.focus(); return false; }
+  if(whatsapp.replace(/\D/g, '').length < 7){ ver('Poné tu WhatsApp, así te avisamos cuando se libere'); form.whatsapp.focus(); return false; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email: parece que falta algo'); form.email.focus(); return false; }
+
+  enviando = true;
+  btn.disabled = true;
+  const txt = btn.querySelector('span');
+  txt.textContent = 'GUARDANDO…';
+  try{
+    const r = await fetch(CAP_URL + '/rest/v1/rpc/guardar_lead', {
+      method: 'POST', headers: cabeceras(),
+      body: JSON.stringify({ p_datos: Object.assign({ pagina: PAGINA, nombre, email, whatsapp, rubro: RUBRO, origen: ORIGEN }, deDonde()) })
+    });
+    const d = await r.json().catch(() => null);
+    if(!r.ok || !d || !d.exito) throw new Error((d && d.error) || 'No pudimos guardar tu registro. Probá de nuevo.');
+
+    try{ if(typeof pixelPersona === 'function') pixelPersona(email, nombre); }catch(e){}
+    try{ if(typeof pixel === 'function') pixel('Lead', { content_name: RUBRO, content_category: PAGINA, nicho: RUBRO, pieza: ORIGEN || '' }); }catch(e){}
+    try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Se registró (clase por rubro)', referencia: '' }); }catch(e){}
+
+    YO = { nombre, email, whatsapp, rubro: RUBRO };
+    guardar(YO);
+    // Que el enlace guardado ya sea el de su rubro
+    try{ if(!RUBRO_URL) history.replaceState(null, '', '/aula/' + RUBRO + location.search); }catch(e){}
+    await consultar();
+    if(INFO && !INFO.grupo && d.grupo) INFO.grupo = d.grupo;
+    seguir();
+  }catch(e){
+    ver(e.message || 'No pudimos guardar tu registro. Probá de nuevo.');
+    btn.disabled = false;
+    txt.textContent = 'QUIERO MI CLASE GRATIS';
+  }
+  enviando = false;
+  return false;
+}
+
+// ═══ 2 · LA ESPERA ═════════════════════════════════════════════════
+function seguir(){
+  if(INFO && INFO.lista) return pintarClase();
+  pintarEspera();
+}
+
+function pintarEspera(){
+  const nombre = YO && YO.nombre ? YO.nombre.split(' ')[0] : '';
+  const yaLiberada = INFO && INFO.liberada;     // ya es la fecha, pero falta subir el video
+  app.innerHTML =
+    '<div class="listo-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>' +
+    '<div class="etiqueta">' + (nombre ? '¡LISTO, ' + limpiar(nombre.toUpperCase()) + '!' : '¡ESTÁS REGISTRADA!') + '</div>' +
+    '<h1>Tu clase para <span class="oro">' + limpiar(para()) + '</span> ' +
+      (yaLiberada ? 'está por llegar' : 'se libera el ' + dia(liberaEn())) + '</h1>' +
+    (yaLiberada
+      ? '<p class="lead">Estamos terminando de subirla. Volvé a este mismo enlace en un rato: va a aparecer acá.</p>'
+      : '<p class="lead">El <b>' + dia(liberaEn()) + '</b> se abre sola en este mismo enlace. Faltan:</p>' +
+        '<div class="reloj" id="reloj"><div><b data-d>--</b><small>DÍAS</small></div><div><b data-h>--</b><small>HORAS</small></div>' +
+          '<div><b data-m>--</b><small>MIN</small></div><div><b data-s>--</b><small>SEG</small></div></div>') +
+    '<div class="chips">' + chipVivo() + '</div>' +
+    '<p class="lead" style="margin-bottom:0">Y el <b>' + dia(vivoEn()) + ' a las ' + hora(vivoEn()) + '</b> te espero en vivo en la clase de apertura de Movimiento Directo.</p>' +
+    (INFO && INFO.grupo
+      ? '<div class="wa-zona"><a class="boton wa" href="' + limpiar(INFO.grupo) + '" target="_blank" rel="noopener">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>' +
+        '<div class="nota">Ahí avisamos cuando se libera la clase y cuando empieza el vivo.</div></div>'
+      : '') +
+    '<div class="aviso">📌 <b>Guardá este enlace.</b> El ' + dia(liberaEn()) + ' entrás por acá y la clase ya va a estar.</div>';
+  if(!yaLiberada) arrancarReloj();
+}
+
+function arrancarReloj(){
+  clearInterval(reloj);
+  // Usamos la hora del servidor, por si el reloj del celular está corrido
+  const corrimiento = INFO && INFO.ahora ? new Date(INFO.ahora).getTime() - Date.now() : 0;
+  const fin = new Date(liberaEn()).getTime();
+  const el = document.getElementById('reloj');
+  const dos = n => String(n).padStart(2, '0');
+  let consultando = false;
+  async function tic(){
+    const falta = fin - (Date.now() + corrimiento);
+    if(falta <= 0){
+      clearInterval(reloj);
+      if(consultando) return;
+      consultando = true;
+      // Llegó la hora: pedimos la clase (y reintentamos si el servidor todavía no la abrió)
+      const d = await consultar();
+      consultando = false;
+      if(d && d.lista) return pintarClase();
+      if(d && d.liberada) return pintarEspera();
+      setTimeout(() => arrancarReloj(), 15000);
+      return;
+    }
+    const s = Math.floor(falta / 1000);
+    el.querySelector('[data-d]').textContent = Math.floor(s / 86400);
+    el.querySelector('[data-h]').textContent = dos(Math.floor(s % 86400 / 3600));
+    el.querySelector('[data-m]').textContent = dos(Math.floor(s % 3600 / 60));
+    el.querySelector('[data-s]').textContent = dos(s % 60);
+  }
+  tic();
+  reloj = setInterval(tic, 1000);
+}
+
+// ═══ 3 · LA CLASE ══════════════════════════════════════════════════
+function analizarVideo(url){
+  if(!url) return null;
+  const u = String(url).trim();
+  let m = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/);
+  if(m) return { tipo: 'iframe', src: 'https://www.youtube.com/embed/' + m[1] + '?rel=0&modestbranding=1&color=white' };
+  m = u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-z0-9]+))?/);
+  if(m) return { tipo: 'iframe', src: 'https://player.vimeo.com/video/' + m[1] + (m[2] ? '?h=' + m[2] : '') };
+  m = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+  if(m) return { tipo: 'iframe', src: 'https://drive.google.com/file/d/' + m[1] + '/preview' };
+  if(/^https:\/\/.+\.(mp4|webm|mov)(\?|$)/i.test(u)) return { tipo: 'archivo', src: u };
+  if(/^https:\/\//i.test(u)) return { tipo: 'iframe', src: u };
+  return null;
+}
+
+function pintarClase(){
+  clearInterval(reloj);
+  const v = analizarVideo(INFO.video);
+  app.innerHTML =
+    '<div class="etiqueta">MOVIMIENTO DIRECTO · CLASE GRATUITA</div>' +
+    '<h1>' + limpiar(INFO.titulo || ('Clase gratuita para ' + para())) + '</h1>' +
+    '<div class="video">' +
+      (v && v.tipo === 'archivo'
+        ? '<video src="' + limpiar(v.src) + '" controls playsinline preload="metadata"></video>'
+        : v ? '<iframe src="' + limpiar(v.src) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' : '') +
+    '</div>' +
+    (INFO.descripcion ? '<p class="desc">' + limpiar(INFO.descripcion) + '</p>' : '') +
+    '<div class="chips">' + chipVivo() + '</div>' +
+    '<p class="lead">El <b>' + dia(vivoEn()) + ' a las ' + hora(vivoEn()) + '</b> te espero en vivo en la clase de apertura de Movimiento Directo.</p>' +
+    (INFO.grupo
+      ? '<a class="boton wa" href="' + limpiar(INFO.grupo) + '" target="_blank" rel="noopener">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>'
+      : '');
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Vio la clase por rubro: ' + RUBRO, referencia: '' }); }catch(e){}
+}
+
+// ═══ ARRANQUE ══════════════════════════════════════════════════════
+(async function(){
+  const g = guardado();
+  // Ya se registró en este celular: va directo a su espera o a su clase
+  if(g && g.email){
+    YO = g;
+    if(!RUBRO) RUBRO = rubroDe(g.rubro || '');
+  }
+  if(RUBRO) await consultar();
+
+  if(YO && RUBRO && INFO && INFO.registrado){
+    // Si entró por el enlace de otro rubro, queda anotado también ese
+    if(RUBRO_URL && YO.rubro !== RUBRO_URL){ YO.rubro = RUBRO_URL; guardar(YO); }
+    if(!RUBRO_URL){ try{ history.replaceState(null, '', '/aula/' + RUBRO + location.search); }catch(e){} }
+    return seguir();
+  }
+  if(!RUBRO_URL && !(YO && YO.rubro)) RUBRO = '';
+  pintarRegistro();
+})();
+</script>
+<script src="/supabase-config.js" defer></script>
+</body>
+</html>

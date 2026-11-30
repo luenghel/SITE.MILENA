@@ -370,6 +370,9 @@ const CAP_SLUG = (function(){
   return (new URLSearchParams(location.search).get('p') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 })();
 
+// La clase gratuita por rubro tiene su propia página
+if(CAP_SLUG === 'aula') location.replace('/aula' + location.search);
+
 let PAG = null;
 let enviando = false;
 

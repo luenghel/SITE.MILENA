@@ -3986,6 +3986,14 @@ body{visibility:hidden}
         </div>
       </div>
 
+      <div class="pm-seccion" id="capAulasZona" style="display:none">
+        <div class="pm-cab"><div>
+          <h3 class="chart-title" style="margin-bottom:2px">🎬 Clases por rubro</h3>
+          <p class="chart-subtitle">Pegá el enlace del video de cada clase (YouTube, Vimeo, Google Drive o .mp4). Hasta la fecha nadie lo ve: ese día se libera solo.</p>
+        </div></div>
+        <div id="capAulas"></div>
+      </div>
+
       <div class="pm-seccion">
         <div class="pm-cab">
           <div>
@@ -7710,7 +7718,7 @@ body{visibility:hidden}
   let capEditando = null;      // id de la que se está editando · null = nueva
   let capPlantilla = 'a';
 
-  const enlaceCap = p => 'https://milenacmm.com/c/' + p.slug;
+  const enlaceCap = p => p.slug === 'aula' ? 'https://milenacmm.com/aula' : 'https://milenacmm.com/c/' + p.slug;
   // Los rubros de Movimiento Directo: clave (la de la pesquisa) · nombre · palabra de ManyChat
   const RUBROS_CAP = [
     ['nutricionista', 'Nutricionista', 'NUTRI'], ['abogada', 'Abogada', 'ABOGADA'], ['psicologa', 'Psicóloga', 'PSICO'],
@@ -7794,6 +7802,48 @@ body{visibility:hidden}
     }).join('');
   }
 
+  // ═══ CLASES POR RUBRO (página "aula") ═══
+  let aulasDatos = [];
+  async function cargarAulas(){
+    const cont = document.getElementById('capAulas');
+    cont.innerHTML = '<div class="met-vacio">Cargando…</div>';
+    const { data, error } = await sb.from('aulas_rubro').select('*').order('nombre');
+    if(error){ cont.innerHTML = '<div class="met-vacio">Falta correr el SQL de las clases por rubro (SQL-AULAS-RUBRO.sql).</div>'; return; }
+    aulasDatos = data || [];
+    const fechaLocal = d => { const x = new Date(d); const p = n => String(n).padStart(2, '0');
+      return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + 'T' + p(x.getHours()) + ':' + p(x.getMinutes()); };
+    cont.innerHTML = aulasDatos.map((r, i) =>
+      '<div class="pm-seccion" style="padding:14px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap">' +
+          '<b>' + esc(r.nombre) + '</b>' +
+          '<span style="font-size:12px;color:' + (r.video_url ? '#5DCAA5' : '#FAC775') + '">' + (r.video_url ? '✓ con video' : '⚠ falta el video') + '</span>' +
+        '</div>' +
+        '<input class="form-input" style="margin-bottom:8px" id="aulaTit' + i + '" placeholder="Título" value="' + esc(r.titulo || '') + '">' +
+        '<input class="form-input" style="margin-bottom:8px" id="aulaVid' + i + '" placeholder="https://youtu.be/… · https://vimeo.com/…" value="' + esc(r.video_url || '') + '">' +
+        '<textarea class="form-input" style="margin-bottom:8px;min-height:60px" id="aulaDesc' + i + '" placeholder="Texto debajo del video (opcional)">' + esc(r.descripcion || '') + '</textarea>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+          '<label style="font-size:12px;color:rgba(255,245,240,0.55)">Se libera</label>' +
+          '<input class="form-input" style="width:auto" type="datetime-local" id="aulaLib' + i + '" value="' + fechaLocal(r.libera_en) + '">' +
+          '<button class="btn-secondary" onclick="guardarAula(' + i + ')">Guardar</button>' +
+        '</div>' +
+      '</div>').join('');
+  }
+  async function guardarAula(i){
+    const r = aulasDatos[i]; if(!r) return;
+    const lib = document.getElementById('aulaLib' + i).value;
+    const cambios = {
+      titulo: document.getElementById('aulaTit' + i).value.trim() || null,
+      video_url: document.getElementById('aulaVid' + i).value.trim() || null,
+      descripcion: document.getElementById('aulaDesc' + i).value.trim() || null,
+      libera_en: lib ? new Date(lib).toISOString() : r.libera_en,
+      actualizado_en: new Date().toISOString()
+    };
+    const { error } = await sb.from('aulas_rubro').update(cambios).eq('rubro', r.rubro);
+    if(error){ mostrarToast('No se pudo guardar: ' + error.message, true); return; }
+    mostrarToast('✓ Clase de ' + r.nombre + ' guardada');
+    cargarAulas();
+  }
+
   function copiarTexto(t){
     navigator.clipboard.writeText(t)
       .then(() => mostrarToast('✓ Enlace copiado'))
@@ -7856,7 +7906,11 @@ body{visibility:hidden}
         '</div>').join('');
 
       const base = enlaceCap(p);
-      const enl = RUBROS_CAP.map(r => [r[2], r[1], base + '?rubro=' + r[0] + '&origen=' + r[2]])
+      const esAula = p.slug === 'aula';
+      const enl = esAula
+        ? RUBROS_CAP.map(r => [r[2], r[1], base + '/' + r[0] + '?origen=' + r[2]])
+            .concat([['CLASE', 'Elige su rubro', base + '?origen=CLASE'], ['METODO', 'Elige su rubro', base + '?origen=METODO']])
+        : RUBROS_CAP.map(r => [r[2], r[1], base + '?rubro=' + r[0] + '&origen=' + r[2]])
         .concat([['CLASE', 'Elige su rubro', base + '?origen=CLASE'], ['ACCESO', 'Elige su rubro', base + '?origen=ACCESO'],
                  ['METODO', 'Elige su rubro', base + '?origen=METODO'], ['BIO', 'Link.Yo / bio', base + '?origen=bio']]);
       document.getElementById('capEnlaces').innerHTML = enl.map(e =>
@@ -7866,6 +7920,9 @@ body{visibility:hidden}
           '<button class="pesq-accion" style="padding:6px 10px;font-size:11.5px" data-enlace="' + esc(e[2]) + '" onclick="copiarTexto(this.dataset.enlace)">Copiar</button>' +
         '</div>').join('');
     }
+
+    document.getElementById('capAulasZona').style.display = p.slug === 'aula' ? '' : 'none';
+    if(p.slug === 'aula') cargarAulas();
 
     const { data, error } = await sb.from('leads_captura').select('*')
       .eq('pagina_id', id).order('creado_en', { ascending: false }).limit(5000);

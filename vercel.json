@@ -88,6 +88,10 @@
     {
       "source": "/c/:slug",
       "destination": "/captura"
+    },
+    {
+      "source": "/aula/:rubro",
+      "destination": "/aula"
     }
   ],
   "redirects": [
