@@ -372,6 +372,7 @@ const CAP_SLUG = (function(){
 
 // La clase gratuita por rubro tiene su propia página
 if(CAP_SLUG === 'aula') location.replace('/aula' + location.search);
+if(/^md-/.test(CAP_SLUG)) location.replace('/md/' + CAP_SLUG.slice(3) + location.search);
 
 let PAG = null;
 let enviando = false;
@@ -731,6 +732,7 @@ async function registrar(ev, form){
     try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Se registró', referencia: '' }); }catch(e){}
 
     YO = { nombre, email, whatsapp };
+    try{ localStorage.setItem('cmm_lead', JSON.stringify({ nombre, email, whatsapp })); }catch(e){}
     mostrarGracias(nombre, d.grupo || PAG.grupo_whatsapp || '');
   }catch(e){
     ver(e.message || 'No pudimos guardar tu registro. Probá de nuevo.');

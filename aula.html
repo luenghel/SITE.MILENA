@@ -185,9 +185,14 @@ function chipVivo(){
 
 // ─── Lo que ya dejó en este celular ───
 function guardado(){
-  try{ return JSON.parse(localStorage.getItem('cmm_aula') || 'null'); }catch(e){ return null; }
+  try{ const g = JSON.parse(localStorage.getItem('cmm_aula') || 'null'); if(g && g.email) return g; }catch(e){}
+  try{ const g = JSON.parse(localStorage.getItem('cmm_lead') || 'null'); if(g && g.email) return g; }catch(e){}   // se registró en otra página
+  return null;
 }
-function guardar(o){ try{ localStorage.setItem('cmm_aula', JSON.stringify(o)); }catch(e){} }
+function guardar(o){
+  try{ localStorage.setItem('cmm_aula', JSON.stringify(o)); }catch(e){}
+  try{ localStorage.setItem('cmm_lead', JSON.stringify({ nombre: o.nombre, email: o.email, whatsapp: o.whatsapp })); }catch(e){}
+}
 
 async function consultar(){
   try{
@@ -420,6 +425,11 @@ function pintarClase(){
   if(YO && RUBRO && INFO && INFO.registrado){
     // Si entró por el enlace de otro rubro, queda anotado también ese
     if(RUBRO_URL && YO.rubro !== RUBRO_URL){ YO.rubro = RUBRO_URL; guardar(YO); }
+    // Anotamos que entró por este enlace (rubro y palabra de ManyChat), sin pedirle nada
+    try{
+      fetch(CAP_URL + '/rest/v1/rpc/guardar_lead', { method: 'POST', headers: cabeceras(),
+        body: JSON.stringify({ p_datos: Object.assign({ pagina: PAGINA, nombre: YO.nombre || '', email: YO.email, whatsapp: YO.whatsapp || '', rubro: RUBRO, origen: ORIGEN }, deDonde()) }) }).catch(() => {});
+    }catch(e){}
     if(!RUBRO_URL){ try{ history.replaceState(null, '', '/aula/' + RUBRO + location.search); }catch(e){} }
     return seguir();
   }

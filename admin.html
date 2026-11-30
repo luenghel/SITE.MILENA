@@ -3986,6 +3986,14 @@ body{visibility:hidden}
         </div>
       </div>
 
+      <div class="pm-seccion" id="capMdZona" style="display:none">
+        <div class="pm-cab"><div>
+          <h3 class="chart-title" style="margin-bottom:2px">🔗 Contenido y fechas</h3>
+          <p class="chart-subtitle">Hasta la fecha de apertura la gente ve "Muy pronto" con la cuenta regresiva. Ese día aparece solo, sin cambiar el enlace.</p>
+        </div></div>
+        <div id="capMd"></div>
+      </div>
+
       <div class="pm-seccion" id="capAulasZona" style="display:none">
         <div class="pm-cab"><div>
           <h3 class="chart-title" style="margin-bottom:2px">🎬 Clases por rubro</h3>
@@ -7718,7 +7726,8 @@ body{visibility:hidden}
   let capEditando = null;      // id de la que se está editando · null = nueva
   let capPlantilla = 'a';
 
-  const enlaceCap = p => p.slug === 'aula' ? 'https://milenacmm.com/aula' : 'https://milenacmm.com/c/' + p.slug;
+  const enlaceCap = p => p.slug === 'aula' ? 'https://milenacmm.com/aula'
+    : /^md-/.test(p.slug) ? 'https://milenacmm.com/md/' + p.slug.slice(3) : 'https://milenacmm.com/c/' + p.slug;
   // Los rubros de Movimiento Directo: clave (la de la pesquisa) · nombre · palabra de ManyChat
   const RUBROS_CAP = [
     ['nutricionista', 'Nutricionista', 'NUTRI'], ['abogada', 'Abogada', 'ABOGADA'], ['psicologa', 'Psicóloga', 'PSICO'],
@@ -7800,6 +7809,46 @@ body{visibility:hidden}
         '</div>' +
       '</div>';
     }).join('');
+  }
+
+  // ═══ CONTENIDOS MD (vivo · parte2 · cmm) ═══
+  let mdDato = null;
+  const fechaInput = d => { if(!d) return ''; const x = new Date(d); const p = n => String(n).padStart(2, '0');
+    return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + 'T' + p(x.getHours()) + ':' + p(x.getMinutes()); };
+  async function cargarMd(slug){
+    const cont = document.getElementById('capMd');
+    cont.innerHTML = '<div class="met-vacio">Cargando…</div>';
+    const { data, error } = await sb.from('contenidos_md').select('*').eq('slug', slug).maybeSingle();
+    if(error || !data){ cont.innerHTML = '<div class="met-vacio">Falta correr el SQL de los enlaces MD (SQL-MD-ACCESOS.sql).</div>'; return; }
+    mdDato = data;
+    const etiquetaUrl = { vivo: 'Link del vivo (Zoom / YouTube)', parte2: 'Video de la parte 2 (YouTube, Vimeo, Drive o .mp4)', cmm: 'Link del carrito / página de inscripción' }[slug] || 'Link';
+    const campo = (lab, html) => '<label style="display:block;margin-bottom:10px"><span style="display:block;font-size:12px;color:rgba(255,245,240,0.55);margin-bottom:4px">' + lab + '</span>' + html + '</label>';
+    cont.innerHTML =
+      '<div style="font-size:12.5px;margin-bottom:10px;color:' + (data.url ? '#5DCAA5' : '#FAC775') + '">' + (data.url ? '✓ Link cargado' : '⚠ Falta el link') + '</div>' +
+      campo(etiquetaUrl, '<input class="form-input" id="mdUrl" placeholder="https://…" value="' + esc(data.url || '') + '">') +
+      campo('Título cuando se abre', '<input class="form-input" id="mdTit" value="' + esc(data.titulo || '') + '">') +
+      campo('Texto (opcional)', '<textarea class="form-input" id="mdTxt" style="min-height:60px">' + esc(data.texto || '') + '</textarea>') +
+      campo('Se abre', '<input class="form-input" style="width:auto" type="datetime-local" id="mdLib" value="' + fechaInput(data.libera_en) + '">') +
+      (slug === 'cmm'
+        ? campo('Cierra (después dice "inscripciones cerradas")', '<input class="form-input" style="width:auto" type="datetime-local" id="mdCie" value="' + fechaInput(data.cierra_en) + '">') +
+          campo('Aviso del bono', '<input class="form-input" id="mdBono" value="' + esc(data.bono_texto || '') + '">') +
+          campo('El aviso del bono se ve hasta', '<input class="form-input" style="width:auto" type="datetime-local" id="mdBonoH" value="' + fechaInput(data.bono_hasta) + '">')
+        : '') +
+      '<button class="btn-secondary" onclick="guardarMd()">Guardar</button>';
+  }
+  async function guardarMd(){
+    if(!mdDato) return;
+    const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : null; };
+    const fecha = id => { const v = val(id); return v ? new Date(v).toISOString() : null; };
+    const cambios = {
+      url: val('mdUrl') || null, titulo: val('mdTit') || null, texto: val('mdTxt') || null,
+      libera_en: fecha('mdLib') || mdDato.libera_en, actualizado_en: new Date().toISOString()
+    };
+    if(mdDato.slug === 'cmm'){ cambios.cierra_en = fecha('mdCie'); cambios.bono_texto = val('mdBono') || null; cambios.bono_hasta = fecha('mdBonoH'); }
+    const { error } = await sb.from('contenidos_md').update(cambios).eq('slug', mdDato.slug);
+    if(error){ mostrarToast('No se pudo guardar: ' + error.message, true); return; }
+    mostrarToast('✓ Guardado');
+    cargarMd(mdDato.slug);
   }
 
   // ═══ CLASES POR RUBRO (página "aula") ═══
@@ -7907,7 +7956,10 @@ body{visibility:hidden}
 
       const base = enlaceCap(p);
       const esAula = p.slug === 'aula';
-      const enl = esAula
+      const esMd = /^md-/.test(p.slug);
+      const enl = esMd
+        ? [[p.slug.slice(3).toUpperCase(), 'ManyChat', base + '?origen=' + p.slug.slice(3).toUpperCase()]]
+        : esAula
         ? RUBROS_CAP.map(r => [r[2], r[1], base + '/' + r[0] + '?origen=' + r[2]])
             .concat([['CLASE', 'Elige su rubro', base + '?origen=CLASE'], ['METODO', 'Elige su rubro', base + '?origen=METODO']])
         : RUBROS_CAP.map(r => [r[2], r[1], base + '?rubro=' + r[0] + '&origen=' + r[2]])
@@ -7923,6 +7975,8 @@ body{visibility:hidden}
 
     document.getElementById('capAulasZona').style.display = p.slug === 'aula' ? '' : 'none';
     if(p.slug === 'aula') cargarAulas();
+    document.getElementById('capMdZona').style.display = /^md-/.test(p.slug) ? '' : 'none';
+    if(/^md-/.test(p.slug)) cargarMd(p.slug.slice(3));
 
     const { data, error } = await sb.from('leads_captura').select('*')
       .eq('pagina_id', id).order('creado_en', { ascending: false }).limit(5000);

@@ -92,6 +92,10 @@
     {
       "source": "/aula/:rubro",
       "destination": "/aula"
+    },
+    {
+      "source": "/md/:slug",
+      "destination": "/md"
     }
   ],
   "redirects": [
