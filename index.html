@@ -582,6 +582,22 @@
     .sumate-tit{font-size:24px}
     .sumate-campo{font-size:16px}
   }
+
+  /* ═══ Flechas de las filas (solo computadora) ═══ */
+  .con-flechas{position:relative}
+  .fila-flecha{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:42px;height:42px;border-radius:50%;
+    background:rgba(14,5,9,0.88);border:0.5px solid rgba(255,245,240,0.25);color:#FFF5F0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:20;
+    opacity:0.9;transition:opacity .25s,background .25s,color .25s,border-color .25s;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,0.45)
+  }
+  .fila-flecha:hover{opacity:1;background:rgba(212,163,86,0.92);color:#2E0C05;border-color:#FAC775}
+  .fila-flecha.izq{left:-8px}
+  .fila-flecha.der{right:-8px}
+  .fila-flecha.oculta{opacity:0 !important;visibility:hidden;pointer-events:none}
+  @media (max-width:900px), (hover:none){ .fila-flecha{display:none} }
 </style>
 </head>
 <body>
@@ -919,6 +935,52 @@
     }
   }
 
+  // ═══ Flechas para mover las filas hacia el costado en computadora ═══
+  function conectarFlechasFilas(){
+    document.querySelectorAll('.scroll-row, .vertical-scroll').forEach(function(scroll){
+      if(scroll.dataset.flechas) return;
+      scroll.dataset.flechas = '1';
+      const caja = scroll.parentElement;
+      caja.classList.add('con-flechas');
+      const svgI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+      const svgD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+      const izq = document.createElement('button');
+      izq.type = 'button'; izq.className = 'fila-flecha izq oculta'; izq.setAttribute('aria-label', 'Anterior'); izq.innerHTML = svgI;
+      const der = document.createElement('button');
+      der.type = 'button'; der.className = 'fila-flecha der'; der.setAttribute('aria-label', 'Siguiente'); der.innerHTML = svgD;
+      caja.appendChild(izq); caja.appendChild(der);
+
+      // La flecha va a la altura de las tarjetas, no del título
+      function ubicar(){
+        const r = scroll.getBoundingClientRect(), p = caja.getBoundingClientRect();
+        const y = (r.top - p.top) + r.height / 2;
+        izq.style.top = der.style.top = y + 'px';
+      }
+      function mover(dir){
+        const tarjeta = scroll.querySelector('a, .vertical-card');
+        const paso = tarjeta ? tarjeta.getBoundingClientRect().width + 16 : 280;
+        const entran = Math.max(1, Math.floor((scroll.clientWidth - 80) / paso));
+        const max = scroll.scrollWidth - scroll.clientWidth;
+        scroll.scrollTo({ left: Math.max(0, Math.min(max, scroll.scrollLeft + dir * entran * paso)), behavior: 'smooth' });
+      }
+      function revisar(){
+        const max = scroll.scrollWidth - scroll.clientWidth;
+        izq.classList.toggle('oculta', scroll.scrollLeft <= 4);
+        der.classList.toggle('oculta', max <= 4 || scroll.scrollLeft >= max - 4);
+        ubicar();
+      }
+      izq.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); mover(-1); });
+      der.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); mover(1); });
+      scroll.addEventListener('scroll', revisar, { passive: true });
+      window.addEventListener('resize', revisar);
+      window.addEventListener('load', revisar);
+      if(window.ResizeObserver){ const ro = new ResizeObserver(revisar); ro.observe(scroll); if(scroll.firstElementChild) ro.observe(scroll.firstElementChild); }
+      requestAnimationFrame(revisar);
+      setTimeout(revisar, 700);
+      revisar();
+    });
+  }
+
   function renderCarruselVertical(slides) {
     const scroll = document.getElementById('carruselVerticalScroll');
     scroll.innerHTML = slides.map(s => {
@@ -926,6 +988,7 @@
       const titulo = s.titulo ? `<div class="vertical-card-overlay"><div class="vertical-card-title">${s.titulo}</div></div>` : '';
       return `<a href="${link}" class="vertical-card" style="background-image:url('${s.imagen_url}')">${titulo}</a>`;
     }).join('');
+    conectarFlechasFilas();
   }
 
   // Cuánto falta para que salga, cortito para el chip
@@ -1211,6 +1274,7 @@
       }
 
       cont.innerHTML = html;
+      conectarFlechasFilas();
     }
   }, 50);
 })();
