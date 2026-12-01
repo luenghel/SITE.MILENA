@@ -9,7 +9,9 @@
   const BONOS = {
     cmm:                { img: '/img/bonos/cmm.webp',                alt: 'Clase en vivo gratuita · Jornada de una profesional con más facturación y crecimiento · 04/01 19:30' },
     stories:            { img: '/img/bonos/stories.webp',            alt: 'Bono de CMM: Stories que Conectan y Venden' },
-    presetsmillonarios: { img: '/img/bonos/presetsmillonarios.webp', alt: 'Bono de CMM: Presets Millonarios' }
+    presetsmillonarios: { img: '/img/bonos/presetsmillonarios.webp', alt: 'Bono de CMM: Presets Millonarios' },
+    mentoriaonline:     { img: '/img/bonos/mentoriaonline.webp',     alt: 'Incluido en CMM: Clases en vivo, 6 clases de acompañamiento' },
+    luenyofinanciero:   { img: '/img/bonos/luenyofinanciero.webp',   alt: 'Bono de CMM del 04/01 al 07/01: Ecosistema Financiero' }
   };
 
   function slugDe(href){
