@@ -1,4 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════
+﻿// ═══════════════════════════════════════════════════════════════════
 // SERVICE WORKER
 //
 // Es lo que convierte el sitio en app: lo hace abrir rápido,
@@ -8,7 +8,7 @@
 //    Eso le avisa a los celulares que hay algo nuevo.
 // ═══════════════════════════════════════════════════════════════════
 
-const VERSION = 'cmm-v30';
+const VERSION = 'cmm-v31';
 
 // Lo que guardamos para que abra al instante
 const BASICOS = [

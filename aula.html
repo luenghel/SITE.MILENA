@@ -97,6 +97,20 @@
   .aviso b{color:var(--tinta)}
   .wa-zona{margin-top:16px}
 
+  /* Contraseña y cuenta en la comunidad */
+  .pass{position:relative}
+  .pass input{padding-right:64px !important}
+  .pass button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--oro);font-size:12.5px;cursor:pointer;padding:8px}
+  .reglas{font-size:12px;color:var(--mudo);margin:-4px 0 12px;line-height:1.45}
+  .reglas.mal{color:#FF8090}
+  .mini{display:block;margin-top:12px;font-size:13px;color:var(--mudo);text-align:center}
+  .mini a,.mini button{color:var(--oro);background:none;border:none;font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+  .cuenta{font-size:13.5px;color:var(--suave);padding:14px 16px;border-radius:14px;margin-top:16px;
+    background:rgba(93,202,165,.08);border:1px solid rgba(93,202,165,.35)}
+  .cuenta.falta{background:var(--caja);border:1px solid var(--linea)}
+  .cuenta b{color:var(--tinta)}
+  .cuenta a{color:var(--oro);font-weight:600}
+
   /* La clase */
   .video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--linea);margin-bottom:18px}
   .video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -220,7 +234,7 @@ function pintarRegistro(){
       '<div><b>Milena Machado</b>Estrategia y posicionamiento para profesionales y empresas</div></div>' +
     '<div class="tarjeta">' +
       '<h2>Registrate gratis</h2>' +
-      '<p>Dejá tus datos y guardamos tu clase.</p>' +
+      '<p>Dejá tus datos y creá tu contraseña: así quedás registrada en la comunidad y guardamos tu clase.</p>' +
       '<form onsubmit="return registrar(event, this)" novalidate>' +
         '<div class="error" role="alert"></div>' +
         (conSelector
@@ -232,9 +246,14 @@ function pintarRegistro(){
         '<label class="campo"><span>TU NOMBRE</span><input name="nombre" autocomplete="given-name" placeholder="Cómo te llamás" maxlength="80"></label>' +
         '<label class="campo"><span>TU WHATSAPP</span><input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0981 123 456" maxlength="25"></label>' +
         '<label class="campo"><span>TU MEJOR EMAIL</span><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="vos@ejemplo.com" maxlength="120"></label>' +
+        '<label class="campo"><span>CREÁ TU CONTRASEÑA</span><div class="pass">' +
+          '<input name="pass" id="aPass" type="password" autocomplete="new-password" maxlength="72" placeholder="Para entrar a la comunidad" oninput="revisarPass()">' +
+          '<button type="button" onclick="verPass(this)">Ver</button></div></label>' +
+        '<div class="reglas" id="aReglas">' + REGLAS + '</div>' +
         '<input class="trampa" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<button class="boton" type="submit"><span>QUIERO MI CLASE GRATIS</span>' + FLECHA + '</button>' +
         '<div class="nota">🔒 Gratis · Tus datos quedan solo con nosotros</div>' +
+        '<span class="mini">¿Ya tenés cuenta en la comunidad? <button type="button" onclick="pintarEntrar()">Entrá acá</button></span>' +
       '</form>' +
     '</div>';
   const g = guardado();
@@ -284,6 +303,9 @@ async function registrar(ev, form){
   if(nombre.length < 2){ ver('Poné tu nombre'); form.nombre.focus(); return false; }
   if(whatsapp.replace(/\D/g, '').length < 7){ ver('Poné tu WhatsApp, así te avisamos cuando se libere'); form.whatsapp.focus(); return false; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email: parece que falta algo'); form.email.focus(); return false; }
+  const pass = form.pass.value;
+  const fallaPass = problemaPass(pass);
+  if(fallaPass){ ver(fallaPass); form.pass.focus(); return false; }
 
   enviando = true;
   btn.disabled = true;
@@ -305,8 +327,12 @@ async function registrar(ev, form){
     guardar(YO);
     // Que el enlace guardado ya sea el de su rubro
     try{ if(!RUBRO_URL) history.replaceState(null, '', '/aula/' + RUBRO + location.search); }catch(e){}
+    txt.textContent = 'CREANDO TU CUENTA…';
     await consultar();
     if(INFO && !INFO.grupo && d.grupo) INFO.grupo = d.grupo;
+    // La cuenta en la comunidad, con la misma contraseña
+    const c = await crearCuenta(pass);
+    if(c === 'codigo'){ enviando = false; return false; }
     seguir();
   }catch(e){
     ver(e.message || 'No pudimos guardar tu registro. Probá de nuevo.');
@@ -317,9 +343,220 @@ async function registrar(ev, form){
   return false;
 }
 
+// ═══ 1b · LA CUENTA EN LA COMUNIDAD ════════════════════════════════
+// Con el mismo registro queda creada su cuenta en milenacmm.com (misma contraseña).
+// YO.cuenta: 'lista' · 'existe' (ya tenía cuenta) · 'pendiente' (falta el código) · '' (no se pudo)
+const REGLAS = 'Mínimo 8, con mayúscula, minúscula, número y un símbolo (. - _ ! @ #)';
+let PASS = '';
+function problemaPass(v){
+  if(typeof evaluarPassword === 'function'){
+    const f = evaluarPassword(v);
+    return f.aceptable ? '' : (f.faltantes[0] || 'Elegí una contraseña más segura');
+  }
+  return v.length < 8 ? 'La contraseña necesita al menos 8 caracteres' : '';
+}
+function verPass(b){
+  const i = document.getElementById('aPass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  b.textContent = i.type === 'password' ? 'Ver' : 'Ocultar';
+}
+function revisarPass(){
+  const r = document.getElementById('aReglas');
+  const v = document.getElementById('aPass').value;
+  if(!v || typeof evaluarPassword !== 'function'){ r.className = 'reglas'; r.textContent = REGLAS; return; }
+  const f = evaluarPassword(v);
+  r.className = 'reglas' + (f.aceptable ? '' : ' mal');
+  r.textContent = f.aceptable ? '✓ ' + f.etiqueta : f.faltantes[0];
+}
+function errorCuenta(m){
+  m = String(m || '').toLowerCase();
+  if(m.includes('already') || m.includes('registered')) return 'Ese email ya tiene una cuenta.';
+  if(m.includes('expired') || (m.includes('invalid') && m.includes('token'))) return 'El código no sirve: puede estar vencido. Usá el del último email o pedí uno nuevo.';
+  if(m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Esperá unos minutos.';
+  if(m.includes('password')) return 'Elegí una contraseña más segura.';
+  if(m.includes('failed to fetch')) return 'Sin conexión. Revisá tu internet.';
+  return 'No pudimos crear tu cuenta. Probá de nuevo.';
+}
+const esperarSb = () => new Promise(res => {
+  if(typeof sb !== 'undefined' && sb) return res(true);
+  let n = 0;
+  const t = setInterval(() => { if((typeof sb !== 'undefined' && sb) || ++n > 40){ clearInterval(t); res(!!(typeof sb !== 'undefined' && sb)); } }, 150);
+});
+function marcarCuenta(estado){
+  YO.cuenta = estado;
+  guardar(YO);
+}
+async function guardarPerfil(user){
+  try{ await sb.from('perfiles').upsert({ id: user.id, email: YO.email, nombre: YO.nombre, rol: 'alumna', acepta_emails: true }, { onConflict: 'id' }); }catch(e){}
+  try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
+  try{ if(typeof pixel === 'function') pixel('CompleteRegistration', { content_name: RUBRO, status: 'creada' }); }catch(e){}
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Creó su cuenta (clase por rubro)' }); }catch(e){}
+  marcarCuenta('lista');
+}
+async function crearCuenta(pass){
+  PASS = pass;
+  if(!(await esperarSb())){ marcarCuenta(''); return ''; }
+  try{
+    // ¿Ya está adentro con ese mismo email?
+    const s = await sb.auth.getSession();
+    const e = s.data && s.data.session && s.data.session.user && s.data.session.user.email;
+    if(e && e.toLowerCase() === YO.email){ marcarCuenta('lista'); return 'lista'; }
+
+    const { data, error } = await sb.auth.signUp({
+      email: YO.email, password: pass,
+      options: { data: { nombre: YO.nombre, acepta_emails: true, rubro: RUBRO || null, origen: 'aula:' + (ORIGEN || RUBRO) } }
+    });
+    if(error){ marcarCuenta(errorCuenta(error.message).startsWith('Ese email') ? 'existe' : ''); return YO.cuenta; }
+    // Supabase no avisa con error si el email ya existía: devuelve un usuario sin identidades
+    if(data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0){ marcarCuenta('existe'); return 'existe'; }
+    if(data && data.session){ await guardarPerfil(data.user); return 'lista'; }
+    marcarCuenta('pendiente');
+    pintarCodigo();
+    return 'codigo';
+  }catch(e){ marcarCuenta(''); return ''; }
+}
+function pintarCodigo(){
+  app.innerHTML =
+    '<div class="etiqueta">ÚLTIMO PASO</div>' +
+    '<h1>Activá tu cuenta en la <span class="oro">comunidad</span></h1>' +
+    '<p class="lead">Te mandamos un código a <b>' + limpiar(YO.email) + '</b>. Escribilo acá y listo: tu clase queda guardada y ya podés entrar a la comunidad.</p>' +
+    '<div class="tarjeta"><form onsubmit="return verificarCodigo(event, this)" novalidate>' +
+      '<div class="error" role="alert"></div>' +
+      '<label class="campo"><span>CÓDIGO</span><input name="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="······"></label>' +
+      '<button class="boton" type="submit"><span>ACTIVAR MI CUENTA</span>' + FLECHA + '</button>' +
+      '<span class="mini">¿No te llegó? Mirá en spam o <button type="button" id="aReenviar" onclick="reenviarCodigo()">reenviá el código</button></span>' +
+      '<span class="mini"><button type="button" onclick="seguir()">Lo hago después</button></span>' +
+    '</form></div>';
+  setTimeout(() => { const i = app.querySelector('input[name=cod]'); if(i) i.focus(); }, 60);
+}
+async function verificarCodigo(ev, form){
+  ev.preventDefault();
+  const err = form.querySelector('.error'), btn = form.querySelector('button[type=submit]');
+  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  err.classList.remove('ver');
+  const cod = form.cod.value.replace(/\D/g, '');
+  if(cod.length < 4){ ver('Escribí el código que te llegó por email'); return false; }
+  btn.disabled = true; btn.querySelector('span').textContent = 'ACTIVANDO…';
+  let r = await sb.auth.verifyOtp({ email: YO.email, token: cod, type: 'signup' });
+  if(r.error) r = await sb.auth.verifyOtp({ email: YO.email, token: cod, type: 'email' });
+  if(r.error && PASS){
+    // Puede que ya esté confirmada (por el enlace del email): probamos entrar
+    const i = await sb.auth.signInWithPassword({ email: YO.email, password: PASS });
+    if(!i.error && i.data && i.data.session) r = i;
+  }
+  btn.disabled = false; btn.querySelector('span').textContent = 'ACTIVAR MI CUENTA';
+  if(r.error){ ver(errorCuenta(r.error.message)); return false; }
+  const user = r.data && (r.data.user || (r.data.session && r.data.session.user));
+  if(user) await guardarPerfil(user); else marcarCuenta('lista');
+  seguir();
+  return false;
+}
+let esperaReenvio = 0;
+async function reenviarCodigo(){
+  if(Date.now() < esperaReenvio) return;
+  const b = document.getElementById('aReenviar');
+  esperaReenvio = Date.now() + 60000;
+  const { error } = await sb.auth.resend({ type: 'signup', email: YO.email });
+  b.textContent = error ? errorCuenta(error.message) : '✓ Te mandamos uno nuevo';
+  setTimeout(() => { b.textContent = 'reenviá el código'; }, 60000);
+}
+// ¿Tiene la sesión de la comunidad abierta en este celular? (el email que sea)
+async function sesionEmail(){
+  if(!(await esperarSb())) return '';
+  try{
+    const { data } = await sb.auth.getSession();
+    return (data && data.session && data.session.user && data.session.user.email || '').toLowerCase();
+  }catch(e){ return ''; }
+}
+
+// La clase se ve solo con la cuenta de la comunidad abierta
+function pintarEntrar(){
+  clearInterval(reloj);
+  const email = YO && YO.email ? YO.email : '';
+  app.innerHTML =
+    '<div class="etiqueta">TU CLASE YA ESTÁ</div>' +
+    '<h1>Entrá a la <span class="oro">comunidad</span> para ver tu clase</h1>' +
+    '<p class="lead">La clase para ' + limpiar(para()) + ' está dentro de la comunidad. Entrá con tu email y tu contraseña.</p>' +
+    '<div class="tarjeta"><form onsubmit="return entrar(event, this)" novalidate>' +
+      '<div class="error" role="alert"></div>' +
+      '<label class="campo"><span>TU EMAIL</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="' + limpiar(email) + '"></label>' +
+      '<label class="campo"><span>TU CONTRASEÑA</span><div class="pass">' +
+        '<input name="pass" id="aPass" type="password" autocomplete="current-password" maxlength="72">' +
+        '<button type="button" onclick="verPass(this)">Ver</button></div></label>' +
+      '<button class="boton" type="submit"><span>ENTRAR Y VER MI CLASE</span>' + FLECHA + '</button>' +
+      '<span class="mini"><a href="/recuperar">¿Olvidaste tu contraseña?</a></span>' +
+      '<span class="mini">¿Todavía no tenés cuenta? <button type="button" onclick="pintarRegistro()">Registrate acá</button></span>' +
+    '</form></div>';
+}
+async function entrar(ev, form){
+  ev.preventDefault();
+  const err = form.querySelector('.error'), btn = form.querySelector('button[type=submit]');
+  const ver = m => { err.innerHTML = m; err.classList.add('ver'); };
+  err.classList.remove('ver');
+  const email = form.email.value.trim().toLowerCase(), pass = form.pass.value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email'); return false; }
+  if(!pass){ ver('Escribí tu contraseña'); return false; }
+  if(!(await esperarSb())){ ver('Sin conexión. Revisá tu internet.'); return false; }
+  btn.disabled = true; btn.querySelector('span').textContent = 'ENTRANDO…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  btn.disabled = false; btn.querySelector('span').textContent = 'ENTRAR Y VER MI CLASE';
+  if(error || !data || !data.session){
+    const m = String(error && error.message || '').toLowerCase();
+    if(m.includes('not confirmed')){ YO = Object.assign(YO || {}, { email }); PASS = pass; marcarCuenta('pendiente'); try{ await sb.auth.resend({ type: 'signup', email }); }catch(e){} pintarCodigo(); return false; }
+    ver(m.includes('failed to fetch') ? 'Sin conexión. Revisá tu internet.' : 'Email o contraseña incorrectos. ¿Todavía no tenés cuenta? Creala abajo.');
+    return false;
+  }
+  try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
+  YO = Object.assign(YO || {}, { email });
+  marcarCuenta('lista');
+  seguir();
+  return false;
+}
+async function crearDesdeEntrar(){
+  const form = app.querySelector('form');
+  const err = form.querySelector('.error');
+  const ver = m => { err.innerHTML = m; err.classList.add('ver'); };
+  err.classList.remove('ver');
+  const email = form.email.value.trim().toLowerCase(), pass = form.pass.value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email'); return; }
+  const falla = problemaPass(pass);
+  if(falla){ ver(limpiar(falla)); return; }
+  YO = Object.assign(YO || {}, { email, nombre: (YO && YO.nombre) || '' });
+  const c = await crearCuenta(pass);
+  if(c === 'codigo') return;
+  if(c === 'existe'){ ver('Ese email ya tiene una cuenta: entrá con tu contraseña de siempre. <a href="/recuperar" style="color:var(--oro)">¿No te acordás?</a>'); return; }
+  if(c !== 'lista'){ ver('No pudimos crear tu cuenta. Probá de nuevo.'); return; }
+  seguir();
+}
+
+function irARegistro(){
+  try{ sessionStorage.setItem('cmm_pre_nombre', YO.nombre || ''); sessionStorage.setItem('cmm_pre_email', YO.email || ''); }catch(e){}
+}
+function bloqueCuenta(){
+  const c = YO && YO.cuenta;
+  if(c === 'lista')
+    return '<div class="cuenta">✅ <b>Tu cuenta en la comunidad está lista.</b> Entrás con <b>' + limpiar(YO.email) + '</b> y tu contraseña. <a href="/comunidad">Ir a la comunidad →</a></div>';
+  if(c === 'existe')
+    return '<div class="cuenta">👋 <b>Ese email ya tenía cuenta en la comunidad.</b> Entrá con tu contraseña de siempre. <a href="/login">Entrar →</a> · <a href="/recuperar">¿No te acordás?</a></div>';
+  if(c === 'pendiente')
+    return '<div class="cuenta falta">✉️ <b>Falta activar tu cuenta en la comunidad.</b> <button type="button" onclick="pintarCodigo()" style="background:none;border:none;color:var(--oro);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline">Escribir el código del email →</button></div>';
+  return '<div class="cuenta falta">👥 <b>Creá tu cuenta en la comunidad</b> para ver la clase ahí también. <a href="/login?registro=1" onclick="irARegistro()">Crear mi cuenta →</a></div>';
+}
+
 // ═══ 2 · LA ESPERA ═════════════════════════════════════════════════
-function seguir(){
-  if(INFO && INFO.lista) return pintarClase();
+async function seguir(){
+  if(INFO && INFO.lista){
+    // La clase está abierta, pero solo para quien entra con su cuenta de la comunidad
+    const e = await sesionEmail();
+    if(!e){
+      // Sin la sesión: el mismo registro de siempre (crea la cuenta); si ya tiene cuenta, entra
+      if(YO && YO.cuenta === 'pendiente') return pintarCodigo();
+      if(YO && (YO.cuenta === 'existe' || YO.cuenta === 'lista')) return pintarEntrar();
+      return pintarRegistro();
+    }
+    if(YO && YO.cuenta !== 'lista') marcarCuenta('lista');
+    return pintarClase();
+  }
   pintarEspera();
 }
 
@@ -333,7 +570,7 @@ function pintarEspera(){
       (yaLiberada ? 'está por llegar' : 'se libera el ' + dia(liberaEn())) + '</h1>' +
     (yaLiberada
       ? '<p class="lead">Estamos terminando de subirla. Volvé a este mismo enlace en un rato: va a aparecer acá.</p>'
-      : '<p class="lead">El <b>' + dia(liberaEn()) + '</b> se abre sola en este mismo enlace. Faltan:</p>' +
+      : '<p class="lead">El <b>' + dia(liberaEn()) + '</b> se abre en este mismo enlace, entrando con tu cuenta de la comunidad. Faltan:</p>' +
         '<div class="reloj" id="reloj"><div><b data-d>--</b><small>DÍAS</small></div><div><b data-h>--</b><small>HORAS</small></div>' +
           '<div><b data-m>--</b><small>MIN</small></div><div><b data-s>--</b><small>SEG</small></div></div>') +
     '<div class="chips">' + chipVivo() + '</div>' +
@@ -342,6 +579,7 @@ function pintarEspera(){
       ? '<div class="wa-zona"><a class="boton wa" href="' + limpiar(INFO.grupo) + '" target="_blank" rel="noopener">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>' +
         '<div class="nota">Ahí avisamos cuando se libera la clase y cuando empieza el vivo.</div></div>'
       : '') +
+    bloqueCuenta() +
     '<div class="aviso">📌 <b>Guardá este enlace.</b> El ' + dia(liberaEn()) + ' entrás por acá y la clase ya va a estar.</div>';
   if(!yaLiberada) arrancarReloj();
 }
@@ -363,7 +601,7 @@ function arrancarReloj(){
       // Llegó la hora: pedimos la clase (y reintentamos si el servidor todavía no la abrió)
       const d = await consultar();
       consultando = false;
-      if(d && d.lista) return pintarClase();
+      if(d && d.lista) return seguir();
       if(d && d.liberada) return pintarEspera();
       setTimeout(() => arrancarReloj(), 15000);
       return;
@@ -409,7 +647,8 @@ function pintarClase(){
     '<p class="lead">El <b>' + dia(vivoEn()) + ' a las ' + hora(vivoEn()) + '</b> te espero en vivo en la clase de apertura de Movimiento Directo.</p>' +
     (INFO.grupo
       ? '<a class="boton wa" href="' + limpiar(INFO.grupo) + '" target="_blank" rel="noopener">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>'
-      : '');
+      : '') +
+    bloqueCuenta();
   try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Vio la clase por rubro: ' + RUBRO, referencia: '' }); }catch(e){}
 }
 
@@ -439,5 +678,6 @@ function pintarClase(){
 })();
 </script>
 <script src="/supabase-config.js" defer></script>
+<script src="/password-fuerza.js" defer></script>
 </body>
 </html>
