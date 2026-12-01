@@ -188,7 +188,6 @@
     -webkit-overflow-scrolling:touch;
     scrollbar-width:none;
     scroll-behavior:smooth;
-    scroll-snap-type:x proximity;
     padding:26px 0 34px;
     margin:-26px -40px -34px;
     padding-left:40px;padding-right:40px;
@@ -196,7 +195,14 @@
   .fila-scroll::-webkit-scrollbar{display:none}
 
   .fila-track{display:flex;gap:18px;width:max-content}
-  .fila-track > *{flex:0 0 260px;scroll-snap-align:start}
+  .fila-track > *{flex:0 0 260px}
+  /* Las tarjetas se desvanecen en los bordes en vez de cortarse en seco */
+  @media (min-width:901px){
+    .fila-scroll{
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
+              mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
+    }
+  }
 
   /* Las flechas */
   .fila-flecha{
@@ -206,8 +212,8 @@
     border:0.5px solid rgba(255,245,240,0.2);
     color:#FFF5F0;
     display:flex;align-items:center;justify-content:center;
-    cursor:pointer;z-index:4;
-    opacity:0;transition:all 0.25s;
+    cursor:pointer;z-index:20;
+    opacity:0.85;transition:opacity 0.25s,background 0.25s,color 0.25s,border-color 0.25s;
     backdrop-filter:blur(10px);
     -webkit-backdrop-filter:blur(10px);
   }
@@ -215,7 +221,7 @@
   .fila-flecha:hover{background:rgba(212,163,86,0.9);color:#2E0C05;border-color:#FAC775}
   .fila-flecha.izq{left:-6px}
   .fila-flecha.der{right:-6px}
-  .fila-flecha.oculta{opacity:0 !important;pointer-events:none}
+  .fila-flecha.oculta{opacity:0 !important;pointer-events:none;visibility:hidden}
 
   @media (max-width:900px){
     .fila-cursos{margin-bottom:28px}
@@ -581,22 +587,39 @@
       const der = fila.querySelector('.fila-flecha.der');
       if(!scroll || !izq || !der) return;
 
+      // Avanza de a tarjetas enteras (lo que entra en la pantalla, menos una)
       function mover(dir){
-        scroll.scrollBy({ left: dir * (scroll.clientWidth * 0.8), behavior: 'smooth' });
+        const tarjeta = scroll.querySelector('.fila-track > *');
+        const paso = tarjeta ? tarjeta.getBoundingClientRect().width + 18 : 278;
+        const entran = Math.max(1, Math.floor((scroll.clientWidth - 80) / paso));
+        const max = scroll.scrollWidth - scroll.clientWidth;
+        const destino = Math.max(0, Math.min(max, scroll.scrollLeft + dir * entran * paso));
+        scroll.scrollTo({ left: destino, behavior: 'smooth' });
       }
 
-      izq.addEventListener('click', () => mover(-1));
-      der.addEventListener('click', () => mover(1));
+      izq.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); mover(-1); });
+      der.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); mover(1); });
 
-      // Escondemos la flecha cuando no hay más para ese lado
+      // Escondemos la flecha solo cuando de verdad no hay más para ese lado
       function revisar(){
         const max = scroll.scrollWidth - scroll.clientWidth;
-        izq.classList.toggle('oculta', scroll.scrollLeft < 8);
-        der.classList.toggle('oculta', scroll.scrollLeft > max - 8);
+        izq.classList.toggle('oculta', scroll.scrollLeft <= 4);
+        der.classList.toggle('oculta', max <= 4 || scroll.scrollLeft >= max - 4);
       }
 
-      scroll.addEventListener('scroll', revisar);
+      scroll.addEventListener('scroll', revisar, { passive: true });
       window.addEventListener('resize', revisar);
+      // Volvemos a medir cuando cambia el tamaño (fuentes, imágenes, menú)
+      if(window.ResizeObserver){
+        const ro = new ResizeObserver(revisar);
+        ro.observe(scroll);
+        const track = scroll.querySelector('.fila-track');
+        if(track) ro.observe(track);
+      }
+      scroll.querySelectorAll('img').forEach(im => im.addEventListener('load', revisar));
+      window.addEventListener('load', revisar);
+      requestAnimationFrame(revisar);
+      setTimeout(revisar, 600);
       revisar();
     });
   }
