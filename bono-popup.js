@@ -28,13 +28,13 @@
     try{ const c = (typeof leerCacheSesion === 'function') ? leerCacheSesion() : null; return !!(c && (c.id || c.email || c.user)); }catch(e){ return false; }
   }
 
-  let caja = null, ultimoFoco = null;
+  let caja = null, ultimoFoco = null, timerCierre = 0;
   function armar(){
     const css = document.createElement('style');
     css.textContent =
       '.bono-fondo{position:fixed;inset:0;z-index:9999;background:rgba(10,4,8,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);' +
         'display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .22s}' +
-      '.bono-fondo.ver{opacity:1}' +
+      '.bono-fondo[hidden]{display:none !important}.bono-fondo{pointer-events:none}.bono-fondo.ver{opacity:1;pointer-events:auto}' +
       '.bono-caja{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;' +
         'background:#1A0A12;border:1px solid rgba(212,163,86,.35);box-shadow:0 30px 90px rgba(0,0,0,.6);transform:translateY(14px);transition:transform .25s}' +
       '.bono-fondo.ver .bono-caja{transform:none}' +
@@ -71,6 +71,7 @@
       : '<a class="bono-btn" href="/login?registro=1" data-metrica="Popup bono: registrarse (' + slug + ')">REGISTRATE GRATIS EN LA COMUNIDAD</a>' +
         '<div class="bono-nota">¿Ya tenés cuenta? <a href="/login">Entrá acá</a></div>';
     ultimoFoco = document.activeElement;
+    clearTimeout(timerCierre);
     caja.hidden = false;
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => caja.classList.add('ver'));
@@ -81,7 +82,8 @@
   function cerrar(){
     caja.classList.remove('ver');
     document.body.style.overflow = '';
-    setTimeout(() => { caja.hidden = true; }, 220);
+    clearTimeout(timerCierre);
+    timerCierre = setTimeout(() => { caja.hidden = true; }, 220);
     try{ if(ultimoFoco) ultimoFoco.focus(); }catch(e){}
   }
 
