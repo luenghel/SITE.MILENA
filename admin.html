@@ -3317,18 +3317,6 @@ body{visibility:hidden}
     </div>
 
 
-    <!-- ═══ VELOCIDAD: achicar las imágenes que ya están subidas ═══ -->
-    <div class="funcs-caja" style="border-color:rgba(250,199,117,0.35)">
-      <div class="px-fila">
-        <div class="px-txt">
-          <div class="chart-title" style="margin-bottom:2px">⚡ Velocidad del sitio · imágenes pesadas</div>
-          <div class="chart-subtitle" id="optEstado">Las fotos de cursos, artículos y carruseles se subieron en tamaño original (hasta 7 MB cada una). Esto las achica a WebP sin que se note la diferencia.</div>
-        </div>
-        <button class="cta-gold btn-save" id="optBtn" onclick="optimizarImagenes()">OPTIMIZAR</button>
-      </div>
-      <div id="optLista" class="frm-nota" style="margin-top:10px;max-height:240px;overflow:auto"></div>
-    </div>
-
     <!-- ═══ AVISOS AL EQUIPO ═══ -->
     <div class="funcs-caja" style="border-color:rgba(159,225,203,0.3)">
       <div class="funcs-cab">
@@ -3673,6 +3661,18 @@ body{visibility:hidden}
   <!-- TAB: MÉTRICAS -->
   <!-- ============================ -->
   <div class="tab-content" id="content-metricas">
+    <!-- ═══ VELOCIDAD: achicar las imágenes que ya están subidas ═══ -->
+    <div class="funcs-caja" style="border-color:rgba(250,199,117,0.45);margin-bottom:22px">
+      <div class="px-fila">
+        <div class="px-txt">
+          <div class="chart-title" style="margin-bottom:2px">⚡ Velocidad del sitio · imágenes pesadas</div>
+          <div class="chart-subtitle" id="optEstado">Las fotos de cursos, artículos y carruseles se subieron en tamaño original (hasta 7 MB cada una). Esto las achica a WebP sin que se note la diferencia.</div>
+        </div>
+        <button class="cta-gold btn-save" id="optBtn" onclick="optimizarImagenes()">OPTIMIZAR</button>
+      </div>
+      <div id="optLista" class="frm-nota" style="margin-top:10px;max-height:240px;overflow:auto"></div>
+    </div>
+
 
     <div class="pm-cab" style="margin-bottom:14px">
       <div>
