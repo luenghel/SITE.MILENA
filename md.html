@@ -280,7 +280,7 @@ async function registrar(ev, form){
   if(enviando) return false;
   const err = form.querySelector('.error');
   const btn = form.querySelector('button[type=submit]');
-  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  const ver = m => { err.textContent = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('md', err.textContent); }catch(e){} };
   err.classList.remove('ver');
 
   const nombre = form.nombre.value.trim();

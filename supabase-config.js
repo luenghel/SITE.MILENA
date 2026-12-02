@@ -621,6 +621,20 @@ function anotarEvento(tipo, opciones) {
   try { pixelDeEvento(tipo, o); } catch (e) {}
 }
 
+// Un error que vio la persona (para saber dónde se traban)
+function anotarError(donde, mensaje) {
+  try { anotarEvento('error', { detalle: String((donde ? donde + ': ' : '') + (mensaje || '')).slice(0, 200), referencia: '' }); } catch (e) {}
+}
+// Que el error se vea aunque el teclado tape la pantalla
+function mostrarErrorVisible(el) {
+  if (!el) return;
+  try {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 });
+    if (navigator.vibrate) navigator.vibrate(60);
+  } catch (e) {}
+}
+
 // ═══════════════════════════════════════════════════════════
 // CADA CLIC: qué tocó y en qué página
 // Botones, enlaces y tarjetas. No guarda lo que escribe.

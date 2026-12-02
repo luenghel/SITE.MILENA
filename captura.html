@@ -699,7 +699,7 @@ async function registrar(ev, form){
 
   const err = form.querySelector('.error');
   const btn = form.querySelector('button[type=submit]');
-  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  const ver = m => { err.textContent = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('captura', err.textContent); }catch(e){} };
   err.classList.remove('ver');
 
   const nombre = form.nombre.value.trim();
@@ -778,7 +778,7 @@ function mostrarGracias(nombre, grupo){
         '<label class="campo"><span>ELEGÍ UNA CONTRASEÑA</span><div class="g-pass">' +
           '<input id="gPass" type="password" autocomplete="new-password" maxlength="72" oninput="revisarPass()">' +
           '<button type="button" onclick="verPass(this)">Ver</button></div></label>' +
-        '<div class="g-reglas" id="gReglas">Mínimo 8, con mayúscula, minúscula, número y un símbolo (. - _ ! @ #)</div>' +
+        '<div class="g-reglas" id="gReglas">Mínimo 8 caracteres, con letras y al menos un número</div>' +
         '<div class="error" id="gErr" role="alert"></div>' +
         '<button class="boton" type="submit" id="gBtn"><span>CREAR MI CUENTA</span></button>' +
       '</form>' +
@@ -869,7 +869,7 @@ function revisarPass(){
   const r = document.getElementById('gReglas');
   if(typeof evaluarPassword !== 'function') return;
   const v = document.getElementById('gPass').value;
-  if(!v){ r.className = 'g-reglas'; r.textContent = 'Mínimo 8, con mayúscula, minúscula, número y un símbolo (. - _ ! @ #)'; return; }
+  if(!v){ r.className = 'g-reglas'; r.textContent = 'Mínimo 8 caracteres, con letras y al menos un número'; return; }
   const f = evaluarPassword(v);
   r.className = 'g-reglas' + (f.aceptable ? '' : ' mal');
   r.textContent = f.aceptable ? '✓ ' + f.etiqueta : f.faltantes[0];
@@ -908,7 +908,7 @@ let PASS = '';
 async function crearCuentaCap(ev){
   ev.preventDefault();
   const err = document.getElementById('gErr'), btn = document.getElementById('gBtn');
-  const ver = m => { err.innerHTML = m; err.classList.add('ver'); };
+  const ver = m => { err.innerHTML = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('captura', err.textContent); }catch(e){} };
   err.classList.remove('ver');
   const pass = document.getElementById('gPass').value;
   if(typeof evaluarPassword === 'function'){
@@ -953,7 +953,7 @@ async function crearCuentaCap(ev){
 async function verificarCap(ev){
   ev.preventDefault();
   const err = document.getElementById('gErr2'), btn = document.getElementById('gBtn2');
-  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  const ver = m => { err.textContent = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('captura', err.textContent); }catch(e){} };
   err.classList.remove('ver');
   const cod = document.getElementById('gCod').value.replace(/\D/g, '');
   if(cod.length < 4) return ver('Escribí el código que te llegó por email');

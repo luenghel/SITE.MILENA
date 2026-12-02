@@ -23,12 +23,13 @@ function evaluarPassword(pass) {
     simbolo:    /[^A-Za-z0-9áéíóúñÁÉÍÓÚÑ]/.test(p)
   };
 
+  // Lo obligatorio: 8 caracteres, alguna letra y algún número.
+  // Mayúscula y símbolo suman fuerza pero no se exigen (en el celular frenaban a mucha gente).
+  reglas.letra = /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(p);
   const faltantes = [];
   if (!reglas.largo)     faltantes.push('Necesita al menos 8 caracteres');
-  if (!reglas.mayuscula) faltantes.push('Falta una letra mayúscula');
-  if (!reglas.minuscula) faltantes.push('Falta una letra minúscula');
-  if (!reglas.numero)    faltantes.push('Falta un número');
-  if (!reglas.simbolo)   faltantes.push('Falta un símbolo, como . - _ ! @ #');
+  if (!reglas.letra)     faltantes.push('Agregale alguna letra');
+  if (!reglas.numero)    faltantes.push('Agregale algún número');
 
   // Patrones fáciles de adivinar
   const bajo = p.toLowerCase();
@@ -76,8 +77,8 @@ function evaluarPassword(pass) {
     nivel,
     etiqueta,
     color,
-    // Se acepta con las 5 reglas y sin patrones obvios
-    aceptable: cumplidas === 5 && !comun && !repetida && !secuencia
+    // Se acepta con 8+ caracteres, letra y número, sin patrones obvios
+    aceptable: reglas.largo && reglas.letra && reglas.numero && !comun && !repetida && !secuencia
   };
 }
 
@@ -116,10 +117,8 @@ function crearMedidorPassword(idContenedor, idInput) {
       </div>
       <div class="mp-reglas">
         <span class="mp-regla" data-r="largo">8+ caracteres</span>
-        <span class="mp-regla" data-r="mayuscula">Mayúscula</span>
-        <span class="mp-regla" data-r="minuscula">Minúscula</span>
-        <span class="mp-regla" data-r="numero">Número</span>
-        <span class="mp-regla" data-r="simbolo">Símbolo</span>
+        <span class="mp-regla" data-r="letra">Letras</span>
+        <span class="mp-regla" data-r="numero">Un número</span>
       </div>
       <div class="mp-aviso" id="${idContenedor}_aviso"></div>
     </div>

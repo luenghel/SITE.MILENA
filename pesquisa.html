@@ -39,7 +39,7 @@
   }
 
   *{box-sizing:border-box}
-  html,body{height:100%}
+  html{height:100%}
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font-family:'Jost',ui-sans-serif,system-ui,sans-serif;
@@ -92,13 +92,16 @@
 
   /* ── El medio ── */
   /* El título de arriba del formulario (se edita en el panel) */
-  .encabezado{position:relative;z-index:3;flex-shrink:0;max-width:760px;width:calc(100% - 44px);margin:18px auto 0;
-    padding:13px 18px;border-radius:14px;text-align:center;
-    font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;line-height:1.35;color:#FFF5F0;
-    background:linear-gradient(135deg,rgba(212,163,86,0.16),rgba(212,163,86,0.05));
-    border:0.5px solid rgba(212,163,86,0.45)}
-  .encabezado b{color:#FAC775;font-weight:600}
-  @media(max-width:640px){ .encabezado{font-size:16.5px;padding:11px 14px;margin-top:13px;width:calc(100% - 34px)} }
+  .encabezado{position:relative;z-index:3;flex-shrink:0;max-width:760px;width:calc(100% - 44px);margin:20px auto 0;
+    padding:20px 24px;border-radius:18px;text-align:center;
+    font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(22px,2.8vw,28px);font-weight:500;line-height:1.3;color:#FFF5F0;
+    background:linear-gradient(135deg,rgba(212,163,86,0.26),rgba(212,163,86,0.08));
+    border:1px solid rgba(250,199,117,0.7);
+    box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 40px rgba(212,163,86,.14)}
+  .encabezado::before{content:"🎁  CLASES GRATUITAS";display:block;margin-bottom:8px;
+    font-family:'Jost',system-ui,sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.26em;color:#FAC775}
+  .encabezado b{color:#FAC775;font-weight:700;font-size:1.12em}
+  @media(max-width:640px){ .encabezado{font-size:20px;padding:16px 16px;margin-top:14px;width:calc(100% - 34px)} }
   .medio{position:relative;z-index:2;flex:1;display:flex;align-items:center;
     padding:30px 22px;min-height:0}
   .caja{width:100%;max-width:760px;margin:0 auto}
@@ -187,6 +190,34 @@
     mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>") center/14px no-repeat}
 
   h1 + .opciones,h1 + input,h1 + textarea{margin-top:18px}
+
+  /* ── Una lámina con varias preguntas ── */
+  .lamina .preg{margin:0 0 38px;opacity:0;animation:sube .5s var(--salida) forwards}
+  .lamina .preg:last-child{margin-bottom:6px}
+  .preg-t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;
+    font-size:clamp(27px,3.9vw,40px);line-height:1.08;letter-spacing:-.014em;margin:0 0 10px;color:var(--ink)}
+  .lamina .guia{margin:0 0 16px;font-size:14.5px;animation-delay:.25s}
+  .lamina .preg-t + input,.lamina .preg-t + textarea,.lamina .preg-t + .opciones{margin-top:14px}
+  .lamina textarea{min-height:118px}
+  .lamina .opciones{gap:8px}
+  .lamina .opciones.en-dos{display:grid;grid-template-columns:1fr 1fr}
+  .lamina .op{padding:14px 17px;font-size:15px}
+  .lamina .op:hover{transform:none}
+  .preg-nota{font-size:12px;color:var(--ink-mudo);margin-top:8px;letter-spacing:.03em}
+  .preg-error{display:none;margin-top:10px;font-size:13.5px;color:#FF9BA4}
+  .preg-error.ver{display:block;animation:sube .3s var(--salida)}
+  .preg.con-error input,.preg.con-error textarea{border-color:rgba(230,57,70,.6)}
+  .preg.con-error .opciones .op{border-color:rgba(230,57,70,.35)}
+  .medio:has(.lamina){align-items:flex-start}
+  /* El botón queda siempre a mano abajo, aunque la lámina sea larga */
+  body:has(.lamina) .pie{position:sticky;bottom:0;padding-top:18px;
+    background:linear-gradient(to top,var(--bg) 62%,rgba(14,5,9,0))}
+  @media (max-width:620px){
+    .lamina .opciones.en-dos{grid-template-columns:1fr}
+    .lamina .op{padding:12px 15px;font-size:14.5px}
+    .lamina .preg{margin-bottom:32px}
+    .preg-t{font-size:clamp(25px,7vw,32px)}
+  }
 
   /* ── Abajo ── */
   .pie{position:relative;z-index:3;padding:0 22px 26px;flex-shrink:0}
@@ -464,19 +495,19 @@ function titular(txt){
   }).join(' ');
 }
 
+// ═══ LÁMINAS: 3 preguntas por pantalla ═════════════════════════════
+const POR_LAMINA = 3;
+let LAMINAS = [];          // cada lámina = las posiciones de sus preguntas en PASOS
+function armarLaminas(){
+  LAMINAS = [];
+  for(let i = 0; i < PASOS.length; i += POR_LAMINA)
+    LAMINAS.push(PASOS.slice(i, i + POR_LAMINA).map((_, k) => i + k));
+}
+const deEscribir = p => !(p.tipo === 'opciones' || p.tipo === 'varias');
+
 // ═══ DIBUJAR ═══════════════════════════════════════════════════════
-function pintar(){
-  const p = PASOS[paso];
-  const zona = document.getElementById('zona');
-  const pie = document.getElementById('pieCaja');
-  const pista = document.getElementById('pista');
-
-  ocultarAviso();
-
-  let dentro = (p.cejilla ? '<div class="cejilla">' + p.cejilla + '</div>' : '') +
-    '<h1>' + titular(p.t) + '</h1>' +
-    (p.a ? '<p class="guia">' + p.a + '</p>' : '');
-
+function htmlPregunta(qi, n){
+  const p = PASOS[qi];
   let campoHTML = '';
 
   if(p.tipo === 'opciones' || p.tipo === 'varias'){
@@ -484,63 +515,72 @@ function pintar(){
     const ya = varias ? (datos[p.campo] || '').split(' · ').filter(Boolean) : [];
     const marcada = o => varias ? ya.includes(o) : datos[p.campo] === o;
     const fn = varias ? 'marcar' : 'elegir';
-
-    campoHTML = '<div class="opciones">' +
+    campoHTML = '<div class="opciones' + (p.o.length > 3 ? ' en-dos' : '') + '">' +
       p.o.map((o, i) =>
         '<button type="button" class="op' + (varias ? ' cuadrada' : '') +
-        (marcada(o) ? ' elegida' : '') + '" onclick="' + fn + '(' + i + ')">' +
+        (marcada(o) ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',' + i + ')">' +
           '<span class="op-tecla">' + LETRAS[i] + '</span><span>' + o + '</span>' +
         '</button>').join('') +
       (p.req ? '' :
       '<button type="button" class="op callada' + (varias ? ' cuadrada' : '') +
-      (marcada('prefiero no decir') ? ' elegida' : '') + '" onclick="' + fn + '(-1)">' +
+      (marcada('prefiero no decir') ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',-1)">' +
         '<span class="op-tecla">·</span><span>prefiero no decir</span>' +
       '</button>') +
-    '</div>';
+    '</div>' + (varias ? '<div class="preg-nota">Podés marcar varias</div>' : '');
   }
   else if(p.tipo === 'larga'){
-    campoHTML = '<textarea id="campo" placeholder="' + p.ph + '" oninput="alEscribir()"></textarea>';
+    campoHTML = '<textarea id="campo-' + qi + '" data-q="' + qi + '" placeholder="' + p.ph + '" oninput="alEscribir(' + qi + ')"></textarea>';
   }
   else {
     const t = p.tipo === 'email' ? 'email' : (p.tipo === 'tel' ? 'tel' : 'text');
     const auto = p.tipo === 'email' ? 'email' : (p.tipo === 'tel' ? 'tel' : 'name');
-    campoHTML = '<input type="' + t + '" id="campo" placeholder="' + p.ph +
-      '" autocomplete="' + auto + '" oninput="alEscribir()">';
+    const modo = p.tipo === 'email' ? ' inputmode="email"' : (p.tipo === 'tel' ? ' inputmode="tel"' : '');
+    campoHTML = '<input type="' + t + '" id="campo-' + qi + '" data-q="' + qi + '"' + modo + ' placeholder="' + p.ph +
+      '" autocomplete="' + auto + '" oninput="alEscribir(' + qi + ')">';
   }
 
-  zona.innerHTML = '<div class="paso">' + dentro +
-    '<div class="cuerpo">' + campoHTML + '</div></div>';
+  return '<section class="preg" id="preg-' + qi + '" style="animation-delay:' + (0.06 + n * 0.09).toFixed(2) + 's">' +
+    '<h2 class="preg-t">' + titular(p.t) + '</h2>' +
+    (p.a ? '<p class="guia">' + p.a + '</p>' : '') +
+    campoHTML +
+    '<div class="preg-error" id="err-' + qi + '" role="alert"></div>' +
+  '</section>';
+}
 
-  // ─── Abajo ───
+function pintar(){
+  const grupo = LAMINAS[paso];
+  const zona = document.getElementById('zona');
+  const pie = document.getElementById('pieCaja');
+  const pista = document.getElementById('pista');
+  ocultarAviso();
+
+  // La etiqueta de la lámina: la de su primera pregunta, sin el "1 de 6"
+  const cej = String(PASOS[grupo[0]].cejilla || '').split('·')[0].trim();
+
+  zona.innerHTML = '<div class="paso lamina">' +
+    (cej ? '<div class="cejilla">' + cej + '</div>' : '') +
+    grupo.map((qi, n) => htmlPregunta(qi, n)).join('') +
+  '</div>';
+
+  grupo.forEach(qi => {
+    const c = document.getElementById('campo-' + qi);
+    if(c) c.value = datos[PASOS[qi].campo] || '';
+  });
+
   const atras = paso > 0
     ? '<button class="btn-atras" onclick="volver()" title="Atrás">' +
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>'
     : '';
-
   const flecha = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const ultimo = paso === PASOS.length - 1;
+  const ultimo = paso === LAMINAS.length - 1;
+  pie.innerHTML = atras +
+    '<button class="btn btn-oro" id="btnSeguir" onclick="seguir()">' + (ultimo ? 'Enviar' : 'Seguir') + flecha + '</button>';
+  pista.innerHTML = grupo.length > 1 ? 'Respondé las ' + grupo.length + ' y tocá ' + (ultimo ? 'Enviar' : 'Seguir') : '';
 
-  if(p.tipo === 'opciones'){
-    pie.innerHTML = atras + '<div style="flex:1"></div>';
-    pista.innerHTML = 'Tocá una opción · o apretá <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd>';
-  }else if(p.tipo === 'varias'){
-    pie.innerHTML = atras +
-      '<button class="btn btn-oro" id="btnSeguir" onclick="seguirVarias()">Seguir' + flecha + '</button>';
-    pista.innerHTML = 'Marcá todas las que correspondan';
-  }else{
-    pie.innerHTML = atras +
-      '<button class="btn btn-oro" id="btnSeguir" onclick="seguir()">' +
-        (ultimo ? 'Enviar' : 'Seguir') + flecha + '</button>' +
-      (p.saltable ? '<button class="btn-saltar" onclick="saltar()">Saltar</button>' : '');
-    pista.innerHTML = p.tipo === 'larga'
-      ? 'Escribí tranquila · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para seguir'
-      : 'Apretá <kbd>Enter</kbd> para seguir';
-  }
-
-  const campo = document.getElementById('campo');
-  if(campo){
-    campo.value = datos[p.campo] || '';
-    if(window.innerWidth > 760) setTimeout(() => campo.focus(), 500);
+  // En la compu, el cursor va al primer campo vacío
+  if(window.innerWidth > 760){
+    const vacio = grupo.map(qi => document.getElementById('campo-' + qi)).find(c => c && !c.value);
+    if(vacio) setTimeout(() => vacio.focus({ preventScroll: true }), 500);
   }
 
   seguirElMouse();
@@ -559,31 +599,50 @@ function seguirElMouse(){
 }
 
 function pintarRiel(){
-  const pct = terminado ? 100 : Math.round((paso / PASOS.length) * 100);
+  const total = LAMINAS.length || 1;
+  const pct = terminado ? 100 : Math.round((paso / total) * 100);
   document.getElementById('riel').style.width = pct + '%';
   document.getElementById('cuentaPasos').textContent =
-    terminado ? 'Listo' : (paso + 1) + ' / ' + PASOS.length;
+    terminado ? 'Listo' : (paso + 1) + ' / ' + total;
 }
 
-// ═══ ELEGIR UNA · pasa sola ════════════════════════════════════════
-function elegir(i){
-  const p = PASOS[paso];
-  datos[p.campo] = i === -1 ? 'prefiero no decir' : p.o[i];
+function limpiarError(qi){
+  const e = document.getElementById('err-' + qi);
+  if(e){ e.textContent = ''; e.classList.remove('ver'); }
+  document.getElementById('preg-' + qi)?.classList.remove('con-error');
+}
 
-  const botones = document.querySelectorAll('.op');
+// Si la siguiente pregunta de la lámina está sin responder, la acercamos
+function irALaSiguiente(qi){
+  const grupo = LAMINAS[paso];
+  const k = grupo.indexOf(qi);
+  const sig = grupo[k + 1];
+  if(sig === undefined) return;
+  const p = PASOS[sig];
+  if(String(datos[p.campo] || '').trim()) return;
+  setTimeout(() => {
+    const el = document.getElementById('preg-' + sig);
+    if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 220);
+}
+
+// ═══ ELEGIR UNA ════════════════════════════════════════════════════
+function elegir(qi, i){
+  const p = PASOS[qi];
+  datos[p.campo] = i === -1 ? 'prefiero no decir' : p.o[i];
+  const botones = document.querySelectorAll('#preg-' + qi + ' .op');
   botones.forEach(b => b.classList.remove('elegida'));
   botones[i === -1 ? botones.length - 1 : i]?.classList.add('elegida');
-
+  limpiarError(qi);
   guardarBorrador();
-  setTimeout(() => avanzar(), 280);
+  irALaSiguiente(qi);
 }
 
-// ═══ MARCAR VARIAS · espera el botón ═══════════════════════════════
-function marcar(i){
-  const p = PASOS[paso];
+// ═══ MARCAR VARIAS ═════════════════════════════════════════════════
+function marcar(qi, i){
+  const p = PASOS[qi];
   const valor = i === -1 ? 'prefiero no decir' : p.o[i];
   let ya = (datos[p.campo] || '').split(' · ').filter(Boolean);
-
   const exclusivas = (p.solos || []).concat(['prefiero no decir']);
 
   if(ya.includes(valor)) ya = ya.filter(x => x !== valor);
@@ -592,84 +651,98 @@ function marcar(i){
 
   const orden = p.o.concat(['prefiero no decir']);
   datos[p.campo] = orden.filter(x => ya.includes(x)).join(' · ');
+  limpiarError(qi);
   guardarBorrador();
 
-  const botones = document.querySelectorAll('.op');
+  const botones = document.querySelectorAll('#preg-' + qi + ' .op');
   orden.forEach((o, k) => botones[k]?.classList.toggle('elegida', ya.includes(o)));
 }
 
-function seguirVarias(){ guardarBorrador(); avanzar(); }
-
 // ═══ CAMPOS DE ESCRIBIR ════════════════════════════════════════════
-function alEscribir(){
-  datos[PASOS[paso].campo] = document.getElementById('campo').value;
+function alEscribir(qi){
+  const c = document.getElementById('campo-' + qi);
+  datos[PASOS[qi].campo] = c ? c.value : '';
+  limpiarError(qi);
   ocultarAviso();
   guardarBorrador();
 }
 
-function seguir(){
-  const p = PASOS[paso];
-  const v = (document.getElementById('campo')?.value || '').trim();
-
-  if(p.req && !v){
-    return avisar(p.tipo === 'email' ? 'Necesito un email al que escribirte' : 'Esto no lo puedo saltar');
+// Lo que falta en una pregunta ('' si está bien)
+function problemaDe(qi){
+  const p = PASOS[qi];
+  if(!deEscribir(p)){
+    if(!String(datos[p.campo] || '').trim())
+      return p.req ? 'Elegí una opción' : 'Elegí una opción (o «prefiero no decir»)';
+    return '';
   }
-  if(p.tipo === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){
-    return avisar('Ese email parece tener algo raro. Revisalo.');
-  }
-  if(p.minimo && v.length < p.minimo){
-    return avisar('Contame un poquito más. Con una frase alcanza.');
-  }
-
-  datos[p.campo] = v;
-  guardarBorrador();
-  avanzar();
+  const c = document.getElementById('campo-' + qi);
+  const v = (c ? c.value : String(datos[p.campo] || '')).trim();
+  if(p.req && !v) return p.tipo === 'email' ? 'Necesito un email al que escribirte' : (p.tipo === 'tel' ? 'Poné tu WhatsApp' : (p.campo === 'nombre' ? 'Poné tu nombre' : 'Esta no la podés saltar'));
+  if(p.tipo === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'Ese email parece tener algo raro. Revisalo.';
+  if(p.tipo === 'tel' && v && v.replace(/\D/g, '').length < 7) return 'Ese número parece incompleto';
+  if(p.minimo && v && v.length < p.minimo) return 'Contame un poquito más. Con una frase alcanza.';
+  if(p.minimo && p.req && v.length < p.minimo) return 'Contame un poquito más. Con una frase alcanza.';
+  return '';
 }
 
-function saltar(){
-  datos[PASOS[paso].campo] = '';
+function seguir(){
+  const grupo = LAMINAS[paso];
+  let primero = null;
+  grupo.forEach(qi => {
+    const p = PASOS[qi];
+    if(deEscribir(p)){
+      const c = document.getElementById('campo-' + qi);
+      if(c) datos[p.campo] = c.value.trim();
+    }
+    const m = problemaDe(qi);
+    const e = document.getElementById('err-' + qi);
+    if(m){
+      if(e){ e.textContent = m; e.classList.add('ver'); }
+      document.getElementById('preg-' + qi)?.classList.add('con-error');
+      if(primero === null) primero = qi;
+    }else limpiarError(qi);
+  });
+  if(primero !== null){
+    const el = document.getElementById('preg-' + primero);
+    try{ mostrarErrorVisible(el); }catch(e){ el && el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    try{ anotarError('pesquisa', document.getElementById('err-' + primero).textContent); }catch(e){}
+    const c = document.getElementById('campo-' + primero);
+    if(c) setTimeout(() => c.focus({ preventScroll: true }), 350);
+    return;
+  }
   guardarBorrador();
   avanzar();
 }
 
 function avanzar(){
-  if(paso >= PASOS.length - 1){ enviar(); return; }
+  if(paso >= LAMINAS.length - 1){ enviar(); return; }
   const viejo = document.querySelector('.paso');
   if(viejo) viejo.classList.add('sale');
-  setTimeout(() => { paso++; pintar(); }, 180);
+  setTimeout(() => { paso++; guardarBorrador(); pintar(); window.scrollTo({ top: 0 }); }, 180);
 }
 
 function volver(){
   if(paso === 0) return;
   const viejo = document.querySelector('.paso');
   if(viejo) viejo.classList.add('sale');
-  setTimeout(() => { paso--; pintar(); }, 180);
+  setTimeout(() => { paso--; pintar(); window.scrollTo({ top: 0 }); }, 180);
 }
 
 // ═══ TECLADO ═══════════════════════════════════════════════════════
 document.addEventListener('keydown', e => {
-  if(terminado) return;
-  const p = PASOS[paso];
-
-  if(p.tipo === 'opciones'){
-    const i = LETRAS.indexOf(e.key.toUpperCase());
-    if(i >= 0 && i < p.o.length){ e.preventDefault(); elegir(i); }
+  if(terminado || e.key !== 'Enter') return;
+  const t = e.target;
+  if(t && t.tagName === 'TEXTAREA'){
+    if(e.ctrlKey || e.metaKey){ e.preventDefault(); seguir(); }
     return;
   }
-
-  if(p.tipo === 'varias'){
-    const i = LETRAS.indexOf(e.key.toUpperCase());
-    if(i >= 0 && i < p.o.length){ e.preventDefault(); marcar(i); return; }
-    if(e.key === 'Enter'){ e.preventDefault(); seguirVarias(); }
-    return;
-  }
-
-  if(e.key === 'Enter'){
-    if(p.tipo === 'larga'){
-      if(e.ctrlKey || e.metaKey){ e.preventDefault(); seguir(); }
-    }else{
-      e.preventDefault(); seguir();
-    }
+  if(t && t.tagName === 'INPUT'){
+    // Enter pasa al siguiente campo de la lámina; en el último, sigue
+    e.preventDefault();
+    const campos = [...document.querySelectorAll('#zona input, #zona textarea')];
+    const k = campos.indexOf(t);
+    if(k >= 0 && k < campos.length - 1) campos[k + 1].focus();
+    else seguir();
   }
 });
 
@@ -683,14 +756,14 @@ function ocultarAviso(){ document.getElementById('aviso').className = 'aviso'; }
 
 // ═══ NO PERDER LO ESCRITO ══════════════════════════════════════════
 function guardarBorrador(){
-  try{ localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ datos: datos, paso: paso })); }catch(e){}
+  try{ localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ datos: datos, lamina: paso })); }catch(e){}
 }
 
 function traerBorrador(){
   try{
     const d = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || '{}');
     if(d.datos) Object.assign(datos, d.datos);
-    if(typeof d.paso === 'number' && d.paso > 0 && d.paso < PASOS.length) paso = d.paso;
+    if(typeof d.lamina === 'number' && d.lamina > 0 && d.lamina < LAMINAS.length) paso = d.lamina;
   }catch(e){}
 }
 
@@ -747,7 +820,7 @@ async function enviar(){
 
 // El título de arriba. Sale del panel (Formularios → Editar → Ajustes).
 // Mientras la base no tenga ese campo, el formulario principal usa este.
-const ENCABEZADO_DE_FABRICA = 'Para acceder a las clases el día **27/12**, completá el formulario y registrate gratuitamente.';
+const ENCABEZADO_DE_FABRICA = 'Para acceder a las **clases gratuitas** el **27/12**, completá el formulario y registrate gratis.';
 function ponerEncabezado(){
   const el = document.getElementById('encabezado');
   if(!el) return;
@@ -883,15 +956,17 @@ async function arrancar(){
     ponerEncabezado();   // sin conexión a la base: el de fábrica
   }
 
+  armarLaminas();
   traerBorrador();
-  if(paso >= PASOS.length) paso = 0;
+  if(paso >= LAMINAS.length) paso = 0;
 
   // Viene de una página de captura: nombre, email y WhatsApp ya los dejó ahí
   try{
     if(sessionStorage.getItem('cmm_saltar_datos')){
       sessionStorage.removeItem('cmm_saltar_datos');
-      while(paso < PASOS.length - 1 && ['nombre', 'email', 'whatsapp'].includes(PASOS[paso].campo) &&
-            String(datos[PASOS[paso].campo] || '').trim()) paso++;
+      // Se salta la lámina entera si son solo esos datos y ya están
+      while(paso < LAMINAS.length - 1 && LAMINAS[paso].every(qi =>
+            ['nombre', 'email', 'whatsapp'].includes(PASOS[qi].campo) && String(datos[PASOS[qi].campo] || '').trim())) paso++;
     }
   }catch(e){}
   pintar();

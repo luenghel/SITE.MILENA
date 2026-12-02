@@ -291,7 +291,7 @@ async function registrar(ev, form){
   if(enviando) return false;
   const err = form.querySelector('.error');
   const btn = form.querySelector('button[type=submit]');
-  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  const ver = m => { err.textContent = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('aula', err.textContent); }catch(e){} };
   err.classList.remove('ver');
 
   const nombre = form.nombre.value.trim();
@@ -346,7 +346,7 @@ async function registrar(ev, form){
 // ═══ 1b · LA CUENTA EN LA COMUNIDAD ════════════════════════════════
 // Con el mismo registro queda creada su cuenta en milenacmm.com (misma contraseña).
 // YO.cuenta: 'lista' · 'existe' (ya tenía cuenta) · 'pendiente' (falta el código) · '' (no se pudo)
-const REGLAS = 'Mínimo 8, con mayúscula, minúscula, número y un símbolo (. - _ ! @ #)';
+const REGLAS = 'Mínimo 8 caracteres, con letras y al menos un número';
 let PASS = '';
 function problemaPass(v){
   if(typeof evaluarPassword === 'function'){
@@ -432,7 +432,7 @@ function pintarCodigo(){
 async function verificarCodigo(ev, form){
   ev.preventDefault();
   const err = form.querySelector('.error'), btn = form.querySelector('button[type=submit]');
-  const ver = m => { err.textContent = m; err.classList.add('ver'); };
+  const ver = m => { err.textContent = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('aula', err.textContent); }catch(e){} };
   err.classList.remove('ver');
   const cod = form.cod.value.replace(/\D/g, '');
   if(cod.length < 4){ ver('Escribí el código que te llegó por email'); return false; }
@@ -491,7 +491,7 @@ function pintarEntrar(){
 async function entrar(ev, form){
   ev.preventDefault();
   const err = form.querySelector('.error'), btn = form.querySelector('button[type=submit]');
-  const ver = m => { err.innerHTML = m; err.classList.add('ver'); };
+  const ver = m => { err.innerHTML = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('aula', err.textContent); }catch(e){} };
   err.classList.remove('ver');
   const email = form.email.value.trim().toLowerCase(), pass = form.pass.value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email'); return false; }
@@ -503,7 +503,17 @@ async function entrar(ev, form){
   if(error || !data || !data.session){
     const m = String(error && error.message || '').toLowerCase();
     if(m.includes('not confirmed')){ YO = Object.assign(YO || {}, { email }); PASS = pass; marcarCuenta('pendiente'); try{ await sb.auth.resend({ type: 'signup', email }); }catch(e){} pintarCodigo(); return false; }
-    ver(m.includes('failed to fetch') ? 'Sin conexión. Revisá tu internet.' : 'Email o contraseña incorrectos. ¿Todavía no tenés cuenta? Creala abajo.');
+    if(m.includes('failed to fetch')){ ver('Sin conexión. Revisá tu internet.'); return false; }
+    // ¿No tiene cuenta o se equivocó de contraseña?
+    let tiene = null;
+    try{ const r = await sb.rpc('email_tiene_cuenta', { p_email: email }); tiene = r && typeof r.data === 'boolean' ? r.data : null; }catch(e){}
+    if(tiene === false){
+      ver('Todavía no tenés cuenta con ese email. <button type="button" onclick="crearDesdeEntrar()" style="background:none;border:none;color:var(--oro);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline">Creala ahora con esta contraseña →</button>');
+      return false;
+    }
+    ver(tiene === true
+      ? 'La contraseña no es correcta. <a href="/recuperar" style="color:var(--oro)">¿Olvidaste tu contraseña?</a>'
+      : 'Email o contraseña incorrectos. ¿Todavía no tenés cuenta? <button type="button" onclick="crearDesdeEntrar()" style="background:none;border:none;color:var(--oro);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline">Creala con esta contraseña →</button>');
     return false;
   }
   try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
@@ -515,7 +525,7 @@ async function entrar(ev, form){
 async function crearDesdeEntrar(){
   const form = app.querySelector('form');
   const err = form.querySelector('.error');
-  const ver = m => { err.innerHTML = m; err.classList.add('ver'); };
+  const ver = m => { err.innerHTML = m; err.classList.add('ver'); try{ mostrarErrorVisible(err); anotarError('aula', err.textContent); }catch(e){} };
   err.classList.remove('ver');
   const email = form.email.value.trim().toLowerCase(), pass = form.pass.value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email'); return; }
