@@ -144,7 +144,7 @@
   .cuerpo{opacity:0;animation:aclara .6s var(--salida) .55s forwards}
 
   /* ── Campos ── */
-  input[type="text"],input[type="email"],input[type="tel"],textarea{
+  input[type="text"],input[type="email"],input[type="tel"],input[type="password"],input:not([type]),textarea{
     width:100%;padding:19px 22px;
     background:var(--bg-card);border:1px solid var(--line);
     border-radius:var(--radio);color:var(--ink);font-family:inherit;
@@ -335,6 +335,8 @@
   body.con-inicio{overflow:hidden}
 
   /* ── Cuenta ── */
+  .cuenta-paso{text-align:left}
+  .cuenta-paso h1,.cuenta-paso .guia{text-align:left;margin-left:0}
   .cuenta-form{max-width:520px}
   .campo-l{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mudo);margin:16px 0 7px}
   .cuenta-form input[readonly]{opacity:.7}
@@ -1081,7 +1083,7 @@ async function pintarCuenta(){
         '<label class="campo-l">Email</label>' +
         '<input type="email" id="cEmail" value="' + escaparAttr(String(datos.email || '').trim()) + '" readonly>' +
         '<label class="campo-l" id="cPassLbl">Contraseña</label>' +
-        '<div class="pass-caja"><input type="password" id="cPass" autocomplete="new-password" placeholder="Mínimo 8, con letras y un número" oninput="revisarPassPesq()">' +
+        '<div class="pass-caja"><input type="password" id="cPass" autocomplete="new-password" placeholder="Creá tu contraseña" oninput="revisarPassPesq()">' +
           '<button type="button" class="ver-pass" onclick="verPassPesq(this)">Ver</button></div>' +
         '<div class="pass-regla" id="cRegla">Mínimo 8 caracteres, con letras y al menos un número</div>' +
         '<div class="preg-error" id="cError" role="alert"></div>' +
