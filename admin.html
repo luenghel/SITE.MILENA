@@ -6752,7 +6752,7 @@ body{visibility:hidden}
             '<div class="pesq-meta">' + esc(mail || 'sin email') + ' · ' + cuandoPesq(r.creado_en) + '</div>' +
           '</div>' +
           '<div class="pesq-tags">' +
-            (r.rubro ? '<span class="pesq-tag rubro">' + esc(r.rubro) + '</span>' : '') +
+            (r.rubro ? '<span class="pesq-tag rubro">' + esc(r.rubro) + (valorDe(r, 'rubro_otro') ? ': ' + esc(valorDe(r, 'rubro_otro')) : '') + '</span>' : '') +
             (r.diag_etapa ? '<span class="pesq-tag rubro" style="color:#FAC775;border-color:rgba(250,199,117,.45)">' + esc(r.diag_etapa.toUpperCase()) + ' · ' + r.diag_puntos + '</span>' : '') +
             (r.creo_cuenta ? '<span class="pesq-tag cuenta">✓ CUENTA</span>' : '') +
             (r.leida ? '' : '<span class="pesq-tag nueva">NUEVA</span>') +
@@ -6864,7 +6864,7 @@ body{visibility:hidden}
       '</tr></thead><tbody>' +
       filas.map(r => '<tr>' +
         '<td><b>' + esc(valorDe(r, 'nombre') || 'Sin nombre') + '</b><br><span style="opacity:.55">' + esc(valorDe(r, 'email')) + '</span></td>' +
-        '<td>' + esc(r.rubro || '—') + '</td>' +
+        '<td>' + esc(r.rubro || '—') + (valorDe(r, 'rubro_otro') ? '<br><span style="opacity:.6">' + esc(valorDe(r, 'rubro_otro')) + '</span>' : '') + '</td>' +
         '<td>' + (r.diag_etapa ? '<b style="color:#FAC775">' + esc(r.diag_etapa) + '</b> · ' + r.diag_puntos : '—') + '</td>' +
         '<td style="white-space:nowrap">' + cuandoPesq(r.creado_en) + '</td>' +
         cols.map(p => { const v = valorDe(r, p.clave).trim(); return '<td' + (v ? '' : ' style="opacity:.35"') + '>' + (v ? esc(v) : '—') + '</td>'; }).join('') +
@@ -6925,7 +6925,7 @@ body{visibility:hidden}
 
     const cols = [['creado_en','Fecha'], ['rubro','Rubro'], ['pieza','Pieza']]
       .concat(preguntas.map(p => [p.clave, sinMarcas(p.titulo).slice(0, 80)]))
-      .concat([['diag_etapa','Etapa'], ['diag_puntos','Puntos (4-16)'], ['creo_cuenta','Creó cuenta']]);
+      .concat([['rubro_otro','Rubro (otro, cuál)'], ['diag_etapa','Etapa'], ['diag_puntos','Puntos (4-16)'], ['creo_cuenta','Creó cuenta']]);
 
     const limpio = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const csv = '﻿' + cols.map(c => limpio(c[1])).join(';') + '\n' +

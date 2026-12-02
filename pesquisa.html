@@ -203,6 +203,8 @@
   .lamina .opciones.en-dos{display:grid;grid-template-columns:1fr 1fr}
   .lamina .op{padding:14px 17px;font-size:15px}
   .lamina .op:hover{transform:none}
+  .otro-cual{margin-top:10px;animation:sube .3s var(--salida)}
+  .otro-cual[hidden]{display:none}
   .preg-nota{font-size:12px;color:var(--ink-mudo);margin-top:8px;letter-spacing:.03em}
   .preg-error{display:none;margin-top:10px;font-size:13.5px;color:#FF9BA4}
   .preg-error.ver{display:block;animation:sube .3s var(--salida)}
@@ -541,7 +543,7 @@ let PASOS = [
     ph:'Le diría que…' }
 ];
 
-const LETRAS = 'ABCDEFGH';
+const LETRAS = 'ABCDEFGHIJKLMNOP';
 const datos = {};
 let paso = 0;
 let enviando = false;
@@ -612,7 +614,12 @@ function htmlPregunta(qi, n){
       (marcada('prefiero no decir') ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',-1)">' +
         '<span class="op-tecla">·</span><span>prefiero no decir</span>' +
       '</button>') +
-    '</div>' + (varias ? '<div class="preg-nota">Podés marcar varias</div>' : '');
+    '</div>' + (varias ? '<div class="preg-nota">Podés marcar varias</div>' : '') +
+    (!varias && p.o.some(esOtro)
+      ? '<div class="otro-cual" id="otro-' + qi + '"' + (esOtro(datos[p.campo] || '') ? '' : ' hidden') + '>' +
+          '<input type="text" id="cual-' + qi + '" placeholder="' + (p.campo === 'rubro' ? '¿Cuál? Ej.: fotógrafa, odontóloga, coach…' : '¿Cuál?') + '"' +
+          ' value="' + escaparAttr(datos[p.campo + '_otro'] || '') + '" oninput="alEscribirCual(' + qi + ')" maxlength="80"></div>'
+      : '');
   }
   else if(p.tipo === 'larga'){
     campoHTML = '<textarea id="campo-' + qi + '" data-q="' + qi + '" placeholder="' + p.ph + '" oninput="alEscribir(' + qi + ')"></textarea>';
@@ -712,6 +719,15 @@ function irALaSiguiente(qi){
   }, 220);
 }
 
+// La opción "otro" pide que escriba cuál
+const esOtro = o => /^(presto otro|otro|otra)\b/i.test(String(o || '').trim());
+function alEscribirCual(qi){
+  const p = PASOS[qi];
+  datos[p.campo + '_otro'] = document.getElementById('cual-' + qi).value;
+  limpiarError(qi);
+  guardarBorrador();
+}
+
 // ═══ ELEGIR UNA ════════════════════════════════════════════════════
 function elegir(qi, i){
   const p = PASOS[qi];
@@ -721,6 +737,14 @@ function elegir(qi, i){
   botones[i === -1 ? botones.length - 1 : i]?.classList.add('elegida');
   limpiarError(qi);
   guardarBorrador();
+  // Si eligió "otro", aparece el campo para escribir cuál
+  const caja = document.getElementById('otro-' + qi);
+  if(caja){
+    const abre = esOtro(datos[p.campo]);
+    caja.hidden = !abre;
+    if(abre){ setTimeout(() => document.getElementById('cual-' + qi)?.focus(), 80); return; }
+    datos[p.campo + '_otro'] = '';
+  }
   irALaSiguiente(qi);
 }
 
@@ -759,6 +783,8 @@ function problemaDe(qi){
   if(!deEscribir(p)){
     if(!String(datos[p.campo] || '').trim())
       return p.req ? 'Elegí una opción' : 'Elegí una opción (o «prefiero no decir»)';
+    if(esOtro(datos[p.campo]) && document.getElementById('cual-' + qi) && !String(datos[p.campo + '_otro'] || '').trim())
+      return p.campo === 'rubro' ? 'Contanos a qué te dedicás' : 'Contanos cuál';
     return '';
   }
   const c = document.getElementById('campo-' + qi);
