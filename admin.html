@@ -6684,6 +6684,10 @@ body{visibility:hidden}
         '" onclick="filtrarPesq(\'todos\')">Todas · ' + pesquisaTodas.length + '</button>' +
       '<button class="pesq-chip' + (pesquisaRubro === 'sinleer' ? ' on' : '') +
         '" onclick="filtrarPesq(\'sinleer\')">Sin leer · ' + pesquisaTodas.filter(r => !r.leida).length + '</button>' +
+      ['Carrera', 'Autoridad', 'Reputación', 'Influencia'].filter(e => pesquisaTodas.some(r => r.diag_etapa === e)).map(e => {
+        const k = 'etapa:' + e, n = pesquisaTodas.filter(r => r.diag_etapa === e).length;
+        return '<button class="pesq-chip' + (pesquisaRubro === k ? ' on' : '') + '" onclick="filtrarPesq(' + JSON.stringify(k).replace(/"/g, '&quot;') + ')">🎯 ' + e + ' · ' + n + '</button>';
+      }).join('') +
       rubros.map(rb =>
         '<button class="pesq-chip' + (pesquisaRubro === rb ? ' on' : '') +
         '" onclick="filtrarPesq(' + JSON.stringify(rb).replace(/"/g, '&quot;') + ')">' +
@@ -6702,6 +6706,7 @@ body{visibility:hidden}
 
     let filas = pesquisaTodas;
     if(pesquisaRubro === 'sinleer') filas = filas.filter(r => !r.leida);
+    else if(String(pesquisaRubro).startsWith('etapa:')) filas = filas.filter(r => r.diag_etapa === pesquisaRubro.slice(6));
     else if(pesquisaRubro !== 'todos') filas = filas.filter(r => r.rubro === pesquisaRubro);
 
     if(filas.length === 0){
@@ -6748,6 +6753,7 @@ body{visibility:hidden}
           '</div>' +
           '<div class="pesq-tags">' +
             (r.rubro ? '<span class="pesq-tag rubro">' + esc(r.rubro) + '</span>' : '') +
+            (r.diag_etapa ? '<span class="pesq-tag rubro" style="color:#FAC775;border-color:rgba(250,199,117,.45)">' + esc(r.diag_etapa.toUpperCase()) + ' · ' + r.diag_puntos + '</span>' : '') +
             (r.creo_cuenta ? '<span class="pesq-tag cuenta">✓ CUENTA</span>' : '') +
             (r.leida ? '' : '<span class="pesq-tag nueva">NUEVA</span>') +
             '<svg class="pesq-flecha" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>' +
@@ -6832,7 +6838,18 @@ body{visibility:hidden}
       '</div>';
     }).join('');
 
-    cont.innerHTML =
+    const conEtapa = filas.filter(r => r.diag_etapa);
+    const ETP = ['Carrera', 'Autoridad', 'Reputación', 'Influencia'];
+    const topeE = Math.max(1, ...ETP.map(e => conEtapa.filter(r => r.diag_etapa === e).length));
+    const bloqueEtapas = conEtapa.length
+      ? '<div class="cmp-bloque"><div class="cmp-preg">🎯 Etapa de la carrera (diagnóstico)</div>' +
+        '<div class="cmp-sub">' + conEtapa.length + ' de ' + total + ' tienen diagnóstico · suma de las 4 preguntas de «Tu día a día»: 4–6 Carrera · 7–9 Autoridad · 10–13 Reputación · 14–16 Influencia</div>' +
+        ETP.map(e => { const n = conEtapa.filter(r => r.diag_etapa === e).length;
+          return '<div class="cmp-op"><div class="cmp-op-nom">' + e + '</div><div class="cmp-op-barra"><div style="width:' + Math.round(100 * n / topeE) + '%"></div></div>' +
+            '<div class="cmp-op-num">' + n + ' <small>· ' + Math.round(100 * n / conEtapa.length) + '%</small></div></div>'; }).join('') +
+        '</div>'
+      : '';
+    cont.innerHTML = bloqueEtapas +
       (bloquesOpciones ? '<h4 class="chart-title" style="font-size:16px;margin:6px 0 12px">📊 Perfil de las ' + total + ' personas</h4>' + bloquesOpciones : '') +
       (bloquesTexto ? '<h4 class="chart-title" style="font-size:16px;margin:24px 0 12px">💬 Lo que escribieron, pregunta por pregunta</h4>' + bloquesTexto : '') ||
       '<div class="met-vacio">Este formulario no tiene preguntas para comparar.</div>';
@@ -6842,12 +6859,13 @@ body{visibility:hidden}
   function pintarTablaPesq(cont, filas, preguntas){
     const cols = preguntas;
     cont.innerHTML = '<div class="cmp-tabla-caja"><table class="cmp-tabla"><thead><tr>' +
-      '<th>Persona</th><th>Rubro</th><th>Fecha</th>' +
+      '<th>Persona</th><th>Rubro</th><th>Etapa</th><th>Fecha</th>' +
       cols.map(p => '<th title="' + esc(sinMarcas(p.titulo)) + '">' + esc(sinMarcas(p.titulo).slice(0, 70)) + '</th>').join('') +
       '</tr></thead><tbody>' +
       filas.map(r => '<tr>' +
         '<td><b>' + esc(valorDe(r, 'nombre') || 'Sin nombre') + '</b><br><span style="opacity:.55">' + esc(valorDe(r, 'email')) + '</span></td>' +
         '<td>' + esc(r.rubro || '—') + '</td>' +
+        '<td>' + (r.diag_etapa ? '<b style="color:#FAC775">' + esc(r.diag_etapa) + '</b> · ' + r.diag_puntos : '—') + '</td>' +
         '<td style="white-space:nowrap">' + cuandoPesq(r.creado_en) + '</td>' +
         cols.map(p => { const v = valorDe(r, p.clave).trim(); return '<td' + (v ? '' : ' style="opacity:.35"') + '>' + (v ? esc(v) : '—') + '</td>'; }).join('') +
       '</tr>').join('') +
@@ -6907,12 +6925,12 @@ body{visibility:hidden}
 
     const cols = [['creado_en','Fecha'], ['rubro','Rubro'], ['pieza','Pieza']]
       .concat(preguntas.map(p => [p.clave, sinMarcas(p.titulo).slice(0, 80)]))
-      .concat([['creo_cuenta','Creó cuenta']]);
+      .concat([['diag_etapa','Etapa'], ['diag_puntos','Puntos (4-16)'], ['creo_cuenta','Creó cuenta']]);
 
     const limpio = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const csv = '﻿' + cols.map(c => limpio(c[1])).join(';') + '\n' +
       pesquisaTodas.map(r => cols.map(([k]) => {
-        if(k === 'creado_en' || k === 'rubro' || k === 'pieza') return limpio(r[k]);
+        if(k === 'creado_en' || k === 'rubro' || k === 'pieza' || k === 'diag_etapa' || k === 'diag_puntos') return limpio(r[k]);
         if(k === 'creo_cuenta') return limpio(r.creo_cuenta ? 'sí' : 'no');
         return limpio(valorDe(r, k));
       }).join(';')).join('\n');

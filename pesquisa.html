@@ -319,6 +319,60 @@
     .guia{margin-bottom:20px}
     textarea{min-height:120px}
   }
+
+  /* ── Popup de inicio ── */
+  .inicio-fondo{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(8,3,6,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:aclara .3s ease forwards;opacity:0}
+  .inicio-fondo.sale{animation:none;opacity:0;transition:opacity .25s}
+  .inicio-caja{max-width:560px;width:100%;padding:38px 32px;border-radius:24px;text-align:left;
+    background:linear-gradient(160deg,#241018,#140A10);border:1px solid rgba(250,199,117,.55);
+    box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(212,163,86,.12)}
+  .inicio-caja h1{font-size:clamp(32px,6vw,46px)}
+  .inicio-caja .guia{margin-bottom:26px}
+  .inicio-caja .btn-oro{width:100%}
+  body.con-inicio{overflow:hidden}
+
+  /* ── Cuenta ── */
+  .cuenta-form{max-width:520px}
+  .campo-l{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mudo);margin:16px 0 7px}
+  .cuenta-form input[readonly]{opacity:.7}
+  .pass-caja{position:relative}
+  .pass-caja input{padding-right:84px}
+  .ver-pass{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--oro);
+    font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:8px}
+  .pass-regla{font-size:12.5px;color:var(--ink-mudo);margin-top:8px}
+  .pass-regla.ok{color:#9FE1CB}
+  .pass-regla.mal{color:#FAC775}
+  .cuenta-form .btn-oro{width:100%;margin-top:22px}
+  .mini-link{margin-top:14px;font-size:13px;text-align:center}
+  .mini-link a{color:var(--oro)}
+
+  /* ── Resultado ── */
+  .resultado{text-align:left}
+  .etapas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 26px}
+  .etapa{display:flex;flex-direction:column;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mudo)}
+  .etapa i{height:6px;border-radius:4px;background:rgba(255,245,240,.1)}
+  .etapa.pasada i{background:rgba(212,163,86,.45)}
+  .etapa.on i{background:linear-gradient(90deg,var(--oro),var(--oro-hondo));box-shadow:0 0 16px rgba(250,199,117,.5)}
+  .etapa.on{color:var(--oro);font-weight:700}
+  .res-txt{font-size:clamp(15.5px,1.7vw,18px);line-height:1.7;color:var(--ink-soft);margin:0 0 14px;max-width:62ch}
+  .res-paso{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(22px,2.6vw,28px);line-height:1.3;color:var(--oro);
+    margin:22px 0 26px;padding:18px 22px;border-left:2px solid var(--oro);background:rgba(212,163,86,.07);border-radius:0 14px 14px 0}
+  .res-final{font-size:15px;line-height:1.65;color:var(--ink);padding:18px 20px;border-radius:16px;background:var(--bg-card);border:1px solid var(--line);margin-bottom:18px}
+  .res-botones{display:flex;gap:10px;flex-wrap:wrap}
+  .res-botones .btn{flex:1 1 240px;text-decoration:none}
+  .btn-wa{background:linear-gradient(135deg,#5BE39A,#25B566);color:#06371A}
+  .btn-borde{background:transparent;border:1px solid var(--oro);color:var(--oro);padding:15px 22px}
+  .activar{margin-top:22px;padding:18px 20px;border-radius:16px;border:1px dashed rgba(250,199,117,.45);background:rgba(212,163,86,.05)}
+  .activar.ok{border-style:solid;border-color:rgba(93,202,165,.45);background:rgba(93,202,165,.08);color:#9FE1CB;font-size:14px}
+  .activar-t{font-weight:600;margin-bottom:6px}
+  .activar-d{font-size:13.5px;color:var(--ink-soft);margin-bottom:12px;line-height:1.55}
+  .activar-fila{display:flex;gap:8px}
+  .activar-fila input{flex:1;padding:14px 16px;letter-spacing:.3em}
+  @media (max-width:620px){
+    .inicio-caja{padding:30px 22px}
+    .etapa{font-size:9.5px;letter-spacing:.08em}
+  }
   @media (prefers-reduced-motion:reduce){
     .anillo,.pastilla .punto,.btn-oro,.final-ico::before{animation:none}
     .palabra > span{transform:none;animation:none}
@@ -361,6 +415,7 @@
 
 <script src="/vendor/supabase-2.119.2.js"></script>
 <script src="/supabase-config.js"></script>
+<script src="/password-fuerza.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════════
 // LA PESQUISA · una pregunta por vez
@@ -371,7 +426,20 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const params = new URLSearchParams(location.search);
-const RUBRO = (params.get('rubro') || params.get('r') || '').trim().toLowerCase();
+const RUBRO = (function(){
+  const k = (params.get('rubro') || params.get('r') || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
+  const alias = { nutri: 'nutricionista', psico: 'psicologa', arqui: 'arquitecta', conta: 'contadora', inge: 'ingeniera',
+    trainer: 'personal-trainer', empresa: 'empresas', estudiante: 'estudiantes', servicio: 'servicios', producto: 'productos', abogado: 'abogada' };
+  return alias[k] || k;
+})();
+// La respuesta de "¿A qué te dedicás?" → la clave del rubro
+const RUBRO_DE_OPCION = {
+  'Nutricionista': 'nutricionista', 'Abogada': 'abogada', 'Psicóloga': 'psicologa', 'Arquitecta': 'arquitecta',
+  'Contadora': 'contadora', 'Estética': 'estetica', 'Dueña de empresa con equipo': 'empresas',
+  'Tengo una empresa de productos': 'productos', 'Presto otro servicio': 'servicios'
+};
+function rubroActual(){ return RUBRO || RUBRO_DE_OPCION[datos.rubro] || ''; }
 const PIEZA = (params.get('pieza') || params.get('p') || '').trim();
 
 // El formulario: /f/mi-formulario, o ?form=mi-formulario, o el de siempre
@@ -500,9 +568,27 @@ const POR_LAMINA = 3;
 let LAMINAS = [];          // cada lámina = las posiciones de sus preguntas en PASOS
 function armarLaminas(){
   LAMINAS = [];
+  // Si las preguntas traen su lámina (panel), se respeta; si no, de a 3
+  if(PASOS.some(p => p.lamina)){
+    const orden = [];
+    PASOS.forEach((p, i) => {
+      const n = p.lamina || 99;
+      let g = orden.find(x => x.n === n);
+      if(!g){ g = { n, qs: [] }; orden.push(g); }
+      g.qs.push(i);
+    });
+    orden.sort((a, b) => a.n - b.n).forEach(g => LAMINAS.push(g.qs));
+    return;
+  }
   for(let i = 0; i < PASOS.length; i += POR_LAMINA)
     LAMINAS.push(PASOS.slice(i, i + POR_LAMINA).map((_, k) => i + k));
 }
+function tituloDe(p){
+  const rb = rubroActual();
+  return (rb && p.porRubro && p.porRubro[rb]) || p.t;
+}
+// ¿Este formulario da diagnóstico? (preguntas con puntos)
+const conDiagnostico = () => PASOS.some(p => p.puntos && Object.keys(p.puntos).length);
 const deEscribir = p => !(p.tipo === 'opciones' || p.tipo === 'varias');
 
 // ═══ DIBUJAR ═══════════════════════════════════════════════════════
@@ -521,7 +607,7 @@ function htmlPregunta(qi, n){
         (marcada(o) ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',' + i + ')">' +
           '<span class="op-tecla">' + LETRAS[i] + '</span><span>' + o + '</span>' +
         '</button>').join('') +
-      (p.req ? '' :
+      (p.req || p.o.some(o => /^prefiero no decir$/i.test(o)) ? '' :
       '<button type="button" class="op callada' + (varias ? ' cuadrada' : '') +
       (marcada('prefiero no decir') ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',-1)">' +
         '<span class="op-tecla">·</span><span>prefiero no decir</span>' +
@@ -540,7 +626,7 @@ function htmlPregunta(qi, n){
   }
 
   return '<section class="preg" id="preg-' + qi + '" style="animation-delay:' + (0.06 + n * 0.09).toFixed(2) + 's">' +
-    '<h2 class="preg-t">' + titular(p.t) + '</h2>' +
+    '<h2 class="preg-t">' + titular(tituloDe(p)) + '</h2>' +
     (p.a ? '<p class="guia">' + p.a + '</p>' : '') +
     campoHTML +
     '<div class="preg-error" id="err-' + qi + '" role="alert"></div>' +
@@ -574,8 +660,8 @@ function pintar(){
   const flecha = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const ultimo = paso === LAMINAS.length - 1;
   pie.innerHTML = atras +
-    '<button class="btn btn-oro" id="btnSeguir" onclick="seguir()">' + (ultimo ? 'Enviar' : 'Seguir') + flecha + '</button>';
-  pista.innerHTML = grupo.length > 1 ? 'Respondé las ' + grupo.length + ' y tocá ' + (ultimo ? 'Enviar' : 'Seguir') : '';
+    '<button class="btn btn-oro" id="btnSeguir" onclick="seguir()">' + (ultimo ? (conDiagnostico() ? 'Ver mi resultado' : 'Enviar') : 'Seguir') + flecha + '</button>';
+  pista.innerHTML = grupo.length > 1 ? 'Respondé las ' + grupo.length + ' y tocá ' + (ultimo ? (conDiagnostico() ? 'Ver mi resultado' : 'Enviar') : 'Seguir') : '';
 
   // En la compu, el cursor va al primer campo vacío
   if(window.innerWidth > 760){
@@ -603,7 +689,7 @@ function pintarRiel(){
   const pct = terminado ? 100 : Math.round((paso / total) * 100);
   document.getElementById('riel').style.width = pct + '%';
   document.getElementById('cuentaPasos').textContent =
-    terminado ? 'Listo' : (paso + 1) + ' / ' + total;
+    terminado ? 'Listo' : (paso + 1) + ' de ' + total;
 }
 
 function limpiarError(qi){
@@ -643,7 +729,7 @@ function marcar(qi, i){
   const p = PASOS[qi];
   const valor = i === -1 ? 'prefiero no decir' : p.o[i];
   let ya = (datos[p.campo] || '').split(' · ').filter(Boolean);
-  const exclusivas = (p.solos || []).concat(['prefiero no decir']);
+  const exclusivas = (p.solos || []).concat(['prefiero no decir', 'Prefiero no decir']);
 
   if(ya.includes(valor)) ya = ya.filter(x => x !== valor);
   else if(exclusivas.includes(valor)) ya = [valor];
@@ -777,23 +863,24 @@ async function enviar(){
 
   const fila = Object.assign({}, datos, {
     formulario: SLUG,
-    rubro: RUBRO,
+    rubro: rubroActual(),
     pieza: PIEZA,
     dispositivo: (typeof queDispositivo === 'function') ? queDispositivo() : '',
     visitante: (typeof codigoVisitante === 'function') ? codigoVisitante() : ''
   });
 
   try{
-    const { error } = await sb.rpc('guardar_pesquisa', { p_datos: fila });
+    const { data: idResp, error } = await sb.rpc('guardar_pesquisa', { p_datos: fila });
     if(error) throw error;
+    ID_RESPUESTA = idResp || null;
 
     // Meta Pixel: Lead, separado por nicho (?rubro= del enlace)
     try{
       pixelPersona(datos.email, datos.nombre);
       pixel('Lead', {
-        content_name: RUBRO || SLUG,
+        content_name: rubroActual() || SLUG,
         content_category: SLUG,
-        nicho: RUBRO || '',
+        nicho: rubroActual() || '',
         pieza: PIEZA || '',
         interes: Array.isArray(datos.interes) ? datos.interes.join(', ') : (datos.interes || '')
       });
@@ -805,7 +892,8 @@ async function enviar(){
       sessionStorage.setItem('cmm_pre_email', datos.email || '');
     }catch(e){}
 
-    mostrarGracias();
+    if(conDiagnostico()) pintarCuenta();
+    else mostrarGracias();
 
   }catch(e){
     const falta = String(e?.message || '').includes('does not exist');
@@ -820,7 +908,7 @@ async function enviar(){
 
 // El título de arriba. Sale del panel (Formularios → Editar → Ajustes).
 // Mientras la base no tenga ese campo, el formulario principal usa este.
-const ENCABEZADO_DE_FABRICA = 'Para acceder a las **clases gratuitas** el **27/12**, completá el formulario y registrate gratis.';
+const ENCABEZADO_DE_FABRICA = '';   // la pesquisa ahora abre con el popup de inicio
 function ponerEncabezado(){
   const el = document.getElementById('encabezado');
   if(!el) return;
@@ -878,6 +966,289 @@ function mostrarGracias(){
     '</div>';
 }
 
+// ═══ POPUP DE INICIO ═══════════════════════════════════════════════
+function abrirInicio(){
+  if(document.getElementById('inicio')) return;
+  const d = document.createElement('div');
+  d.id = 'inicio';
+  d.className = 'inicio-fondo';
+  d.innerHTML =
+    '<div class="inicio-caja" role="dialog" aria-modal="true">' +
+      '<div class="cejilla">Movimiento Directo</div>' +
+      '<h1>' + titular('Descubrí en qué **etapa** está tu carrera profesional.') + '</h1>' +
+      '<p class="guia">Contame cómo es tu día de verdad. Al final recibís tu resultado, y el 27/12, tu clase gratuita pensada para vos.</p>' +
+      '<button class="btn btn-oro" onclick="cerrarInicio()">Empezar' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
+    '</div>';
+  document.body.appendChild(d);
+  document.body.classList.add('con-inicio');
+}
+function cerrarInicio(){
+  const d = document.getElementById('inicio');
+  if(d){ d.classList.add('sale'); setTimeout(() => d.remove(), 260); }
+  document.body.classList.remove('con-inicio');
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Empezar (pesquisa)' }); }catch(e){}
+  if(window.innerWidth > 760) setTimeout(() => document.querySelector('#zona input')?.focus(), 300);
+}
+
+// ═══ EL DIAGNÓSTICO ════════════════════════════════════════════════
+// Puntos fijos por opción (vienen del panel). Suma de 4 a 16.
+//   4–6 Carrera · 7–9 Autoridad · 10–13 Reputación · 14–16 Influencia
+const ETAPAS = {
+  Carrera: {
+    txt: ['Sabés hacer tu trabajo. La facultad te enseñó eso. Solo que nadie te enseñó para dónde ir, y es por eso que hoy los clientes llegan cuando llegan.',
+          'Es difícil empezar sin saber el próximo paso, pero más difícil aún es seguir intentando sin saber qué funciona.'],
+    paso: 'Tu primer paso: tener claro qué resolvés, cómo lo resolvés y por qué vos.' },
+  Autoridad: {
+    txt: ['Ya te mostrás, y eso es mucho. Solo que tu perfil todavía muestra lo que hacés, y no por qué elegirte a vos. Por eso el cliente pregunta el precio y compara.',
+          'Es difícil publicar todos los días, pero más difícil aún es publicar y que te comparen por precio.'],
+    paso: 'Tu primer paso: construir tu método y mostrar tu forma de trabajar.' },
+  'Reputación': {
+    txt: ['Otros ya dicen que sos buena, y tu agenda lo muestra. Solo que ahora todo depende de tus horas: si parás, no entra nada.',
+          'Es difícil conseguir la agenda llena, pero más difícil aún es sostenerla sin que dependa de tu tiempo.'],
+    paso: 'Tu primer paso: ordenar tu modelo de negocio, para que tu facturación no dependa solo de atender más.' },
+  Influencia: {
+    txt: ['Ya sos referencia en tu rubro. Lo que viene ahora es que tu empresa funcione con procesos, para que vos puedas gestionar y decidir.'],
+    paso: 'Tu primer paso: ordenar los procesos de cada paso de tu cliente.' }
+};
+const ORDEN_ETAPAS = ['Carrera', 'Autoridad', 'Reputación', 'Influencia'];
+function etapaDePuntos(n){ return n <= 6 ? 'Carrera' : n <= 9 ? 'Autoridad' : n <= 13 ? 'Reputación' : 'Influencia'; }
+function calcularDiagnostico(){
+  let suma = 0, n = 0, tot = 0;
+  PASOS.forEach(p => {
+    if(!p.puntos || !Object.keys(p.puntos).length) return;
+    tot++;
+    const v = p.puntos[datos[p.campo]];
+    if(v != null){ suma += Number(v); n++; }
+  });
+  if(!tot || n < tot) return null;
+  return { puntos: suma, etapa: etapaDePuntos(suma) };
+}
+
+// ═══ LA CUENTA (email ya puesto, solo la contraseña) ═══════════════
+let ID_RESPUESTA = null;
+let CUENTA = '';            // '' · 'pendiente' (falta el código) · 'lista' · 'existe'
+function finalizar(){
+  terminado = true;
+  pintarRiel();
+  document.getElementById('pie').style.display = 'none';
+  ocultarAviso();
+  window.scrollTo({ top: 0 });
+}
+function primerNombre(){ return ((datos.nombre || '').trim().split(' ')[0] || '').replace(/[*_~]/g, ''); }
+
+async function pintarCuenta(){
+  finalizar();
+  // ¿Ya tiene la sesión abierta con este mismo email? Directo al resultado
+  try{
+    const s = await sb.auth.getSession();
+    const e = s.data && s.data.session && s.data.session.user && s.data.session.user.email;
+    if(e && e.toLowerCase() === String(datos.email || '').trim().toLowerCase()){ CUENTA = 'lista'; return pintarResultado(); }
+  }catch(e){}
+
+  const nombre = primerNombre();
+  document.getElementById('zona').innerHTML =
+    '<div class="paso final cuenta-paso">' +
+      '<h1>' + titular('Tu resultado te espera' + (nombre ? ', ' + escaparTxt(nombre) : '') + '.') + '</h1>' +
+      '<p class="guia" id="cuentaTxt">Creá tu contraseña para verlo. Con la misma cuenta, el 27/12 entrás a tu clase gratuita.</p>' +
+      '<form class="cuerpo cuenta-form" onsubmit="return crearCuentaPesq(event)" novalidate>' +
+        '<label class="campo-l">Email</label>' +
+        '<input type="email" id="cEmail" value="' + escaparAttr(String(datos.email || '').trim()) + '" readonly>' +
+        '<label class="campo-l" id="cPassLbl">Contraseña</label>' +
+        '<div class="pass-caja"><input type="password" id="cPass" autocomplete="new-password" placeholder="Mínimo 8, con letras y un número" oninput="revisarPassPesq()">' +
+          '<button type="button" class="ver-pass" onclick="verPassPesq(this)">Ver</button></div>' +
+        '<div class="pass-regla" id="cRegla">Mínimo 8 caracteres, con letras y al menos un número</div>' +
+        '<div class="preg-error" id="cError" role="alert"></div>' +
+        '<button class="btn btn-oro" id="cBtn" type="submit"><span>Crear mi cuenta y ver mi resultado</span>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
+        '<div class="mini-link" id="cOlvide" style="display:none"><a href="/recuperar">¿Olvidaste tu contraseña?</a></div>' +
+      '</form>' +
+    '</div>';
+  if(window.innerWidth > 760) setTimeout(() => document.getElementById('cPass')?.focus(), 300);
+}
+function verPassPesq(b){
+  const i = document.getElementById('cPass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  b.textContent = i.type === 'password' ? 'Ver' : 'Ocultar';
+}
+function revisarPassPesq(){
+  const r = document.getElementById('cRegla');
+  document.getElementById('cError').classList.remove('ver');
+  if(CUENTA === 'existe' || typeof evaluarPassword !== 'function') return;
+  const v = document.getElementById('cPass').value;
+  if(!v){ r.className = 'pass-regla'; r.textContent = 'Mínimo 8 caracteres, con letras y al menos un número'; return; }
+  const f = evaluarPassword(v);
+  r.className = 'pass-regla' + (f.aceptable ? ' ok' : ' mal');
+  r.textContent = f.aceptable ? '✓ ' + f.etiqueta : f.faltantes[0];
+}
+function errorCuentaPesq(msg){
+  const el = document.getElementById('cError');
+  el.textContent = msg; el.classList.add('ver');
+  try{ mostrarErrorVisible(el); anotarError('pesquisa-cuenta', msg); }catch(e){}
+}
+function traducirCuenta(m){
+  m = String(m || '').toLowerCase();
+  if(m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Esperá unos minutos y probá de nuevo.';
+  if(m.includes('password should contain') || m.includes('weak')) return 'Elegí una contraseña un poco más segura.';
+  if(m.includes('failed to fetch') || m.includes('network')) return 'Sin conexión. Revisá tu internet.';
+  if(m.includes('invalid login')) return 'La contraseña no es correcta.';
+  return 'No pudimos crear tu cuenta. Probá de nuevo.';
+}
+async function crearCuentaPesq(ev){
+  ev.preventDefault();
+  const btn = document.getElementById('cBtn');
+  if(btn.disabled) return false;
+  const email = String(datos.email || '').trim().toLowerCase();
+  const pass = document.getElementById('cPass').value;
+  document.getElementById('cError').classList.remove('ver');
+
+  if(CUENTA !== 'existe' && typeof evaluarPassword === 'function'){
+    const f = evaluarPassword(pass);
+    if(!f.aceptable){ errorCuentaPesq(f.faltantes[0] || 'Elegí una contraseña más segura'); return false; }
+  }
+  if(!pass){ errorCuentaPesq('Escribí tu contraseña'); return false; }
+
+  const txt = btn.querySelector('span');
+  btn.disabled = true;
+  txt.textContent = CUENTA === 'existe' ? 'Entrando…' : 'Creando tu cuenta…';
+  try{
+    if(CUENTA === 'existe'){
+      // Ya tenía cuenta: entra con su contraseña de siempre
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if(error || !data || !data.session){
+        const m = String(error && error.message || '').toLowerCase();
+        if(m.includes('not confirmed')){ CUENTA = 'pendiente'; try{ await sb.auth.resend({ type: 'signup', email }); }catch(e){} return pintarResultado(); }
+        throw error || new Error('invalid login');
+      }
+      try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
+      CUENTA = 'lista';
+      return pintarResultado();
+    }
+
+    const { data, error } = await sb.auth.signUp({
+      email, password: pass,
+      options: { data: { nombre: (datos.nombre || '').trim(), acepta_emails: true, rubro: rubroActual() || null, origen: 'pesquisa' } }
+    });
+    if(error){
+      const m = String(error.message || '').toLowerCase();
+      if(m.includes('already') || m.includes('registered')) return modoExiste();
+      throw error;
+    }
+    // Supabase no avisa con error si el email ya existía: devuelve un usuario sin identidades
+    if(data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return modoExiste();
+
+    try{ pixelPersona(email, datos.nombre); pixel('CompleteRegistration', { content_name: 'pesquisa', status: 'creada' }); }catch(e){}
+    try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Creó su cuenta (pesquisa)' }); }catch(e){}
+    if(data && data.session){
+      try{ await sb.from('perfiles').upsert({ id: data.user.id, email, nombre: (datos.nombre || '').trim(), rol: 'alumna', acepta_emails: true }, { onConflict: 'id' }); }catch(e){}
+      try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
+      CUENTA = 'lista';
+    }else{
+      CUENTA = 'pendiente';     // la cuenta ya existe; el código para activarla llegó por email
+    }
+    return pintarResultado();
+  }catch(e){
+    errorCuentaPesq(traducirCuenta(e && e.message));
+  }finally{
+    if(document.body.contains(btn)){ btn.disabled = false; txt.textContent = CUENTA === 'existe' ? 'Entrar y ver mi resultado' : 'Crear mi cuenta y ver mi resultado'; }
+  }
+  return false;
+}
+function modoExiste(){
+  CUENTA = 'existe';
+  document.getElementById('cuentaTxt').textContent = 'Ese email ya tiene una cuenta en la comunidad. Entrá con tu contraseña de siempre para ver tu resultado.';
+  document.getElementById('cPassLbl').textContent = 'Tu contraseña';
+  document.getElementById('cPass').value = '';
+  document.getElementById('cPass').setAttribute('autocomplete', 'current-password');
+  document.getElementById('cRegla').style.display = 'none';
+  document.getElementById('cOlvide').style.display = '';
+  document.querySelector('#cBtn span').textContent = 'Entrar y ver mi resultado';
+  setTimeout(() => document.getElementById('cPass').focus(), 100);
+  return false;
+}
+
+// ═══ EL RESULTADO ══════════════════════════════════════════════════
+function pintarResultado(){
+  finalizar();
+  const d = calcularDiagnostico();
+  const etapa = d ? d.etapa : null;
+  const info = etapa ? ETAPAS[etapa] : null;
+  const grupo = (FORM?.grupo_whatsapp || '').trim();
+  const nivel = etapa ? ORDEN_ETAPAS.indexOf(etapa) : -1;
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Vio su resultado: ' + (etapa || 'sin datos') }); }catch(e){}
+
+  document.getElementById('zona').innerHTML =
+    '<div class="paso final resultado">' +
+      (info
+        ? '<div class="cejilla">Tu resultado</div>' +
+          '<h1>' + titular('Tu etapa: **' + etapa + '**') + '</h1>' +
+          '<div class="etapas">' + ORDEN_ETAPAS.map((e, i) =>
+            '<div class="etapa' + (i === nivel ? ' on' : (i < nivel ? ' pasada' : '')) + '"><i></i><span>' + e + '</span></div>').join('') + '</div>' +
+          info.txt.map(t => '<p class="res-txt">' + escaparTxt(t) + '</p>').join('') +
+          '<p class="res-paso">' + escaparTxt(info.paso) + '</p>'
+        : '<h1>' + titular('¡Listo, **gracias**!') + '</h1>') +
+      '<div class="res-final">El 27/12 se libera tu clase gratuita, pensada para tu rubro. Y el 04/01 a las 19:30, en la clase en vivo, te muestro cómo pasar a la siguiente etapa.</div>' +
+      '<div class="res-botones">' +
+        '<button class="btn btn-oro" onclick="guardarFecha()">Guardar la fecha del 04/01</button>' +
+        (grupo ? '<a class="btn btn-wa" href="' + escaparAttr(grupo) + '" target="_blank" rel="noopener" onclick="try{anotarEvento(\'clic_whatsapp\',{detalle:\'grupo desde el resultado\'})}catch(e){}">Entrar al grupo de WhatsApp</a>' : '') +
+      '</div>' +
+      (CUENTA === 'pendiente'
+        ? '<form class="activar" onsubmit="return activarCuenta(event)" novalidate>' +
+            '<div class="activar-t">✉️ Activá tu cuenta</div>' +
+            '<div class="activar-d">Te mandamos un código a <b>' + escaparTxt(datos.email || '') + '</b>. Escribilo acá para dejar tu cuenta lista para el 27/12.</div>' +
+            '<div class="activar-fila"><input id="cCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código">' +
+            '<button class="btn btn-borde" id="cActivar" type="submit">Activar</button></div>' +
+            '<div class="preg-error" id="cCodErr" role="alert"></div>' +
+          '</form>'
+        : (CUENTA === 'lista' ? '<div class="activar ok">✓ Tu cuenta en la comunidad está lista.</div>' : '')) +
+    '</div>';
+}
+
+async function activarCuenta(ev){
+  ev.preventDefault();
+  const err = document.getElementById('cCodErr');
+  const btn = document.getElementById('cActivar');
+  const cod = document.getElementById('cCodigo').value.replace(/\D/g, '');
+  const ver = m => { err.textContent = m; err.classList.add('ver'); try{ anotarError('pesquisa-codigo', m); }catch(e){} };
+  err.classList.remove('ver');
+  if(cod.length < 4){ ver('Escribí el código que te llegó por email'); return false; }
+  btn.disabled = true; btn.textContent = '…';
+  const email = String(datos.email || '').trim().toLowerCase();
+  let r = await sb.auth.verifyOtp({ email, token: cod, type: 'signup' });
+  if(r.error) r = await sb.auth.verifyOtp({ email, token: cod, type: 'email' });
+  btn.disabled = false; btn.textContent = 'Activar';
+  if(r.error){ ver('Ese código no sirve: puede estar vencido. Usá el del último email.'); return false; }
+  try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
+  CUENTA = 'lista';
+  const f = ev.target;
+  f.outerHTML = '<div class="activar ok">✓ Listo, tu cuenta está activada.</div>';
+  return false;
+}
+
+// "Guardar la fecha": al calendario del celular (iPhone) o Google Calendar
+function guardarFecha(){
+  const titulo = 'Clase en vivo · Movimiento Directo';
+  const detalle = 'Clase en vivo con Milena Machado. https://milenacmm.com';
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Guardó la fecha del 04/01' }); }catch(e){}
+  if(/iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent)){
+    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Milena Machado//CMM//ES','BEGIN:VEVENT',
+      'UID:md-vivo-20270104@milenacmm.com','DTSTAMP:20261202T000000Z',
+      'DTSTART:20270104T223000Z','DTEND:20270105T000000Z',
+      'SUMMARY:' + titulo, 'DESCRIPTION:' + detalle,
+      'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:' + titulo,'END:VALARM',
+      'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    a.download = 'clase-en-vivo-04-01.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
+  window.open('https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent(titulo) +
+    '&dates=20270104T223000Z/20270105T000000Z' +
+    '&details=' + encodeURIComponent(detalle), '_blank');
+}
+
 function escaparTxt(t){
   const d = document.createElement('div');
   d.textContent = t == null ? '' : String(t);
@@ -893,7 +1264,7 @@ function crearCuenta(){
 // Las preguntas se traen del panel. Si algo falla con el formulario
 // de siempre, usamos las que están escritas arriba como respaldo.
 function deFila(r){
-  const titulo = (r.por_rubro && RUBRO && r.por_rubro[RUBRO]) ? r.por_rubro[RUBRO] : r.titulo;
+  const titulo = r.titulo;
   const deEscribir = ['texto','email','tel','larga'].includes(r.tipo);
   return {
     tipo: r.tipo,
@@ -906,7 +1277,10 @@ function deFila(r){
     a: r.ayuda || '',
     ph: escaparAttr(r.placeholder || ''),
     o: Array.isArray(r.opciones) ? r.opciones : [],
-    solos: Array.isArray(r.solas) ? r.solas : []
+    solos: Array.isArray(r.solas) ? r.solas : [],
+    lamina: r.lamina || null,
+    puntos: (r.puntos && typeof r.puntos === 'object') ? r.puntos : {},
+    porRubro: (r.por_rubro && typeof r.por_rubro === 'object') ? r.por_rubro : {}
   };
 }
 
@@ -945,7 +1319,7 @@ async function arrancar(){
   }
 
   if(FORM && filas && filas.length){
-    PASOS = filas.map(deFila);
+    PASOS = filas.map(deFila).filter(p => !(p.campo === 'rubro' && RUBRO));
     if(FORM.subtitulo) document.getElementById('marcaSub').textContent = FORM.subtitulo;
     if(FORM.titulo) document.title = FORM.titulo + ' · Milena Machado';
     ponerEncabezado();
@@ -970,6 +1344,7 @@ async function arrancar(){
     }
   }catch(e){}
   pintar();
+  if(conDiagnostico() && paso === 0) abrirInicio();
 }
 
 arrancar();
