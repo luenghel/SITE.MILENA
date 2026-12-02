@@ -34,10 +34,12 @@
         })
         .catch(function () { /* si falla, el sitio anda igual */ });
 
-      // Cuando se activa la versión nueva, recargamos
+      // Recargamos SOLO si la persona tocó "Actualizar". Antes se recargaba sola:
+      // en la primera visita (cuando se instala el service worker) y en cada
+      // publicación nueva, y la página cargaba dos veces.
       let recargando = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (recargando) return;
+        if (recargando || !window.__cmmPidioActualizar) return;
         recargando = true;
         window.location.reload();
       });
@@ -62,8 +64,10 @@
     requestAnimationFrame(function () { caja.classList.add('show'); });
 
     document.getElementById('avActualizar').onclick = function () {
-      if (reg.waiting) reg.waiting.postMessage('actualizar');
+      window.__cmmPidioActualizar = true;
       caja.classList.remove('show');
+      if (reg.waiting) reg.waiting.postMessage('actualizar');   // cambia y recarga solo
+      else window.location.reload();                          // ya estaba activa: recargamos
     };
 
     document.getElementById('avCerrar').onclick = function () {
