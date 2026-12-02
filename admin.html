@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panel Admin · Milena Machado</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -3316,6 +3317,18 @@ body{visibility:hidden}
     </div>
 
 
+    <!-- ═══ VELOCIDAD: achicar las imágenes que ya están subidas ═══ -->
+    <div class="funcs-caja" style="border-color:rgba(250,199,117,0.35)">
+      <div class="px-fila">
+        <div class="px-txt">
+          <div class="chart-title" style="margin-bottom:2px">⚡ Velocidad del sitio · imágenes pesadas</div>
+          <div class="chart-subtitle" id="optEstado">Las fotos de cursos, artículos y carruseles se subieron en tamaño original (hasta 7 MB cada una). Esto las achica a WebP sin que se note la diferencia.</div>
+        </div>
+        <button class="cta-gold btn-save" id="optBtn" onclick="optimizarImagenes()">OPTIMIZAR</button>
+      </div>
+      <div id="optLista" class="frm-nota" style="margin-top:10px;max-height:240px;overflow:auto"></div>
+    </div>
+
     <!-- ═══ AVISOS AL EQUIPO ═══ -->
     <div class="funcs-caja" style="border-color:rgba(159,225,203,0.3)">
       <div class="funcs-cab">
@@ -6074,6 +6087,57 @@ body{visibility:hidden}
     const extra = q.get('curso') || q.get('id') || q.get('slug') || '';
     if(extra) n += ' · ' + extra;
     return n;
+  }
+
+  // ═══ OPTIMIZAR IMÁGENES YA SUBIDAS ═══
+  // Baja cada imagen pesada, la achica en este navegador, la sube como WebP y cambia el enlace.
+  // Las originales no se borran (por si hace falta volver atrás).
+  async function optimizarImagenes(){
+    const btn = document.getElementById('optBtn');
+    const est = document.getElementById('optEstado');
+    const lista = document.getElementById('optLista');
+    if(btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'BUSCANDO…';
+    const { data, error } = await sb.rpc('imagenes_pesadas', { p_min_kb: 300 });
+    if(error){ est.textContent = 'No se pudo leer la lista: ' + error.message; btn.disabled = false; btn.textContent = 'OPTIMIZAR'; return; }
+    const filas = data || [];
+    if(!filas.length){ est.textContent = '✓ No hay imágenes pesadas. Todo optimizado.'; btn.textContent = 'LISTO'; return; }
+    const porUrl = {};
+    filas.forEach(f => { (porUrl[f.url] = porUrl[f.url] || []).push(f); });
+    const urls = Object.keys(porUrl);
+    let antes = 0, despues = 0, hechas = 0, fallas = 0;
+    lista.innerHTML = '';
+    for(const url of urls){
+      const usos = porUrl[url];
+      const kb = usos[0].kb;
+      const linea = document.createElement('div');
+      linea.textContent = '⏳ ' + usos[0].tabla + ' · ' + kb + ' KB…';
+      lista.prepend(linea);
+      try{
+        const r = await fetch(url, { cache: 'no-store' });
+        if(!r.ok) throw new Error('no se pudo bajar');
+        const blob = await r.blob();
+        const original = new File([blob], 'img.' + ((blob.type.split('/')[1]) || 'jpg'), { type: blob.type });
+        const chica = await comprimirImagen(original, 1920, 0.82);
+        if(chica === original || chica.size > blob.size * 0.85){ linea.textContent = '· ' + usos[0].tabla + ' · ' + kb + ' KB (ya estaba bien)'; continue; }
+        const carpeta = 'optim/' + usos[0].tabla;
+        const sub = await subirImagen(chica, carpeta);
+        if(!sub.exito) throw new Error(sub.error);
+        for(const u of usos){
+          const cambio = {}; cambio[u.columna] = sub.url;
+          const { error: e2 } = await sb.from(u.tabla).update(cambio).eq('id', u.fila_id);
+          if(e2) throw new Error(e2.message);
+        }
+        antes += blob.size; despues += chica.size; hechas++;
+        linea.textContent = '✓ ' + usos[0].tabla + ' · ' + kb + ' KB → ' + Math.round(chica.size / 1024) + ' KB';
+      }catch(e){
+        fallas++;
+        linea.textContent = '✗ ' + usos[0].tabla + ' · ' + kb + ' KB: ' + (e.message || e);
+      }
+      est.textContent = 'Optimizando… ' + (hechas + fallas) + ' de ' + urls.length;
+    }
+    est.textContent = '✓ Listo: ' + hechas + ' imágenes optimizadas · de ' + (antes / 1048576).toFixed(1) + ' MB a ' + (despues / 1048576).toFixed(1) + ' MB' + (fallas ? ' · ' + fallas + ' con error (podés volver a tocar)' : '');
+    btn.disabled = false; btn.textContent = fallas ? 'REINTENTAR' : 'LISTO';
   }
 
   async function leerPixelAdmin(){

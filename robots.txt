@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /perfil
+Disallow: /clase
+Disallow: /login
+Disallow: /recuperar
+Disallow: /resultado-pago
+Disallow: /baja
+Disallow: /invitacion
+Disallow: /pesquisa
+Disallow: /c/
+Disallow: /aula
+Disallow: /md/
+
+Sitemap: https://milenacmm.com/sitemap.xml

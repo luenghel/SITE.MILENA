@@ -279,10 +279,33 @@ async function redirigirSiLogueado() {
 // SUBIR IMÁGENES AL STORAGE
 // ═══════════════════════════════════════════════════════
 
+// Achica una imagen en el navegador antes de subirla: máximo 1920 px y WebP.
+// Una foto de 5 MB queda en ~200-400 KB y se ve igual. Si no conviene, devuelve la original.
+async function comprimirImagen(archivo, maxLado, calidad) {
+  maxLado = maxLado || 1920; calidad = calidad || 0.82;
+  try {
+    if (!archivo || !/^image\/(jpeg|png|webp)$/i.test(archivo.type || '')) return archivo;
+    const bmp = await createImageBitmap(archivo);
+    const esc = Math.min(1, maxLado / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * esc), h = Math.round(bmp.height * esc);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    try { bmp.close(); } catch (e) {}
+    const blob = await new Promise(r => cv.toBlob(r, 'image/webp', calidad));
+    if (!blob || blob.type !== 'image/webp' || blob.size >= archivo.size) return archivo;
+    const nombre = (archivo.name || 'imagen').replace(/\.[a-z0-9]+$/i, '') + '.webp';
+    return new File([blob], nombre, { type: 'image/webp' });
+  } catch (e) { return archivo; }
+}
+
 // Subir una imagen al bucket "imagenes"
 async function subirImagen(archivo, carpeta) {
   if (!sb) return { exito: false, error: 'Supabase no conectado' };
   if (!archivo) return { exito: false, error: 'No hay archivo' };
+
+  // Las fotos grandes se achican antes de subir (el sitio carga mucho más rápido)
+  if (carpeta !== 'documentos' && carpeta !== 'materiales') archivo = await comprimirImagen(archivo);
 
   // Generar nombre único
   const ext = archivo.name.split('.').pop().toLowerCase();
@@ -291,7 +314,7 @@ async function subirImagen(archivo, carpeta) {
   const { data, error } = await sb.storage
     .from('imagenes')
     .upload(nombreUnico, archivo, {
-      cacheControl: '3600',
+      cacheControl: '31536000',   // el nombre es único: se puede guardar en el celular por un año
       upsert: false
     });
 
