@@ -1403,6 +1403,24 @@
   .met-clic-p small{display:block;font-size:10.5px;color:rgba(255,245,240,0.45)}
   .met-mas{width:100%;margin-top:10px;padding:10px;border-radius:10px;background:none;border:0.5px dashed rgba(255,245,240,0.2);color:rgba(255,245,240,0.6);cursor:pointer;font-family:inherit;font-size:12px}
   .met-persona{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid rgba(255,245,240,0.07)}
+  .met-persona{cursor:pointer;border-radius:10px;transition:background .2s}
+  .met-persona:hover{background:rgba(255,245,240,0.03)}
+  .met-persona.abierta{background:rgba(212,163,86,0.06)}
+  .met-p-flecha{color:rgba(255,245,240,0.35);transition:transform .2s;flex-shrink:0}
+  .met-persona.abierta .met-p-flecha{transform:rotate(90deg);color:#FAC775}
+  .rec{margin:4px 0 14px 46px;padding:14px 16px;border-radius:14px;background:rgba(255,245,240,0.03);border:0.5px solid rgba(255,245,240,0.09)}
+  .rec-vis{font-size:11px;letter-spacing:.14em;color:#FAC775;font-weight:600;margin:14px 0 6px}
+  .rec-vis:first-child{margin-top:0}
+  .rec-vis small{letter-spacing:0;color:rgba(255,245,240,0.45);font-weight:400;font-size:11.5px}
+  .rec-f{display:grid;grid-template-columns:44px 20px 1fr;gap:6px;padding:4px 0;font-size:13px;line-height:1.45;color:rgba(255,245,240,0.82)}
+  .rec-f .h{color:rgba(255,245,240,0.4);font-variant-numeric:tabular-nums;font-size:12px}
+  .rec-f small{color:rgba(255,245,240,0.45)}
+  .rec-f.err{color:#FF9BA4}
+  .rec-f.alerta{color:#FAC775}
+  .rec-res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .rec-chip{font-size:11.5px;padding:4px 10px;border-radius:20px;background:rgba(255,245,240,0.05);border:0.5px solid rgba(255,245,240,0.12)}
+  .rec-chip.mal{background:rgba(230,57,70,0.12);border-color:rgba(230,57,70,0.4);color:#FF9BA4}
+  @media (max-width:700px){ .rec{margin-left:0} }
   .met-persona:last-child{border-bottom:none}
   .met-p-ava{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;
     background:rgba(255,245,240,0.07);color:rgba(255,245,240,0.6)}
@@ -3752,7 +3770,7 @@ body{visibility:hidden}
       <div class="pm-cab">
         <div>
           <h3 class="chart-title" style="margin-bottom:2px">👥 Quién entró</h3>
-          <p class="chart-subtitle">Las últimas 60 personas. Con nombre si tienen cuenta.</p>
+          <p class="chart-subtitle">Las últimas 60 personas. Con nombre si tienen cuenta. <b>Tocá una persona</b> para ver todo lo que abrió y tocó, visita por visita.</p>
         </div>
       </div>
       <div id="metGente"></div>
@@ -6251,7 +6269,7 @@ body{visibility:hidden}
     cont.innerHTML = gente.map(g => {
       const cuenta = !!g.nombre || !!g.email;
       const nom = cuenta ? (g.nombre || g.email) : 'Visitante sin cuenta';
-      return '<div class="met-persona">' +
+      return '<div class="met-persona" data-p="' + esc(g.persona || '') + '" onclick="verRecorrido(this)">' +
         '<div class="met-p-ava' + (cuenta ? ' cuenta' : '') + '">' + (cuenta ? esc(nom.trim()[0] || '?').toUpperCase() : '👤') + '</div>' +
         '<div class="met-p-txt">' +
           '<div class="met-p-nom">' + esc(nom) + (g.nueva ? '<span class="nueva">NUEVA</span>' : '') + '</div>' +
@@ -6260,10 +6278,86 @@ body{visibility:hidden}
         '</div>' +
         '<div class="met-p-num">' + g.visitas + (g.visitas === 1 ? ' visita' : ' visitas') + '<br>' +
           (g.paginas || 0) + ' pág · ' + (g.clics || 0) + ' clics</div>' +
+        '<svg class="met-p-flecha" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>' +
       '</div>';
     }).join('');
     if(!metGenteTodos && total > 15)
       cont.innerHTML += '<button class="met-mas" onclick="metGenteTodos=true;pintarGente(metDatos.gente||[])">Ver las ' + total + '</button>';
+  }
+
+  // ═══ EL RECORRIDO DE UNA PERSONA: qué abrió y qué tocó, visita por visita ═══
+  async function verRecorrido(el){
+    const persona = el.dataset.p;
+    const sig = el.nextElementSibling;
+    if(sig && sig.classList.contains('rec')){ sig.remove(); el.classList.remove('abierta'); return; }
+    if(!persona) return;
+    el.classList.add('abierta');
+    const caja = document.createElement('div');
+    caja.className = 'rec';
+    caja.innerHTML = '<div class="met-vacio">Cargando el recorrido…</div>';
+    el.after(caja);
+
+    const { data, error } = await sb.rpc('recorrido_persona', { p_persona: persona, p_dias: 90 });
+    if(error || !data || data.error){ caja.innerHTML = '<div class="met-vacio">No pudimos leer el recorrido: ' + esc((error && error.message) || (data && data.error) || '') + '</div>'; return; }
+    const ev = (data.eventos || []).map(e => Object.assign(e, { t: new Date(e.cuando) })).sort((a, b) => a.t - b.t);
+    if(!ev.length){ caja.innerHTML = '<div class="met-vacio">No hay nada anotado de esta persona.</div>'; return; }
+
+    // Cortamos en visitas (más de 30 min sin hacer nada = otra visita)
+    const visitas = [];
+    ev.forEach(e => {
+      const ult = visitas[visitas.length - 1];
+      if(!ult || e.t - ult[ult.length - 1].t > 30 * 60000) visitas.push([e]);
+      else ult.push(e);
+    });
+
+    // Señales de que algo falló: errores que vio y el mismo botón tocado muchas veces seguidas
+    let errores = 0, repetidos = 0;
+    const ICO = { registro: '✨', vio_curso: '👀', vio_checkout: '🛒', clic_comprar: '🛍', pedido: '🧾', compra: '💛',
+      clic_whatsapp: '💬', vio_premium: '💎', clic_premium: '💎', vio_clase: '🎬' };
+    const TXT = { registro: 'Creó su cuenta', vio_curso: 'Miró la página del curso', vio_checkout: 'Llegó a la página de pago',
+      clic_comprar: 'Tocó comprar', pedido: 'Hizo un pedido', compra: 'Compró', clic_whatsapp: 'Tocó WhatsApp',
+      vio_premium: 'Miró la Premium', clic_premium: 'Tocó la Premium', vio_clase: 'Vio una clase' };
+    const hora = t => t.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+    const html = visitas.slice().reverse().map((v, k) => {
+      const ini = v[0].t, fin = v[v.length - 1].t;
+      const min = Math.max(1, Math.round((fin - ini) / 60000));
+      // Juntamos los clics seguidos al mismo botón: "tocó 5 veces"
+      const filas = [];
+      v.forEach(e => {
+        const prev = filas[filas.length - 1];
+        if(e.tipo === 'clic' && prev && prev.e.tipo === 'clic' && prev.e.detalle === e.detalle && prev.e.ruta === e.ruta && e.t - prev.ult < 3 * 60000){
+          prev.veces++; prev.ult = e.t; return;
+        }
+        filas.push({ e, veces: 1, ult: e.t });
+      });
+      return '<div class="rec-vis">VISITA ' + (visitas.length - k) + ' · ' +
+        esc(ini.toLocaleDateString('es-PY', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase()) +
+        ' <small>· ' + hora(ini) + ' · ' + min + ' min · ' + esc(v[0].dispositivo || '') + (v[0].referencia && v[0].tipo === 'visita' ? ' · llegó desde ' + esc(String(v[0].referencia).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) : '') + '</small></div>' +
+        filas.map(f => {
+          const e = f.e;
+          let ico = '·', txt = '', cls = '';
+          if(e.tipo === 'visita'){ ico = '📄'; txt = 'Abrió <b>' + esc(nombrePagina(e.ruta)) + '</b>'; }
+          else if(e.tipo === 'clic'){
+            ico = '👆'; txt = 'Tocó «' + esc(e.detalle || '') + '»' + (f.veces > 1 ? ' <b>' + f.veces + ' veces</b>' : '') + ' <small>en ' + esc(nombrePagina(e.ruta)) + '</small>';
+            // Avanzar en un formulario (SEGUIR, Siguiente…) se repite normal; otro botón 3+ veces seguidas es señal de que no andaba
+            if(f.veces >= 3 && !/^(seguir|siguiente|anterior|enviar|ver|ver más|cerrar|atrás)$/i.test(String(e.detalle || '').trim())){ cls = ' alerta'; ico = '⚠️'; repetidos++; }
+          }
+          else if(e.tipo === 'error'){ ico = '❌'; cls = ' err'; errores++; txt = 'Vio el error: <b>' + esc(String(e.detalle || '').replace(/^[a-z]+: /, '')) + '</b> <small>en ' + esc(nombrePagina(e.ruta)) + '</small>'; }
+          else { ico = ICO[e.tipo] || '·'; txt = '<b>' + esc(TXT[e.tipo] || e.tipo) + '</b>' + (e.detalle ? ' <small>· ' + esc(e.detalle) + '</small>' : ''); }
+          return '<div class="rec-f' + cls + '"><span class="h">' + hora(e.t) + '</span><span>' + ico + '</span><span>' + txt + '</span></div>';
+        }).join('');
+    }).join('');
+
+    const res = '<div class="rec-res">' +
+      '<span class="rec-chip">' + visitas.length + (visitas.length === 1 ? ' visita' : ' visitas') + '</span>' +
+      '<span class="rec-chip">' + ev.filter(e => e.tipo === 'visita').length + ' páginas</span>' +
+      '<span class="rec-chip">' + ev.filter(e => e.tipo === 'clic').length + ' clics</span>' +
+      (errores ? '<span class="rec-chip mal">❌ ' + errores + (errores === 1 ? ' error' : ' errores') + '</span>' : '') +
+      (repetidos ? '<span class="rec-chip mal">⚠️ ' + repetidos + ' botón tocado muchas veces (puede que no le funcionara)</span>' : '') +
+      (data.usuario ? '<span class="rec-chip" style="color:#9FE1CB">✓ tiene cuenta</span>' : '<span class="rec-chip">sin cuenta</span>') +
+    '</div>';
+    caja.innerHTML = res + html;
   }
 
   function pintarLista(id, filas, campoNom, campoNum, campoExtra, vacio){
