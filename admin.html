@@ -1425,6 +1425,40 @@
 
   /* ═══ PESQUISA ═══ */
   .pesq-filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  /* Vista: una por una / comparar todas / tabla */
+  .pesq-vistas{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,245,240,0.04);
+    border:0.5px solid rgba(255,245,240,0.1);margin-bottom:16px;flex-wrap:wrap}
+  .pesq-vista{padding:9px 14px;border-radius:10px;border:none;background:transparent;color:rgba(255,245,240,0.6);
+    font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+  .pesq-vista.on{background:rgba(212,163,86,0.2);color:#FAC775}
+  .cmp-bloque{padding:18px 20px;border-radius:16px;background:rgba(255,245,240,0.035);border:0.5px solid rgba(255,245,240,0.1);margin-bottom:14px}
+  .cmp-preg{font-size:15px;font-weight:600;margin-bottom:4px;color:#FFF5F0}
+  .cmp-sub{font-size:12px;color:rgba(255,245,240,0.5);margin-bottom:14px}
+  .cmp-op{display:grid;grid-template-columns:minmax(120px,220px) 1fr 70px;gap:12px;align-items:center;margin-bottom:8px;font-size:13px}
+  .cmp-op-nom{color:rgba(255,245,240,0.85)}
+  .cmp-op-barra{height:10px;border-radius:6px;background:rgba(255,245,240,0.06);overflow:hidden}
+  .cmp-op-barra div{height:100%;border-radius:6px;background:linear-gradient(90deg,#D4A356,#FAC775)}
+  .cmp-op-num{text-align:right;color:#FAC775;font-variant-numeric:tabular-nums}
+  .cmp-op-num small{color:rgba(255,245,240,0.45)}
+  .cmp-resp{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-top:0.5px solid rgba(255,245,240,0.07);font-size:13.5px}
+  .cmp-resp:first-of-type{border-top:none}
+  .cmp-resp-quien{color:rgba(255,245,240,0.55);font-size:12.5px;line-height:1.35}
+  .cmp-resp-quien b{display:block;color:rgba(255,245,240,0.9);font-weight:600;font-size:13px}
+  .cmp-resp-txt{color:#FFF5F0;line-height:1.5;white-space:pre-line}
+  .cmp-tabla-caja{overflow:auto;max-height:70vh;border-radius:14px;border:0.5px solid rgba(255,245,240,0.12)}
+  .cmp-tabla{border-collapse:collapse;font-size:12.5px;min-width:100%}
+  .cmp-tabla th,.cmp-tabla td{padding:10px 12px;border-bottom:0.5px solid rgba(255,245,240,0.08);text-align:left;vertical-align:top}
+  .cmp-tabla th{position:sticky;top:0;background:#1E0D15;color:#FAC775;font-weight:600;font-size:11.5px;min-width:160px;max-width:260px;z-index:2}
+  .cmp-tabla td{min-width:160px;max-width:300px;color:rgba(255,245,240,0.88);line-height:1.45}
+  .cmp-tabla th:first-child,.cmp-tabla td:first-child{position:sticky;left:0;background:#1A0A12;z-index:1;min-width:150px}
+  .cmp-tabla th:first-child{z-index:3}
+  .cmp-tabla tr:hover td{background:rgba(212,163,86,0.05)}
+  .cmp-tabla tr:hover td:first-child{background:#24101A}
+  @media (max-width:700px){
+    .cmp-op{grid-template-columns:1fr 60px}
+    .cmp-op-barra{grid-column:1 / -1;order:3}
+    .cmp-resp{grid-template-columns:1fr;gap:4px}
+  }
   .pesq-chip{padding:9px 15px;border-radius:20px;cursor:pointer;
     background:rgba(255,245,240,0.05);border:0.5px solid rgba(255,245,240,0.14);
     color:rgba(255,245,240,0.7);font-size:12px;font-family:inherit;transition:all 0.18s}
@@ -3403,6 +3437,11 @@ body{visibility:hidden}
         <button class="btn-secondary" onclick="bajarPesquisa()">⬇ Descargar</button>
       </div>
       <div class="met-tarjetas" id="pesqTarjetas"></div>
+      <div class="pesq-vistas" id="pesqVistas">
+        <button class="pesq-vista on" data-v="lista" onclick="cambiarVistaPesq('lista')">📋 Una por una</button>
+        <button class="pesq-vista" data-v="comparar" onclick="cambiarVistaPesq('comparar')">📊 Comparar todas</button>
+        <button class="pesq-vista" data-v="tabla" onclick="cambiarVistaPesq('tabla')">🗂 Tabla</button>
+      </div>
       <div class="pesq-filtros" id="pesqFiltros"></div>
       <div id="pesqLista"></div>
     </div>
@@ -6339,6 +6378,7 @@ body{visibility:hidden}
   let pregEditando = null;       // la pregunta abierta (null = nueva)
   let pesquisaTodas = [];
   let pesquisaRubro = 'todos';
+  let pesqVista = 'lista';     // lista · comparar · tabla
 
   const TIPOS_TXT = {
     opciones: 'Una opción', varias: 'Varias opciones', larga: 'Texto largo',
@@ -6532,7 +6572,7 @@ body{visibility:hidden}
       t('CREARON CUENTA', cuentas, 'de ' + total, 'verde');
 
     document.getElementById('frmRespSub').textContent =
-      total ? 'Tocá una para leerla entera. Al abrirla queda como leída.' : '';
+      total ? 'Tocá una para leerla entera, o usá «Comparar todas» para ver todas las respuestas juntas.' : '';
   }
 
   function pintarPesqFiltros(){
@@ -6579,6 +6619,9 @@ body{visibility:hidden}
     const preguntas = (preguntasDe[formElegido] || []).filter(p => !['nombre','email','whatsapp'].includes(p.clave));
     const deTocar = preguntas.filter(p => p.tipo === 'opciones' || p.tipo === 'varias');
     const deEscribir = preguntas.filter(p => !(p.tipo === 'opciones' || p.tipo === 'varias'));
+
+    if(pesqVista === 'comparar') return pintarComparativo(cont, filas, deTocar, deEscribir);
+    if(pesqVista === 'tabla') return pintarTablaPesq(cont, filas, preguntas);
 
     cont.innerHTML = filas.map(r => {
       const nom = valorDe(r, 'nombre') || 'Sin nombre';
@@ -6628,6 +6671,94 @@ body{visibility:hidden}
         '</div>' +
       '</div>';
     }).join('');
+  }
+
+  function cambiarVistaPesq(v){
+    pesqVista = v;
+    document.querySelectorAll('#pesqVistas .pesq-vista').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    pintarPesquisa();
+  }
+
+  // Lo que eligió en una pregunta de opciones (las de "varias" pueden traer más de una)
+  function elegidasDe(r, p){
+    const crudo = r.respuestas ? r.respuestas[p.clave] : r[p.clave];
+    if(crudo == null || crudo === '') return [];
+    if(Array.isArray(crudo)) return crudo.map(String);
+    const v = String(crudo);
+    const ops = Array.isArray(p.opciones) ? p.opciones.map(String) : [];
+    if(p.tipo === 'varias' && ops.length){
+      const encontradas = ops.filter(o => v === o || v.split(/\s+·\s+|\s*[;|]\s*/).includes(o));
+      if(encontradas.length) return encontradas;
+    }
+    return [v];
+  }
+
+  // ═══ COMPARAR TODAS: un bloque por pregunta con todas las respuestas juntas ═══
+  function pintarComparativo(cont, filas, deTocar, deEscribir){
+    const total = filas.length;
+    const quien = r => {
+      const nom = valorDe(r, 'nombre') || 'Sin nombre';
+      const extra = [r.rubro, cuandoPesq(r.creado_en)].filter(Boolean).join(' · ');
+      return '<div class="cmp-resp-quien"><b>' + esc(nom) + '</b>' + esc(extra) + '</div>';
+    };
+
+    const bloquesOpciones = deTocar.map(p => {
+      const cuenta = {};
+      let respondieron = 0;
+      filas.forEach(r => {
+        const el = elegidasDe(r, p);
+        if(el.length) respondieron++;
+        el.forEach(o => { cuenta[o] = (cuenta[o] || 0) + 1; });
+      });
+      // Primero las opciones en el orden del formulario, después lo que haya escrito distinto
+      const orden = (Array.isArray(p.opciones) ? p.opciones.map(String) : []).concat(Object.keys(cuenta));
+      const vistas = [...new Set(orden)].filter(o => cuenta[o] || (p.opciones || []).includes(o));
+      const tope = Math.max(1, ...vistas.map(o => cuenta[o] || 0));
+      return '<div class="cmp-bloque">' +
+        '<div class="cmp-preg">' + esc(sinMarcas(p.titulo)) + '</div>' +
+        '<div class="cmp-sub">' + respondieron + ' de ' + total + ' respondieron' + (p.tipo === 'varias' ? ' · podían elegir más de una' : '') + '</div>' +
+        vistas.map(o => {
+          const n = cuenta[o] || 0;
+          const pct = respondieron ? Math.round(100 * n / respondieron) : 0;
+          return '<div class="cmp-op"><div class="cmp-op-nom">' + esc(o) + '</div>' +
+            '<div class="cmp-op-barra"><div style="width:' + Math.round(100 * n / tope) + '%"></div></div>' +
+            '<div class="cmp-op-num">' + n + ' <small>· ' + pct + '%</small></div></div>';
+        }).join('') +
+      '</div>';
+    }).join('');
+
+    const bloquesTexto = deEscribir.map(p => {
+      const conResp = filas.filter(r => valorDe(r, p.clave).trim());
+      return '<div class="cmp-bloque">' +
+        '<div class="cmp-preg">' + esc(sinMarcas(p.titulo)) + '</div>' +
+        '<div class="cmp-sub">' + conResp.length + ' de ' + total + ' respondieron</div>' +
+        (conResp.length
+          ? conResp.map(r => '<div class="cmp-resp">' + quien(r) + '<div class="cmp-resp-txt">' + esc(valorDe(r, p.clave).trim()) + '</div></div>').join('')
+          : '<div class="met-vacio" style="padding:10px 0">Nadie la respondió todavía.</div>') +
+      '</div>';
+    }).join('');
+
+    cont.innerHTML =
+      (bloquesOpciones ? '<h4 class="chart-title" style="font-size:16px;margin:6px 0 12px">📊 Perfil de las ' + total + ' personas</h4>' + bloquesOpciones : '') +
+      (bloquesTexto ? '<h4 class="chart-title" style="font-size:16px;margin:24px 0 12px">💬 Lo que escribieron, pregunta por pregunta</h4>' + bloquesTexto : '') ||
+      '<div class="met-vacio">Este formulario no tiene preguntas para comparar.</div>';
+  }
+
+  // ═══ TABLA: una fila por persona, una columna por pregunta ═══
+  function pintarTablaPesq(cont, filas, preguntas){
+    const cols = preguntas;
+    cont.innerHTML = '<div class="cmp-tabla-caja"><table class="cmp-tabla"><thead><tr>' +
+      '<th>Persona</th><th>Rubro</th><th>Fecha</th>' +
+      cols.map(p => '<th title="' + esc(sinMarcas(p.titulo)) + '">' + esc(sinMarcas(p.titulo).slice(0, 70)) + '</th>').join('') +
+      '</tr></thead><tbody>' +
+      filas.map(r => '<tr>' +
+        '<td><b>' + esc(valorDe(r, 'nombre') || 'Sin nombre') + '</b><br><span style="opacity:.55">' + esc(valorDe(r, 'email')) + '</span></td>' +
+        '<td>' + esc(r.rubro || '—') + '</td>' +
+        '<td style="white-space:nowrap">' + cuandoPesq(r.creado_en) + '</td>' +
+        cols.map(p => { const v = valorDe(r, p.clave).trim(); return '<td' + (v ? '' : ' style="opacity:.35"') + '>' + (v ? esc(v) : '—') + '</td>'; }).join('') +
+      '</tr>').join('') +
+      '</tbody></table></div>' +
+      '<div class="cmp-sub" style="margin-top:8px">Deslizá hacia el costado para ver todas las preguntas. Para Excel usá ⬇ Descargar.</div>';
   }
 
   async function abrirPesq(id){
