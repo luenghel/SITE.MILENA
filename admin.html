@@ -3677,14 +3677,14 @@ body{visibility:hidden}
       <div class="pm-seccion">
         <div class="pm-cab"><div>
           <h3 class="chart-title" style="margin-bottom:2px">📄 Páginas más vistas</h3>
-          <p class="chart-subtitle">Vistas · personas distintas</p>
+          <p class="chart-subtitle"><b>Primer número</b> = cuántas veces se abrió la página · <b>segundo</b> = cuántas personas distintas la abrieron (si alguien entra 3 veces, cuenta 3 vistas y 1 persona)</p>
         </div></div>
         <div id="metPaginas"></div>
       </div>
       <div class="pm-seccion">
         <div class="pm-cab"><div>
           <h3 class="chart-title" style="margin-bottom:2px">🚪 Por dónde entran</h3>
-          <p class="chart-subtitle">La primera página de cada visita</p>
+          <p class="chart-subtitle">La primera página que vio la persona en cada visita: por dónde llegó al sitio</p>
         </div></div>
         <div id="metEntrada"></div>
       </div>
@@ -5998,19 +5998,24 @@ body{visibility:hidden}
 
   function nombrePagina(r){
     const limpia = String(r || '/');
-    const base = limpia.split('?')[0];
-    const nombres = { '/': 'Inicio', '/cursos': 'Catálogo de cursos', '/login': 'Entrar / registrarse',
+    let base = limpia.split('?')[0].replace(/\.html$/, '') || '/';
+    if(base === '/index') base = '/';
+    const q = new URLSearchParams(limpia.split('?')[1] || '');
+    const nombres = { '/': 'Inicio', '/cursos': 'Catálogo de cursos', '/login': 'Entrar (iniciar sesión)',
       '/perfil': 'Mi perfil', '/comunidad': 'Comunidad', '/premium': 'Premium', '/blog': 'Blog',
-      '/checkout': 'Checkout (pagar)', '/curso-detalle': 'Página del curso', '/clase': 'Clase',
-      '/pesquisa': 'Formulario', '/articulo': 'Artículo del blog', '/resultado-pago': 'Resultado del pago',
-      '/index.html': 'Inicio' };
-    let n = nombres[base] || (base.startsWith('/f/') ? 'Formulario ' + base.slice(3) : base);
-    const q = limpia.split('?')[1];
-    if(q){
-      const p = new URLSearchParams(q);
-      const extra = p.get('curso') || p.get('id') || p.get('slug') || '';
-      if(extra) n += ' · ' + extra;
-    }
+      '/checkout': 'Checkout (pagar)', '/curso-detalle': 'Página del curso', '/clase': 'Clase de un curso',
+      '/pesquisa': 'Pesquisa (formulario de leads)', '/articulo': 'Artículo del blog', '/resultado-pago': 'Resultado del pago',
+      '/recuperar': 'Recuperar contraseña', '/vivo': 'En vivo', '/aula': 'Clase gratuita · eligiendo rubro' };
+    let m;
+    if(base === '/login' && q.get('registro')) return 'Crear cuenta' + (q.get('desde') === 'pesquisa' ? ' (después de la pesquisa)' : '');
+    if(base === '/pesquisa' && q.get('rubro')) return 'Pesquisa · ' + nombreRubro(q.get('rubro'));
+    if((m = base.match(/^\/aula\/([^/]+)/))) return 'Clase gratuita · ' + nombreRubro(m[1]);
+    if((m = base.match(/^\/c\/([^/]+)/))) return 'Captura · ' + m[1];
+    if((m = base.match(/^\/md\/([^/]+)/))) return 'Movimiento Directo · ' + ({ vivo: 'clase en vivo', parte2: 'parte 2', cmm: 'inscripción CMM' }[m[1]] || m[1]);
+    if((m = base.match(/^\/f\/([^/]+)/))) return 'Formulario · ' + m[1];
+    let n = nombres[base] || base;
+    const extra = q.get('curso') || q.get('id') || q.get('slug') || '';
+    if(extra) n += ' · ' + extra;
     return n;
   }
 
