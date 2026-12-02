@@ -911,22 +911,15 @@
     aplicarBoton(principalSlideIndex);
   }
 
-  async function cargarCarruseles() {
-    if (typeof sb === 'undefined' || !sb) return;
-
-    // Si algo falla, que quede escrito en la consola
-    const { error: errCar } = await sb.from('carruseles').select('id').limit(1);
-    if (errCar) console.warn('[carrusel] no pudimos leer la tabla:', errCar.message);
-
-    // Carrusel principal
-    const { data: principal } = await sb
-      .from('carruseles')
-      .select('*')
-      .eq('tipo', 'home_principal')
-      .eq('activo', true)
-      .order('orden', { ascending: true });
-
-    console.log('[carrusel] fotos principales encontradas:', principal ? principal.length : 0);
+  // filas: las de la tabla "carruseles" (las dos clases juntas, ya traídas)
+  let carruselFirma = '';
+  function pintarCarruseles(filas) {
+    filas = filas || [];
+    const firma = JSON.stringify(filas.map(f => [f.id, f.imagen_url, f.imagen_movil, f.orden, f.titulo, f.boton_texto, f.link]));
+    if (firma === carruselFirma) return;      // ya está pintado igual: no lo rehacemos
+    carruselFirma = firma;
+    const principal = filas.filter(f => f.tipo === 'home_principal');
+    const vertical = filas.filter(f => f.tipo === 'home_vertical');
 
     if (principal && principal.length > 0) {
       principalSlides = principal;
@@ -935,14 +928,6 @@
     } else {
       renderCarruselPrincipal();
     }
-
-    // Carrusel vertical
-    const { data: vertical } = await sb
-      .from('carruseles')
-      .select('*')
-      .eq('tipo', 'home_vertical')
-      .eq('activo', true)
-      .order('orden', { ascending: true });
 
     if (vertical && vertical.length > 0) {
       renderCarruselVertical(vertical);
@@ -1210,88 +1195,93 @@
     }
   };
 
-  const checkAuthIndex = setInterval(async () => {
-    if (typeof sb !== 'undefined' && sb !== null) {
-      clearInterval(checkAuthIndex);
-      cargarCarruseles();
-      const { data: { user } } = await sb.auth.getUser();
-
-      // Cursos publicados y destacados en el home
-      const { data: cursos, error } = await sb
-        .from('cursos')
-        .select('*')
-        .eq('publicado', true)
-        .eq('destacado_home', true)
-        .order('orden', { ascending: true });
-
-      let comprasIds = [];
-      if (user) {
-        const { data: compras } = await sb.from('compras').select('curso_id').eq('usuario_id', user.id).eq('estado', 'pagado');
-        comprasIds = (compras || []).map(c => c.curso_id);
-      }
-
-      // Cuántas clases de muestra tiene cada curso
-      const { data: muestras } = await sb.from('clases')
-        .select('curso_id').eq('gratis', true).eq('publicado', true);
-      window.clasesMuestra = {};
-      (muestras || []).forEach(m => {
-        window.clasesMuestra[m.curso_id] = (window.clasesMuestra[m.curso_id] || 0) + 1;
-      });
-
-      const todos = (error ? [] : (cursos || []));
-
-      // ─── Las filas que configuraste en el panel ───
-      const { data: secciones } = await sb
-        .from('secciones')
-        .select('*')
-        .eq('activa', true)
-        .eq('mostrar_home', true)
-        .order('orden', { ascending: true });
-
-      const filas = secciones || [
-        { clave:'principal', nombre:'Marketing Digital' },
-        { clave:'acompana',  nombre:'Acompañá más' }
-      ];
-
-      const cont = document.getElementById('filasCatalogo');
-      if(!cont) return;
-
-      let html = '';
-
-      for(const s of filas){
-        // Qué cursos van en esta fila
-        // Cada curso aparece solo en la fila donde lo pusiste en el panel
-        const deLaFila = todos.filter(x => (x.seccion || 'principal') === s.clave);
-
-        if(deLaFila.length === 0) continue;
-
-        const etiqueta = s.etiqueta
-          ? '<span class="free-badge" style="background:' + (s.color_etiqueta || '#5DCAA5') + '1F;border-color:' +
-            (s.color_etiqueta || '#5DCAA5') + '66;color:' + (s.color_etiqueta || '#5DCAA5') + '">' + s.etiqueta + '</span>'
-          : '';
-
-        html += '<section class="row-section">' +
-          '<div class="section-header">' +
-            '<div class="section-title-group">' +
-              '<h2 class="section-title serif">' + s.nombre + '</h2>' +
-              etiqueta +
-            '</div>' +
-            '<a href="/cursos" class="ver-todo">ver todo →</a>' +
+  // ═══ LAS FILAS DE CURSOS ═══
+  // 1) Si ya vino antes, pintamos al instante lo que guardamos la última vez.
+  // 2) Mientras, traemos todo de Supabase EN PARALELO (antes iba una consulta detrás de otra).
+  const CACHE_HOME = 'cmm_home_v1';
+  let filasFirma = '';
+  function pintarFilas(d, user, comprasIds){
+    const cont = document.getElementById('filasCatalogo');
+    if(!cont) return;
+    window.clasesMuestra = d.muestras || {};
+    const todos = d.cursos || [];
+    const filas = (d.secciones && d.secciones.length) ? d.secciones : [
+      { clave:'principal', nombre:'Marketing Digital' },
+      { clave:'acompana',  nombre:'Acompañá más' }
+    ];
+    let html = '';
+    for(const s of filas){
+      // Cada curso aparece solo en la fila donde lo pusiste en el panel
+      const deLaFila = todos.filter(x => (x.seccion || 'principal') === s.clave);
+      if(deLaFila.length === 0) continue;
+      const etiqueta = s.etiqueta
+        ? '<span class="free-badge" style="background:' + (s.color_etiqueta || '#5DCAA5') + '1F;border-color:' +
+          (s.color_etiqueta || '#5DCAA5') + '66;color:' + (s.color_etiqueta || '#5DCAA5') + '">' + s.etiqueta + '</span>'
+        : '';
+      html += '<section class="row-section">' +
+        '<div class="section-header">' +
+          '<div class="section-title-group">' +
+            '<h2 class="section-title serif">' + s.nombre + '</h2>' +
+            etiqueta +
           '</div>' +
-          '<div class="scroll-row" style="margin-left:-40px;margin-right:-40px;padding-left:40px;padding-right:40px">' +
-            '<div class="row-track">' +
-              '<div style="display:flex;gap:18px">' +
-                deLaFila.map(x => crearPosterIndex(x, user, comprasIds)).join('') +
-              '</div>' +
+          '<a href="/cursos" class="ver-todo">ver todo →</a>' +
+        '</div>' +
+        '<div class="scroll-row" style="margin-left:-40px;margin-right:-40px;padding-left:40px;padding-right:40px">' +
+          '<div class="row-track">' +
+            '<div style="display:flex;gap:18px">' +
+              deLaFila.map(x => crearPosterIndex(x, user, comprasIds)).join('') +
             '</div>' +
           '</div>' +
-        '</section>';
-      }
-
-      cont.innerHTML = html;
-      conectarFlechasFilas();
+        '</div>' +
+      '</section>';
     }
-  }, 50);
+    if(html === filasFirma) return;          // igual a lo que ya está: no movemos nada
+    filasFirma = html;
+    const scroll = [...cont.querySelectorAll('.scroll-row')].map(x => x.scrollLeft);
+    cont.innerHTML = html;
+    cont.querySelectorAll('.scroll-row').forEach((x, i) => { if(scroll[i]) x.scrollLeft = scroll[i]; });
+    conectarFlechasFilas();
+  }
+
+  // Lo de la visita anterior, al instante
+  try{
+    const c = JSON.parse(localStorage.getItem(CACHE_HOME) || 'null');
+    if(c && c.cursos){
+      if(c.carruseles) pintarCarruseles(c.carruseles);
+      pintarFilas(c, c.conUsuario ? { id: 'cache' } : null, c.compras || []);
+    }
+  }catch(e){}
+
+  const checkAuthIndex = setInterval(async () => {
+    if (typeof sb === 'undefined' || sb === null) return;
+    clearInterval(checkAuthIndex);
+
+    // Todo junto. La sesión se lee del celular (no hace falta ir al servidor).
+    const [ses, rCursos, rMuestras, rSecciones, rCarr] = await Promise.all([
+      sb.auth.getSession().catch(() => ({ data: {} })),
+      sb.from('cursos').select('*').eq('publicado', true).eq('destacado_home', true).order('orden', { ascending: true }),
+      sb.from('clases').select('curso_id').eq('gratis', true).eq('publicado', true),
+      sb.from('secciones').select('*').eq('activa', true).eq('mostrar_home', true).order('orden', { ascending: true }),
+      sb.from('carruseles').select('*').in('tipo', ['home_principal', 'home_vertical']).eq('activo', true).order('orden', { ascending: true })
+    ]);
+    if(rCarr.error) console.warn('[carrusel] no pudimos leer la tabla:', rCarr.error.message);
+    else pintarCarruseles(rCarr.data || []);
+
+    const user = (ses && ses.data && ses.data.session && ses.data.session.user) || null;
+    let comprasIds = [];
+    if (user) {
+      const { data: compras } = await sb.from('compras').select('curso_id').eq('usuario_id', user.id).eq('estado', 'pagado');
+      comprasIds = (compras || []).map(c => c.curso_id);
+    }
+    const muestras = {};
+    (rMuestras.data || []).forEach(m => { muestras[m.curso_id] = (muestras[m.curso_id] || 0) + 1; });
+
+    const d = { cursos: rCursos.error ? [] : (rCursos.data || []), muestras, secciones: rSecciones.data || null,
+                carruseles: rCarr.error ? null : (rCarr.data || []) };
+    pintarFilas(d, user, comprasIds);
+
+    try{ localStorage.setItem(CACHE_HOME, JSON.stringify(Object.assign({}, d, { compras: comprasIds, conUsuario: !!user, t: Date.now() }))); }catch(e){}
+  }, 30);
 })();
 </script>
 
