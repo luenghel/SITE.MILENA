@@ -443,7 +443,7 @@ const RUBRO_DE_OPCION = {
   'Contadora': 'contadora', 'Estética': 'estetica', 'Dueña de empresa con equipo': 'empresas',
   'Tengo una empresa de productos': 'productos', 'Presto otro servicio': 'servicios'
 };
-function rubroActual(){ return RUBRO || RUBRO_DE_OPCION[datos.rubro] || ''; }
+function rubroActual(){ return RUBRO_DE_OPCION[datos.rubro] || RUBRO || ''; }
 const PIEZA = (params.get('pieza') || params.get('p') || '').trim();
 
 // El formulario: /f/mi-formulario, o ?form=mi-formulario, o el de siempre
@@ -1297,7 +1297,7 @@ function deFila(r){
   return {
     tipo: r.tipo,
     campo: r.clave,
-    req: !!r.obligatoria,
+    req: true,   // todas las preguntas son obligatorias
     saltable: deEscribir && !r.obligatoria,
     minimo: r.minimo || 0,
     cejilla: r.cejilla || '',
@@ -1347,7 +1347,9 @@ async function arrancar(){
   }
 
   if(FORM && filas && filas.length){
-    PASOS = filas.map(deFila).filter(p => !(p.campo === 'rubro' && RUBRO));
+    // La pregunta del rubro se saca solo si el enlace trae un rubro que conocemos
+    const RUBROS_CONOCIDOS = Object.values(RUBRO_DE_OPCION).concat(['personal-trainer', 'ingeniera', 'estudiantes']);
+    PASOS = filas.map(deFila).filter(p => !(p.campo === 'rubro' && RUBROS_CONOCIDOS.includes(RUBRO)));
     if(FORM.subtitulo) document.getElementById('marcaSub').textContent = FORM.subtitulo;
     if(FORM.titulo) document.title = FORM.titulo + ' · Milena Machado';
     ponerEncabezado();
