@@ -6876,7 +6876,7 @@ body{visibility:hidden}
       });
       // Primero las opciones en el orden del formulario, después lo que haya escrito distinto
       const orden = (Array.isArray(p.opciones) ? p.opciones.map(String) : []).concat(Object.keys(cuenta));
-      const vistas = [...new Set(orden)].filter(o => cuenta[o] || (p.opciones || []).includes(o));
+      const vistas = [...new Set(orden)].filter(o => !/^prefiero no decir$/i.test(o) && (cuenta[o] || (p.opciones || []).includes(o)));
       const tope = Math.max(1, ...vistas.map(o => cuenta[o] || 0));
       return '<div class="cmp-bloque">' +
         '<div class="cmp-preg">' + esc(sinMarcas(p.titulo)) + '</div>' +

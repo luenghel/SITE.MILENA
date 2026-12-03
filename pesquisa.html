@@ -611,7 +611,7 @@ function htmlPregunta(qi, n){
         (marcada(o) ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',' + i + ')">' +
           '<span class="op-tecla">' + LETRAS[i] + '</span><span>' + o + '</span>' +
         '</button>').join('') +
-      (p.req || p.o.some(o => /^prefiero no decir$/i.test(o)) ? '' :
+      (true ? '' :   // sin "prefiero no decir": todas se responden
       '<button type="button" class="op callada' + (varias ? ' cuadrada' : '') +
       (marcada('prefiero no decir') ? ' elegida' : '') + '" onclick="' + fn + '(' + qi + ',-1)">' +
         '<span class="op-tecla">·</span><span>prefiero no decir</span>' +
@@ -784,7 +784,7 @@ function problemaDe(qi){
   const p = PASOS[qi];
   if(!deEscribir(p)){
     if(!String(datos[p.campo] || '').trim())
-      return p.req ? 'Elegí una opción' : 'Elegí una opción (o «prefiero no decir»)';
+      return 'Elegí una opción';
     if(esOtro(datos[p.campo]) && document.getElementById('cual-' + qi) && !String(datos[p.campo + '_otro'] || '').trim())
       return p.campo === 'rubro' ? 'Contanos a qué te dedicás' : 'Contanos cuál';
     return '';
