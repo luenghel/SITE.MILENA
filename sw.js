@@ -8,7 +8,7 @@
 //    Eso le avisa a los celulares que hay algo nuevo.
 // ═══════════════════════════════════════════════════════════════════
 
-const VERSION = 'cmm-v50';
+const VERSION = 'cmm-v51';
 
 // Lo que guardamos para que abra al instante
 const BASICOS = [

@@ -12344,7 +12344,8 @@ body{visibility:hidden}
       .from('carruseles')
       .select('*')
       .eq('tipo', tipoCarruselActual)
-      .order('orden', { ascending: true });
+      .order('orden', { ascending: true })
+      .order('creado_en', { ascending: true });
     if (error) {
       console.error('Error cargando carruseles:', error);
       const grid = document.getElementById('carruselesGrid');
@@ -12487,7 +12488,7 @@ body{visibility:hidden}
       `;
       return;
     }
-    grid.innerHTML = carruseles.map(c => `
+    grid.innerHTML = carruseles.map((c, i) => `
       <div class="carrusel-card">
         <div class="carrusel-card-img" style="background-image:url('${c.imagen_url}')" onclick="editarCarrusel('${c.id}')">
           <button class="card-borrar" onclick="event.stopPropagation();borrarBannerDirecto('${c.id}')" title="Eliminar banner">
@@ -12497,17 +12498,34 @@ body{visibility:hidden}
         <div class="carrusel-card-info">
           <div class="carrusel-card-title">${c.titulo || 'Banner sin nombre'}</div>
           <div class="carrusel-card-meta">
-            Orden ${c.orden} · ${c.activo ? '✓ Activo' : '✗ Inactivo'}<br>
+            <b style="color:#FAC775">Posición ${i + 1} de ${carruseles.length}</b> · ${c.activo ? '✓ Activo' : '✗ Inactivo'}<br>
             ${c.imagen_movil ? '📱 versión celular ✓' : '⚠️ falta versión celular'}<br>
             ${c.link ? '🔗 ' + esc(c.link) : '⚠️ sin enlace'}
           </div>
           <div class="carrusel-card-actions">
+            <button class="carrusel-mini-btn" title="Mover antes" ${i === 0 ? 'disabled style="opacity:.3"' : ''} onclick="moverBanner('${c.id}', -1)">◀</button>
+            <button class="carrusel-mini-btn" title="Mover después" ${i === carruseles.length - 1 ? 'disabled style="opacity:.3"' : ''} onclick="moverBanner('${c.id}', 1)">▶</button>
             <button class="carrusel-mini-btn" onclick="editarCarrusel('${c.id}')">Editar</button>
             <button class="carrusel-mini-btn danger" onclick="borrarBannerDirecto('${c.id}')">Eliminar</button>
           </div>
         </div>
       </div>
     `).join('');
+  }
+
+  // Cambiar el orden: se mueve uno y se renumeran todos 1, 2, 3…
+  async function moverBanner(id, dir){
+    const i = carruseles.findIndex(c => c.id === id);
+    const j = i + dir;
+    if(i < 0 || j < 0 || j >= carruseles.length) return;
+    const lista = carruseles.slice();
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+    carruseles = lista.map((c, k) => Object.assign({}, c, { orden: k + 1 }));
+    renderCarruseles();
+    const res = await Promise.all(carruseles.map(c => sb.from('carruseles').update({ orden: c.orden }).eq('id', c.id)));
+    const fallo = res.find(r => r.error);
+    if(fallo){ mostrarToast('No se pudo guardar el orden: ' + fallo.error.message, true); cargarCarruseles(); return; }
+    mostrarToast('✓ Orden guardado');
   }
 
   function cambiarTipoCarrusel(tipo, btn) {

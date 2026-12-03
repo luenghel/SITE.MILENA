@@ -1261,7 +1261,7 @@
       sb.from('cursos').select('*').eq('publicado', true).eq('destacado_home', true).order('orden', { ascending: true }),
       sb.from('clases').select('curso_id').eq('gratis', true).eq('publicado', true),
       sb.from('secciones').select('*').eq('activa', true).eq('mostrar_home', true).order('orden', { ascending: true }),
-      sb.from('carruseles').select('*').in('tipo', ['home_principal', 'home_vertical']).eq('activo', true).order('orden', { ascending: true })
+      sb.from('carruseles').select('*').in('tipo', ['home_principal', 'home_vertical']).eq('activo', true).order('orden', { ascending: true }).order('creado_en', { ascending: true })
     ]);
     if(rCarr.error) console.warn('[carrusel] no pudimos leer la tabla:', rCarr.error.message);
     else pintarCarruseles(rCarr.data || []);
