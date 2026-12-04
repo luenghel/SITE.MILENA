@@ -51,6 +51,19 @@
     }
   }
 </style>
+<!-- Meta Pixel (BM 1 - Luenyo) -->
+<script>
+window.__cmmPx='1036765590609432';
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1036765590609432');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1036765590609432&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
 </head>
 <body>
 
@@ -174,6 +187,17 @@
       }
 
       if (compra.estado === 'pagado') {
+        // Meta Pixel: Purchase (mismo eventID que en el curso, así Meta no lo cuenta dos veces)
+        try {
+          const clave = 'cmm_px_compra_' + compra.id;
+          let ya = false; try { ya = !!localStorage.getItem(clave); } catch(e){}
+          if (!ya && Number(compra.monto_gs) > 0 && !['prueba','cortesia','gratis'].includes(compra.metodo_pago || '') && typeof fbq === 'function') {
+            fbq('track', 'Purchase', { value: Number(compra.monto_gs), currency: 'PYG',
+              content_name: (compra.cursos && compra.cursos.titulo) || '', content_ids: [compra.curso_id], content_type: 'product' },
+              { eventID: 'compra-' + compra.id });
+            try { localStorage.setItem(clave, '1'); } catch(e){}
+          }
+        } catch(e){}
         mostrarResultado(
           'success',
           '¡Pago confirmado! 🎉',

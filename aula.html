@@ -120,6 +120,19 @@
   footer{text-align:center;font-size:12px;color:var(--mudo);padding:0 0 30px}
   footer a{color:inherit}
 </style>
+<!-- Meta Pixel (BM 1 - Luenyo) -->
+<script>
+window.__cmmPx='1036765590609432';
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1036765590609432');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1036765590609432&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
 </head>
 <body>
 <header class="ancho">
@@ -667,6 +680,8 @@ function pintarClase(){
 // ═══ ARRANQUE ══════════════════════════════════════════════════════
 (async function(){
   const g = guardado();
+  // Meta Pixel: vio la página de la clase gratuita
+  try{ if(typeof fbq === 'function') fbq('track', 'ViewContent', { content_name: RUBRO_URL || (g && g.rubro) || 'aula-gratuita', content_category: 'aula-gratuita' }); }catch(e){}
   // Ya se registró en este celular: va directo a su espera o a su clase
   if(g && g.email){
     YO = g;

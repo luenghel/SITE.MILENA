@@ -790,7 +790,19 @@ function pixelPersona(email, nombre) {
   } catch (e) {}
 }
 
+// El código base ya está en el <head> de cada página (window.__cmmPx):
+// solo lo usamos, sin volver a iniciarlo ni repetir el PageView.
+function pxDelHead() {
+  if (!window.__cmmPx || typeof window.fbq !== 'function' || CMM_PX.listo) return false;
+  CMM_PX.id = window.__cmmPx;
+  CMM_PX.listo = true;
+  const cola = CMM_PX.cola.splice(0);
+  cola.forEach(c => pixel(c[0], c[1], c[2]));
+  return true;
+}
+
 function pxCargar(id) {
+  if (pxDelHead()) return;
   if (CMM_PX.id || !id) return;
   CMM_PX.id = id;
   /* eslint-disable */
@@ -809,6 +821,7 @@ function pxCargar(id) {
 
 (function arrancarPixel() {
   if (esPanel()) return;
+  if (pxDelHead()) return;
   if (queDispositivo() === 'bot') return;
   let guardado = '';
   try { guardado = localStorage.getItem('cmm_px_id') || ''; } catch (e) {}
