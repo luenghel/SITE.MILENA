@@ -3453,6 +3453,7 @@ body{visibility:hidden}
           <h3 class="chart-title" style="margin-bottom:2px" id="frmRespTit">Respuestas</h3>
           <p class="chart-subtitle" id="frmRespSub"></p>
         </div>
+        <button class="btn-secondary" onclick="pdfPesquisa()">📄 PDF</button>
         <button class="btn-secondary" onclick="bajarPesquisa()">⬇ Descargar</button>
       </div>
       <div class="met-tarjetas" id="pesqTarjetas"></div>
@@ -6980,6 +6981,83 @@ body{visibility:hidden}
     navigator.clipboard.writeText(txt.trim())
       .then(() => mostrarToast('✓ Copiado'))
       .catch(() => mostrarToast('No se pudo copiar', true));
+  }
+
+
+  // ═══ PDF: todas las respuestas (con el filtro de arriba), listo para imprimir o guardar ═══
+  function pdfPesquisa(){
+    let filas = pesquisaTodas;
+    let filtro = 'Todas las respuestas';
+    if(pesquisaRubro === 'sinleer'){ filas = filas.filter(r => !r.leida); filtro = 'Sin leer'; }
+    else if(String(pesquisaRubro).startsWith('etapa:')){ filas = filas.filter(r => r.diag_etapa === pesquisaRubro.slice(6)); filtro = 'Etapa: ' + pesquisaRubro.slice(6); }
+    else if(pesquisaRubro !== 'todos'){ filas = filas.filter(r => r.rubro === pesquisaRubro); filtro = 'Rubro: ' + pesquisaRubro; }
+    if(!filas.length) return mostrarToast('No hay respuestas para ese filtro', true);
+
+    const w = window.open('', '_blank');
+    if(!w) return mostrarToast('El navegador bloqueó la ventana. Permití ventanas emergentes para milenacmm.com', true);
+
+    const f = formularios.find(x => x.id === formElegido);
+    const preguntas = (preguntasDe[formElegido] || []).filter(p => !['nombre','email','whatsapp'].includes(p.clave));
+    const deTocar = preguntas.filter(p => p.tipo === 'opciones' || p.tipo === 'varias');
+    const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const fecha = d => { try{ return new Date(d).toLocaleString('es-PY', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); }catch(x){ return d || ''; } };
+    const contar = arr => arr.reduce((a, k) => { if(k) a[k] = (a[k] || 0) + 1; return a; }, {});
+    const chips = obj => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, n]) => '<span class="chip">' + e(k) + ' <b>' + n + '</b></span>').join('');
+
+    const etapas = contar(filas.map(r => r.diag_etapa));
+    const rubros = contar(filas.map(r => r.rubro));
+    const cuentas = filas.filter(r => r.creo_cuenta).length;
+
+    const resumen = deTocar.map(p => {
+      const cuenta = {}; let resp = 0;
+      filas.forEach(r => { const el = elegidasDe(r, p); if(el.length) resp++; el.forEach(o => { cuenta[o] = (cuenta[o] || 0) + 1; }); });
+      const orden = [...new Set((Array.isArray(p.opciones) ? p.opciones.map(String) : []).concat(Object.keys(cuenta)))]
+        .filter(o => !/^prefiero no decir$/i.test(o) && cuenta[o]);
+      if(!orden.length) return '';
+      return '<div class="bloque"><div class="preg">' + e(sinMarcas(p.titulo)) + '</div>' +
+        orden.map(o => { const n = cuenta[o]; const pct = resp ? Math.round(100 * n / resp) : 0;
+          return '<div class="op"><span class="op-n">' + e(o) + '</span><span class="barra"><i style="width:' + pct + '%"></i></span><span class="op-c">' + n + ' · ' + pct + '%</span></div>'; }).join('') +
+        '</div>';
+    }).join('');
+
+    const personas = filas.map((r, i) => {
+      const otro = r.respuestas && r.respuestas.rubro_otro ? r.respuestas.rubro_otro : (r.rubro_otro || '');
+      const lineas = preguntas.map(p => {
+        let v = String(valorDe(r, p.clave) || '').trim();
+        const vo = r.respuestas && r.respuestas[p.clave + '_otro'];
+        if(vo) v += ' (' + vo + ')';
+        if(!v) return '';
+        return '<tr><td class="q">' + e(sinMarcas(p.titulo)) + '</td><td>' + e(v) + '</td></tr>';
+      }).join('');
+      return '<section class="persona">' +
+        '<div class="p-cab"><div><div class="p-nom">' + (i + 1) + '. ' + e(valorDe(r, 'nombre') || 'Sin nombre') + '</div>' +
+        '<div class="p-dat">' + e([valorDe(r, 'email'), valorDe(r, 'whatsapp')].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<div class="p-der">' + (r.diag_etapa ? '<span class="etapa">' + e(r.diag_etapa) + (r.diag_puntos != null ? ' · ' + r.diag_puntos + ' pts' : '') + '</span>' : '') +
+        '<div class="p-dat">' + e([r.rubro + (otro ? ' (' + otro + ')' : ''), fecha(r.creado_en), r.creo_cuenta ? 'creó su cuenta' : 'sin cuenta'].filter(Boolean).join(' · ')) + '</div></div></div>' +
+        '<table>' + lineas + '</table></section>';
+    }).join('');
+
+    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + e((f && f.titulo) || 'Respuestas') + ' - ' + new Date().toLocaleDateString('es-PY') + '</title><style>' +
+      '@page{size:A4;margin:14mm 12mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#1d1416;font-size:11.5px;line-height:1.45;margin:0;padding:18px}' +
+      'h1{font-size:22px;margin:0 0 2px;color:#6b1530}h2{font-size:15px;color:#6b1530;border-bottom:2px solid #e8c37a;padding-bottom:4px;margin:22px 0 10px}' +
+      '.sub{color:#7a6a6e;margin-bottom:14px}.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.kpi{border:1px solid #eadfe1;border-radius:8px;padding:8px 12px;min-width:110px}.kpi b{display:block;font-size:20px;color:#6b1530}' +
+      '.chip{display:inline-block;border:1px solid #eadfe1;border-radius:20px;padding:3px 10px;margin:0 6px 6px 0;background:#fbf6f2}' +
+      '.bloque{break-inside:avoid;margin-bottom:12px}.preg{font-weight:bold;margin-bottom:4px}.op{display:flex;align-items:center;gap:8px;margin:2px 0}.op-n{flex:0 0 46%}.barra{flex:1;height:8px;background:#f1e8ea;border-radius:4px;overflow:hidden}.barra i{display:block;height:100%;background:#c9a24d}.op-c{flex:0 0 70px;text-align:right;color:#7a6a6e}' +
+      '.persona{break-inside:avoid;border:1px solid #eadfe1;border-radius:10px;padding:12px 14px;margin-bottom:12px}.p-cab{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f1e8ea;padding-bottom:8px;margin-bottom:6px}' +
+      '.p-nom{font-size:14px;font-weight:bold}.p-dat{color:#7a6a6e;font-size:10.5px}.p-der{text-align:right}.etapa{display:inline-block;background:#6b1530;color:#fff;border-radius:20px;padding:2px 10px;font-weight:bold;font-size:10.5px;margin-bottom:3px}' +
+      'table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:4px 0;border-bottom:1px dotted #eee}td.q{width:46%;color:#7a6a6e;padding-right:10px}' +
+      '.nota{background:#fff8e6;border:1px solid #e8c37a;border-radius:8px;padding:8px 12px;margin-bottom:14px}@media print{.nota{display:none}body{padding:0}}' +
+      '</style></head><body>' +
+      '<div class="nota">Para guardarlo: en la ventana de impresión elegí <b>Guardar como PDF</b> como destino.</div>' +
+      '<h1>' + e((f && f.titulo) || 'Respuestas del formulario') + '</h1>' +
+      '<div class="sub">' + e(filtro) + ' · generado el ' + e(fecha(new Date())) + '</div>' +
+      '<div class="kpis"><div class="kpi"><b>' + filas.length + '</b>respuestas</div><div class="kpi"><b>' + cuentas + '</b>crearon su cuenta</div></div>' +
+      (Object.keys(etapas).length ? '<div><b>Etapas:</b> ' + chips(etapas) + '</div>' : '') +
+      (Object.keys(rubros).length ? '<div><b>Rubros:</b> ' + chips(rubros) + '</div>' : '') +
+      (resumen ? '<h2>Resumen de todas las respuestas</h2>' + resumen : '') +
+      '<h2>Cada persona</h2>' + personas +
+      '<script>setTimeout(function(){window.print()},500)<\/script></body></html>');
+    w.document.close();
   }
 
   function bajarPesquisa(){
