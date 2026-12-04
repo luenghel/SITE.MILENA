@@ -792,7 +792,11 @@ function problemaDe(qi){
   const c = document.getElementById('campo-' + qi);
   const v = (c ? c.value : String(datos[p.campo] || '')).trim();
   if(p.req && !v) return p.tipo === 'email' ? 'Necesito un email al que escribirte' : (p.tipo === 'tel' ? 'Poné tu WhatsApp' : (p.campo === 'nombre' ? 'Poné tu nombre' : 'Esta no la podés saltar'));
-  if(p.tipo === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'Ese email parece tener algo raro. Revisalo.';
+  if(p.tipo === 'email' && v && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) return 'Ese email parece tener algo raro. Revisalo.';
+  if(p.tipo === 'email' && v && c && typeof corregirEmailCampo === 'function'){
+    const aviso = corregirEmailCampo(c);
+    if(aviso){ datos[p.campo] = c.value.trim(); return aviso; }
+  }
   if(p.tipo === 'tel' && v && v.replace(/\D/g, '').length < 7) return 'Ese número parece incompleto';
   if(p.minimo && v && v.length < p.minimo) return 'Contame un poquito más. Con una frase alcanza.';
   if(p.minimo && p.req && v.length < p.minimo) return 'Contame un poquito más. Con una frase alcanza.';
@@ -1085,7 +1089,7 @@ async function pintarCuenta(){
         '<label class="campo-l" id="cPassLbl">Contraseña</label>' +
         '<div class="pass-caja"><input type="password" id="cPass" autocomplete="new-password" placeholder="Creá tu contraseña" oninput="revisarPassPesq()">' +
           '<button type="button" class="ver-pass" onclick="verPassPesq(this)">Ver</button></div>' +
-        '<div class="pass-regla" id="cRegla">Mínimo 8 caracteres, con letras y al menos un número</div>' +
+        '<div class="pass-regla" id="cRegla">' + (typeof textoReglasPassword==='function'?textoReglasPassword():'Mínimo 8 caracteres, con letras y al menos un número') + '</div>' +
         '<div class="preg-error" id="cError" role="alert"></div>' +
         '<button class="btn btn-oro" id="cBtn" type="submit"><span>Crear mi cuenta y ver mi resultado</span>' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
@@ -1104,7 +1108,7 @@ function revisarPassPesq(){
   document.getElementById('cError').classList.remove('ver');
   if(CUENTA === 'existe' || typeof evaluarPassword !== 'function') return;
   const v = document.getElementById('cPass').value;
-  if(!v){ r.className = 'pass-regla'; r.textContent = 'Mínimo 8 caracteres, con letras y al menos un número'; return; }
+  if(!v){ r.className = 'pass-regla'; r.textContent = (typeof textoReglasPassword==='function'?textoReglasPassword():'Mínimo 8 caracteres, con letras y al menos un número'); return; }
   const f = evaluarPassword(v);
   r.className = 'pass-regla' + (f.aceptable ? ' ok' : ' mal');
   r.textContent = f.aceptable ? '✓ ' + f.etiqueta : f.faltantes[0];
@@ -1115,9 +1119,10 @@ function errorCuentaPesq(msg){
   try{ mostrarErrorVisible(el); anotarError('pesquisa-cuenta', msg); }catch(e){}
 }
 function traducirCuenta(m){
-  m = String(m || '').toLowerCase();
+  const m0 = String(m || '');
+  m = m0.toLowerCase();
   if(m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Esperá unos minutos y probá de nuevo.';
-  if(m.includes('password should contain') || m.includes('weak')) return 'Elegí una contraseña un poco más segura.';
+  if(m.includes('password should contain') || m.includes('weak')) return (typeof mensajePasswordServidor==='function' ? mensajePasswordServidor(document.getElementById('cPass')?.value, m0) : 'Elegí una contraseña un poco más segura.');
   if(m.includes('failed to fetch') || m.includes('network')) return 'Sin conexión. Revisá tu internet.';
   if(m.includes('invalid login')) return 'La contraseña no es correcta.';
   return 'No pudimos crear tu cuenta. Probá de nuevo.';

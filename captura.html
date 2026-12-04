@@ -711,6 +711,7 @@ async function registrar(ev, form){
   if(RUBRO === 'otro' && form.rubro_otro && RUBRO_OTRO.length < 3){ ver('Contanos a qué te dedicás'); form.rubro_otro.focus(); return false; }
   if(nombre.length < 2){ ver('Poné tu nombre'); form.nombre.focus(); return false; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email: parece que falta algo'); form.email.focus(); return false; }
+  { const av = (typeof corregirEmailCampo === 'function') ? corregirEmailCampo(form.email) : ''; if(av){ ver(av); form.email.focus(); return false; } }
   if(PAG.pedir_whatsapp && whatsapp.replace(/\D/g, '').length < 7){ ver('Poné tu WhatsApp, así te avisamos cuando empiece'); form.whatsapp.focus(); return false; }
 
   enviando = true;
@@ -778,7 +779,7 @@ function mostrarGracias(nombre, grupo){
         '<label class="campo"><span>ELEGÍ UNA CONTRASEÑA</span><div class="g-pass">' +
           '<input id="gPass" type="password" autocomplete="new-password" maxlength="72" oninput="revisarPass()">' +
           '<button type="button" onclick="verPass(this)">Ver</button></div></label>' +
-        '<div class="g-reglas" id="gReglas">Mínimo 8 caracteres, con letras y al menos un número</div>' +
+        '<div class="g-reglas" id="gReglas">' + (typeof textoReglasPassword==='function'?textoReglasPassword():'Mínimo 8 caracteres, con letras y al menos un número') + '</div>' +
         '<div class="error" id="gErr" role="alert"></div>' +
         '<button class="boton" type="submit" id="gBtn"><span>CREAR MI CUENTA</span></button>' +
       '</form>' +
@@ -869,17 +870,18 @@ function revisarPass(){
   const r = document.getElementById('gReglas');
   if(typeof evaluarPassword !== 'function') return;
   const v = document.getElementById('gPass').value;
-  if(!v){ r.className = 'g-reglas'; r.textContent = 'Mínimo 8 caracteres, con letras y al menos un número'; return; }
+  if(!v){ r.className = 'g-reglas'; r.textContent = (typeof textoReglasPassword==='function'?textoReglasPassword():'Mínimo 8 caracteres, con letras y al menos un número'); return; }
   const f = evaluarPassword(v);
   r.className = 'g-reglas' + (f.aceptable ? '' : ' mal');
   r.textContent = f.aceptable ? '✓ ' + f.etiqueta : f.faltantes[0];
 }
 function errorCuenta(m){
-  m = String(m || '').toLowerCase();
+  const m0 = String(m || '');
+  m = m0.toLowerCase();
   if(m.includes('already') || m.includes('registered')) return 'Ese email ya tiene una cuenta.';
   if(m.includes('expired') || (m.includes('invalid') && m.includes('token'))) return 'El código no sirve: puede estar vencido. Usá el del último email o pedí uno nuevo.';
   if(m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Esperá unos minutos.';
-  if(m.includes('password')) return 'Elegí una contraseña más segura.';
+  if(m.includes('password')) return (typeof mensajePasswordServidor==='function' ? mensajePasswordServidor(document.querySelector('input[type=password]')?.value, m0) : 'Elegí una contraseña más segura.');
   if(m.includes('failed to fetch')) return 'Sin conexión. Revisá tu internet.';
   return 'No pudimos crear tu cuenta. Probá de nuevo.';
 }

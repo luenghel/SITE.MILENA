@@ -12,6 +12,36 @@ const PASSWORDS_COMUNES = [
   '12345', '1234', 'senha123', 'password1', 'qwerty123', 'cmm123'
 ];
 
+// Lo que exige Supabase (Authentication > Sign In / Providers > Email > Password requirements).
+// Tiene que ser IGUAL a lo configurado allá: si acá pedimos menos, la cuenta
+// se rechaza en el servidor y la persona no entiende por qué.
+const EXIGE_SERVIDOR = { mayuscula: true, minuscula: true, numero: true, simbolo: true };
+
+// El texto corto de las reglas, para mostrar debajo del campo
+function textoReglasPassword() {
+  const p = ['8 caracteres'];
+  if (EXIGE_SERVIDOR.mayuscula) p.push('una mayúscula');
+  if (EXIGE_SERVIDOR.minuscula) p.push('una minúscula');
+  else if (!EXIGE_SERVIDOR.mayuscula) p.push('letras');
+  p.push('un número');
+  if (EXIGE_SERVIDOR.simbolo) p.push('un símbolo (! . # *)');
+  return 'Mínimo ' + p.slice(0, -1).join(', ') + ' y ' + p[p.length - 1] + '. Ej: Milena2026!';
+}
+
+// Si el servidor igual la rechaza, decimos exactamente qué le falta
+function mensajePasswordServidor(pass, msg) {
+  const m = String(msg || '');
+  const p = pass || '';
+  const falta = [];
+  if (/abcdefghijklmnopqrstuvwxyz/.test(m) && !/[a-záéíóúñ]/.test(p)) falta.push('una minúscula');
+  if (/ABCDEFGHIJKLMNOPQRSTUVWXYZ/.test(m) && !/[A-ZÁÉÍÓÚÑ]/.test(p)) falta.push('una mayúscula');
+  if (/0123456789/.test(m) && !/[0-9]/.test(p)) falta.push('un número');
+  if (/!@#/.test(m) && !/[^A-Za-z0-9áéíóúñÁÉÍÓÚÑ]/.test(p)) falta.push('un símbolo como ! . # o *');
+  if (/at least \d+ char/i.test(m)) falta.push('más caracteres');
+  if (!falta.length) return 'Elegí una contraseña un poco más segura. Ej: Milena2026!';
+  return 'A tu contraseña le falta ' + falta.join(', ').replace(/, ([^,]*)$/, ' y $1') + '. Ej: Milena2026!';
+}
+
 function evaluarPassword(pass) {
   const p = pass || '';
 
@@ -30,6 +60,9 @@ function evaluarPassword(pass) {
   if (!reglas.largo)     faltantes.push('Necesita al menos 8 caracteres');
   if (!reglas.letra)     faltantes.push('Agregale alguna letra');
   if (!reglas.numero)    faltantes.push('Agregale algún número');
+  if (EXIGE_SERVIDOR.mayuscula && !reglas.mayuscula) faltantes.push('Agregale una mayúscula (A, B, C…)');
+  if (EXIGE_SERVIDOR.minuscula && !reglas.minuscula) faltantes.push('Agregale una minúscula');
+  if (EXIGE_SERVIDOR.simbolo && !reglas.simbolo)     faltantes.push('Agregale un símbolo, por ejemplo ! . # o *');
 
   // Patrones fáciles de adivinar
   const bajo = p.toLowerCase();
@@ -79,6 +112,9 @@ function evaluarPassword(pass) {
     color,
     // Se acepta con 8+ caracteres, letra y número, sin patrones obvios
     aceptable: reglas.largo && reglas.letra && reglas.numero && !comun && !repetida && !secuencia
+      && (!EXIGE_SERVIDOR.mayuscula || reglas.mayuscula)
+      && (!EXIGE_SERVIDOR.minuscula || reglas.minuscula)
+      && (!EXIGE_SERVIDOR.simbolo || reglas.simbolo)
   };
 }
 
@@ -117,8 +153,10 @@ function crearMedidorPassword(idContenedor, idInput) {
       </div>
       <div class="mp-reglas">
         <span class="mp-regla" data-r="largo">8+ caracteres</span>
-        <span class="mp-regla" data-r="letra">Letras</span>
+        ${EXIGE_SERVIDOR.mayuscula ? '<span class="mp-regla" data-r="mayuscula">Mayúscula</span>' : ''}
+        ${EXIGE_SERVIDOR.minuscula ? '<span class="mp-regla" data-r="minuscula">Minúscula</span>' : '<span class="mp-regla" data-r="letra">Letras</span>'}
         <span class="mp-regla" data-r="numero">Un número</span>
+        ${EXIGE_SERVIDOR.simbolo ? '<span class="mp-regla" data-r="simbolo">Símbolo ! . #</span>' : ''}
       </div>
       <div class="mp-aviso" id="${idContenedor}_aviso"></div>
     </div>

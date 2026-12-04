@@ -290,6 +290,7 @@ async function registrar(ev, form){
   if(nombre.length < 2){ ver('Poné tu nombre'); form.nombre.focus(); return false; }
   if(whatsapp.replace(/\D/g, '').length < 7){ ver('Poné tu WhatsApp, así te avisamos'); form.whatsapp.focus(); return false; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ ver('Revisá tu email: parece que falta algo'); form.email.focus(); return false; }
+  { const av = (typeof corregirEmailCampo === 'function') ? corregirEmailCampo(form.email) : ''; if(av){ ver(av); form.email.focus(); return false; } }
 
   enviando = true;
   btn.disabled = true;

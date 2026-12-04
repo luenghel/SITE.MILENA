@@ -271,7 +271,7 @@
       if(error){
         btn.disabled = false;
         btn.textContent = 'CREAR MI CUENTA Y ENTRAR';
-        return avisar('No pudimos crear tu cuenta: ' + error.message);
+        return avisar(/password/i.test(error.message) ? mensajePasswordServidor(pass, error.message) : 'No pudimos crear tu cuenta: ' + error.message);
       }
 
       // Si pide confirmar el email, no hay sesión todavía

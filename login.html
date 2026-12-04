@@ -243,7 +243,7 @@
       <label class="field-label">CONTRASEÑA</label>
       <div class="input-wrap">
         <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,245,240,0.45)" stroke-width="1.7"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <input class="input-padded" type="password" id="regPass" placeholder="Mínimo 8, con letras y un número" autocomplete="new-password" onkeydown="if(event.key==='Enter')hacerRegistro()">
+        <input class="input-padded" type="password" id="regPass" placeholder="Ej: Milena2026!" autocomplete="new-password" onkeydown="if(event.key==='Enter')hacerRegistro()">
         <button class="ver-pass" type="button" onclick="verPass('regPass', this)" aria-label="Ver contraseña">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -420,7 +420,7 @@ function traducirError(msg){
   if(m.includes('invalid login credentials')) return 'Email o contraseña incorrectos';
   if(m.includes('email not confirmed')) return 'Todavía no verificaste tu email';
   if(m.includes('user already registered') || m.includes('already been registered')) return 'Ese email ya está registrado. Probá entrar o recuperar tu contraseña';
-  if(m.includes('password should contain') || m.includes('weak')) return 'La contraseña necesita: ' + String(msg || '').replace(/^.*?:\s*/, '').slice(0, 120);
+  if(m.includes('password should contain') || m.includes('weak')) return mensajePasswordServidor((document.getElementById('regPass')||{}).value, msg);
   if(m.includes('password should be at least')) return 'La contraseña necesita al menos 8 caracteres';
   if(m.includes('unable to validate email') || m.includes('invalid format')) return 'Ese email no parece válido';
   if(m.includes('token has expired') || m.includes('expired')) return 'El código venció. Pedí uno nuevo';

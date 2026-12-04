@@ -644,6 +644,58 @@ function anotarEvento(tipo, opciones) {
   try { pixelDeEvento(tipo, o); } catch (e) {}
 }
 
+
+// ═══════════════════════════════════════════════════════════
+// EMAIL CON ERROR DE TIPEO (gmail.coml, gmial.com, hotmail.con…)
+// Devuelve el email corregido, o '' si parece estar bien.
+// ═══════════════════════════════════════════════════════════
+function sugerirEmail(email) {
+  const v = String(email || '').trim().toLowerCase();
+  const at = v.lastIndexOf('@');
+  if (at < 1) return '';
+  const usuario = v.slice(0, at), dominio = v.slice(at + 1);
+  const BIEN = ['gmail.com','hotmail.com','outlook.com','yahoo.com','icloud.com','live.com','hotmail.es','outlook.es',
+    'yahoo.es','yahoo.com.ar','hotmail.com.ar','live.com.ar','yahoo.com.br','hotmail.com.br','outlook.com.br','live.com.br',
+    'yahoo.com.py','me.com','msn.com','protonmail.com','proton.me'];
+  if (BIEN.includes(dominio)) return '';
+  const partes = dominio.split('.');
+  const nombre = partes[0], resto = partes.slice(1).join('.');
+  const TLD_OK = ['com','es','com.ar','com.br','com.py'];
+  function dist(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1),
+        (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) ? d[i-2][j-2] + 1 : 99);
+    return d[a.length][b.length];
+  }
+  const PROV = { gmail: 2, hotmail: 2, outlook: 2, yahoo: 1, icloud: 2, live: 0 };
+  for (const p in PROV) {
+    if (dist(nombre, p) <= PROV[p]) {
+      const tld = (p === 'gmail' || p === 'icloud') ? 'com' : (TLD_OK.includes(resto) ? resto : 'com');
+      const nuevo = usuario + '@' + p + '.' + tld;
+      return nuevo !== v ? nuevo : '';
+    }
+  }
+  // Cualquier otro dominio: .con, .coml, .comm, .cmo… → .com
+  const ult = partes[partes.length - 1];
+  if (['con','cmo','comm','coml','comn','vom','xom','cim','ocm','cpm','clm','coom','cpom','comk'].includes(ult)) {
+    partes[partes.length - 1] = 'com';
+    return usuario + '@' + partes.join('.');
+  }
+  return '';
+}
+// Si el email del campo tiene un tipeo, lo corrige y devuelve el aviso para mostrar
+function corregirEmailCampo(input) {
+  if (!input) return '';
+  const s = sugerirEmail(input.value);
+  if (!s) return '';
+  const antes = input.value.trim();
+  input.value = s;
+  try { anotarError('email-corregido', antes + ' → ' + s); } catch (e) {}
+  return 'Corregimos tu email a ' + s + '. Si está bien, tocá de nuevo para seguir.';
+}
+
 // Un error que vio la persona (para saber dónde se traban)
 function anotarError(donde, mensaje) {
   try { anotarEvento('error', { detalle: String((donde ? donde + ': ' : '') + (mensaje || '')).slice(0, 200), referencia: '' }); } catch (e) {}
