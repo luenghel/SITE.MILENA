@@ -10183,7 +10183,7 @@ body{visibility:hidden}
     renderKpisPremium();
     renderEncuentros();
     renderPremium();
-    await cargarInteresadas();
+    await cargarInteresadasPremium();
   }
 
   function renderKpisPremium(){
@@ -10257,7 +10257,7 @@ body{visibility:hidden}
 
   let interesadas = [];
 
-  async function cargarInteresadas(){
+  async function cargarInteresadasPremium(){
     const { data, error } = await sb.from('interesados_premium')
       .select('*, perfiles(nombre, email, avatar_url)')
       .eq('contactada', false)
@@ -10273,8 +10273,11 @@ body{visibility:hidden}
     const cont = document.getElementById('interesadasLista');
     if(!zona || !cont) return;
 
-    if(interesadas.length === 0){ zona.style.display = 'none'; return; }
     zona.style.display = '';
+    if(interesadas.length === 0){
+      cont.innerHTML = '<div class="vacio-suave"><div class="ico">✉️</div>Por ahora nadie tocó «Quiero ser premium». Cuando alguien lo toque, aparece acá.</div>';
+      return;
+    }
 
     cont.innerHTML = interesadas.map(i => {
       const p = i.perfiles || {};
@@ -10289,6 +10292,7 @@ body{visibility:hidden}
           '<div class="pm-nom">' + esc(p.nombre || 'Sin nombre') + '</div>' +
           '<div class="pm-mail">' + esc(p.email || i.email || '') + ' · ' + hace + '</div>' +
         '</div>' +
+        '<a class="btn-secondary" style="padding:9px 14px;font-size:11px;text-decoration:none" href="mailto:' + esc(p.email || i.email || '') + '?subject=' + encodeURIComponent('Comunidad Premium') + '">Escribirle</a>' +
         '<button class="pend-btn" onclick="darAccesoA(\'' + i.usuario_id + '\')">DAR ACCESO</button>' +
         '<button class="btn-secondary" style="padding:9px 14px;font-size:11px" onclick="marcarContactada(\'' + i.id + '\')">Ya la contacté</button>' +
       '</div>';
@@ -10308,7 +10312,7 @@ body{visibility:hidden}
       .update({ contactada: true }).eq('id', id);
     if(error) return mostrarToast('Error: ' + error.message, true);
     mostrarToast('Marcada como contactada');
-    await cargarInteresadas();
+    await cargarInteresadasPremium();
   }
 
   // ─── Encuentros ───
