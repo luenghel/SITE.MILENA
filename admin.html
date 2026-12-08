@@ -13297,7 +13297,7 @@ body{visibility:hidden}
     for(let i=0;i<s.length;i++) h = (h + s.charCodeAt(i)) % p.length;
     return p[h];
   }
-  function esc(t){ if(!t) return ''; const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+  function esc(t){ if(!t) return ''; const d=document.createElement('div'); d.textContent=t; return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
   function fechaCorta(f){
     if(!f) return '—';
     const d = new Date(f);

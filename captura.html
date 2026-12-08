@@ -390,7 +390,7 @@ if(/^md-/.test(CAP_SLUG)) location.replace('/md/' + CAP_SLUG.slice(3) + location
 let PAG = null;
 let enviando = false;
 
-const limpiar = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
+const limpiar = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
 // **palabra** → dorado en cursiva
 const conMarcas = t => limpiar(t).replace(/\*\*(.+?)\*\*/g, '<span class="oro">$1</span>');
 const FLECHA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
