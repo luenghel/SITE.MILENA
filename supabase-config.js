@@ -544,6 +544,58 @@ function precioParaVos(curso, esPremium) {
 // Anota los pasos para saber quién se interesó y no compró
 // ═══════════════════════════════════════════════════════════
 
+
+// ═══════════════════════════════════════════════════════════
+// DATOS A MEDIAS: lo que la persona va escribiendo, aunque no
+// termine. Se guarda en el servidor (registros_borrador) para
+// el panel "Sin terminar". Espera un poco antes de mandar.
+// ═══════════════════════════════════════════════════════════
+const __borradorEspera = {};
+function enviarBorrador(origen, d, inmediato) {
+  try {
+    if (!origen || !d) return;
+    const tieneAlgo = (d.nombre && String(d.nombre).trim().length > 1) || /@.+\./.test(d.email || '') || String(d.whatsapp || '').replace(/\D/g, '').length >= 6;
+    if (!tieneAlgo) return;
+    const mandar = () => {
+      if (typeof sb === 'undefined' || !sb) return;
+      const datos = Object.assign({}, d.datos || {});
+      sb.rpc('guardar_borrador', { p_datos: {
+        visitante: codigoVisitante(), origen: origen,
+        nombre: d.nombre || '', email: d.email || '', whatsapp: d.whatsapp || '', rubro: d.rubro || '',
+        paso: d.paso != null ? d.paso : null, total: d.total != null ? d.total : null, datos: datos
+      } }).then(() => {}, () => {});
+    };
+    clearTimeout(__borradorEspera[origen]);
+    if (inmediato) mandar(); else __borradorEspera[origen] = setTimeout(mandar, 1200);
+  } catch (e) {}
+}
+// Páginas de captura, /aula y /md: cualquier formulario de registro con email
+(function vigilarFormulariosRegistro() {
+  if (typeof document === 'undefined') return;
+  const origenDePagina = () => {
+    const p = location.pathname.replace(/\/+$/, '');
+    let m;
+    if ((m = p.match(/^\/c\/([^/]+)/))) return 'captura:' + m[1];
+    if ((m = p.match(/^\/aula(?:\/([^/]+))?/))) return 'aula:' + (m[1] || new URLSearchParams(location.search).get('rubro') || 'general');
+    if ((m = p.match(/^\/md(?:\/([^/]+))?/))) return 'md:' + (m[1] || 'general');
+    if (/^\/captura/.test(p)) return 'captura:' + (new URLSearchParams(location.search).get('p') || 'general');
+    return '';
+  };
+  const alCambiar = (ev, inmediato) => {
+    const f = ev.target && ev.target.form;
+    if (!f || !f.querySelector('input[name="email"]')) return;
+    if (!/registrar/.test(f.getAttribute('onsubmit') || '')) return;
+    const origen = origenDePagina();
+    if (!origen) return;
+    const v = n => { const c = f.querySelector('[name="' + n + '"]'); return c ? String(c.value || '').trim() : ''; };
+    const rubroSel = f.querySelector('[name="rubro"]:checked');
+    enviarBorrador(origen, { nombre: v('nombre'), email: v('email'), whatsapp: v('whatsapp'),
+      rubro: rubroSel ? rubroSel.value : v('rubro') }, inmediato);
+  };
+  document.addEventListener('change', e => alCambiar(e, true), true);
+  document.addEventListener('input', e => alCambiar(e, false), true);
+})();
+
 // ─── Quién es, cuando todavía no tiene cuenta ───
 // Un código al azar guardado en su navegador. No dice quién es
 // ni de dónde es: solo sirve para no contar diez veces a la misma.

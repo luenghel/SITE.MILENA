@@ -2191,6 +2191,11 @@ body{visibility:hidden}
       Páginas de captura
       <span class="sidebar-badge dim" id="capturaCount">0</span>
     </a>
+    <a href="#" onclick="cambiarTab('faltan')" class="sidebar-item" id="nav-faltan">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Sin terminar
+      <span class="sidebar-badge dim" id="faltanCount">0</span>
+    </a>
     <a href="#" onclick="cambiarTab('seguimiento')" class="sidebar-item" id="nav-seguimiento">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
       Seguimiento
@@ -3976,6 +3981,32 @@ body{visibility:hidden}
   <!-- ============================ -->
   <!-- TAB: PÁGINAS DE CAPTURA -->
   <!-- ============================ -->
+  <div class="tab-content" id="content-faltan">
+    <div class="pm-cab" style="margin-bottom:14px">
+      <div>
+        <h3 class="chart-title" style="margin-bottom:2px">⏳ Faltó terminar el registro</h3>
+        <p class="chart-subtitle">Personas que dejaron nombre, email o WhatsApp pero no llegaron al final: se fueron a mitad del formulario, se anotaron sin crear la cuenta o crearon la cuenta sin activarla. Se guarda cada vez que tocan «Seguir» o escriben sus datos.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-secondary" onclick="cargarFaltan()">Actualizar</button>
+      </div>
+    </div>
+    <div class="met-filtros">
+      <div class="met-periodos" id="faltanPeriodos">
+        <button data-d="1" onclick="periodoFaltan(1)">Hoy</button>
+        <button data-d="7" onclick="periodoFaltan(7)">7 días</button>
+        <button data-d="30" class="on" onclick="periodoFaltan(30)">30 días</button>
+        <button data-d="90" onclick="periodoFaltan(90)">90 días</button>
+      </div>
+      <div class="met-periodos" id="faltanFiltros">
+        <button data-f="pend" class="on" onclick="filtroFaltan('pend')">Sin contactar</button>
+        <button data-f="todas" onclick="filtroFaltan('todas')">Todas</button>
+      </div>
+    </div>
+    <div id="faltanResumen" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px"></div>
+    <div id="faltanLista"><div style="padding:30px;text-align:center;color:rgba(255,245,240,0.5)">Cargando…</div></div>
+  </div>
+
   <div class="tab-content" id="content-captura">
 
     <div class="pm-cab" style="margin-bottom:14px">
@@ -8142,6 +8173,81 @@ body{visibility:hidden}
     cargarCaptura();
   }
 
+
+  // ═══ SIN TERMINAR: quienes dejaron datos pero no completaron ═══
+  let faltanDias = 30, faltanFiltro = 'pend', faltanTodas = [];
+  const FALTAN_COLOR = { 4: '#FAC775', 3: '#E8B8C4', 2: '#9FE1CB', 1: 'rgba(255,245,240,0.7)' };
+  function periodoFaltan(d){
+    faltanDias = d;
+    document.querySelectorAll('#faltanPeriodos button').forEach(b => b.classList.toggle('on', +b.dataset.d === d));
+    cargarFaltan();
+  }
+  function filtroFaltan(f){
+    faltanFiltro = f;
+    document.querySelectorAll('#faltanFiltros button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    pintarFaltan();
+  }
+  async function cargarFaltan(){
+    const lista = document.getElementById('faltanLista');
+    const { data, error } = await sb.rpc('faltan_terminar', { p_dias: faltanDias });
+    if(error || (data && data.error)){
+      lista.innerHTML = '<div style="padding:30px;text-align:center;color:#FF8090">No se pudo cargar: ' + esc(error ? error.message : data.error) + '</div>';
+      return;
+    }
+    faltanTodas = Array.isArray(data) ? data : [];
+    const pend = faltanTodas.filter(x => !x.contactada).length;
+    const b = document.getElementById('faltanCount'); if(b) b.textContent = pend;
+    pintarFaltan();
+  }
+  function pintarFaltan(){
+    const lista = document.getElementById('faltanLista');
+    const filas = faltanTodas.filter(x => faltanFiltro === 'todas' || !x.contactada);
+    const cuenta = {};
+    faltanTodas.filter(x => !x.contactada).forEach(x => { cuenta[x.estado] = (cuenta[x.estado] || 0) + 1; });
+    document.getElementById('faltanResumen').innerHTML = Object.keys(cuenta).length
+      ? Object.entries(cuenta).map(([k, n]) => '<span class="cap-letra" style="letter-spacing:.04em;padding:6px 12px">' + esc(k) + ' · <b>' + n + '</b></span>').join('')
+      : '';
+    if(!filas.length){
+      lista.innerHTML = '<div class="vacio-suave"><div class="ico">✨</div>Nadie dejó un registro a medias en este período.</div>';
+      return;
+    }
+    lista.innerHTML = filas.map(x => {
+      const tel = soloNumeros(x.whatsapp);
+      const telWa = tel ? (tel.length <= 10 ? '595' + tel.replace(/^0+/, '') : tel) : '';
+      const nom = x.nombre || 'Sin nombre';
+      const primer = String(nom).trim().split(' ')[0];
+      const msg = 'Hola ' + primer + '! Soy del equipo de Milena Machado. Vimos que empezaste a registrarte y no llegaste a terminar. ¿Te ayudo?';
+      const paso = (x.paso && x.total) ? ' (llegó a la parte ' + x.paso + ' de ' + x.total + ')' : '';
+      return '<div class="cap-lead' + (x.contactada ? '' : ' nueva') + '" data-p="' + esc(x.visitante || x.email || '') + '">' +
+        '<div class="avatar-sm" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(212,163,86,0.18);color:#FAC775;font-weight:600">' +
+          esc(String(nom).trim().charAt(0).toUpperCase()) + '</div>' +
+        '<div style="min-width:0"><div style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nom) + '</div>' +
+          '<div style="font-size:12px;color:rgba(255,245,240,0.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+            esc(x.email || 'sin email') + (x.whatsapp ? ' · ' + esc(x.whatsapp) : '') + '</div>' +
+          '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">' +
+            '<span class="cap-letra" style="letter-spacing:.04em;color:' + (FALTAN_COLOR[x.prio] || '#fff') + '">' + esc(x.estado) + esc(paso) + '</span>' +
+            (x.rubro ? '<span class="cap-letra" style="letter-spacing:.06em">' + esc(typeof nombreRubro === 'function' ? nombreRubro(x.rubro) : x.rubro) + '</span>' : '') +
+            (x.contactada ? '<span class="cap-letra" style="background:rgba(93,202,165,0.15);color:#9FE1CB">✓ CONTACTADA</span>' : '') +
+          '</div></div>' +
+        '<div style="font-size:11.5px;color:rgba(255,245,240,0.5);min-width:0">' + cuandoCap(x.ultimo || x.cuando) + '<br>' + esc(x.donde || '') + '</div>' +
+        '<div class="cap-lead-acc">' +
+          (telWa ? '<a class="pesq-accion wa" href="https://wa.me/' + telWa + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : '') +
+          (x.email ? '<a class="pesq-accion" href="mailto:' + esc(x.email) + '">Email</a>' : '') +
+          ((x.visitante || x.email) ? '<button class="pesq-accion" onclick="verRecorrido(this.closest(\'.cap-lead\'))">Recorrido</button>' : '') +
+          '<button class="pesq-accion" onclick="marcarFaltan(\'' + esc(x.clave) + '\', ' + (!x.contactada) + ')">' + (x.contactada ? 'Desmarcar' : '✓ Ya la contacté') + '</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  async function marcarFaltan(clave, si){
+    const q = si ? sb.from('faltan_contactadas').upsert({ clave: clave }) : sb.from('faltan_contactadas').delete().eq('clave', clave);
+    const { error } = await q;
+    if(error) return mostrarToast('No se pudo guardar: ' + error.message, true);
+    const x = faltanTodas.find(f => f.clave === clave); if(x) x.contactada = si;
+    const b = document.getElementById('faltanCount'); if(b) b.textContent = faltanTodas.filter(f => !f.contactada).length;
+    pintarFaltan();
+  }
+
+
   async function cargarCaptura(){
     const falta = document.getElementById('capFalta');
     if(!falta) return;
@@ -8637,6 +8743,7 @@ body{visibility:hidden}
     if(tab === 'pesquisa') cargarPesquisa();
     if(tab === 'seguimiento') cargarSeguimiento();
     if(tab === 'captura') cargarCaptura();
+    if(tab === 'faltan') cargarFaltan();
   }
 
   // Cuánto se usa cada hashtag, con datos reales

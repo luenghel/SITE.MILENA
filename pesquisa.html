@@ -888,6 +888,14 @@ function ocultarAviso(){ document.getElementById('aviso').className = 'aviso'; }
 // ═══ NO PERDER LO ESCRITO ══════════════════════════════════════════
 function guardarBorrador(){
   try{ localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ datos: datos, lamina: paso })); }catch(e){}
+  // También al servidor: si no termina, igual sabemos quién era
+  try{
+    if(typeof enviarBorrador === 'function') enviarBorrador('pesquisa', {
+      nombre: datos.nombre, email: datos.email, whatsapp: datos.whatsapp,
+      rubro: (typeof rubroActual === 'function' ? rubroActual() : '') || '',
+      paso: paso + 1, total: LAMINAS.length, datos: datos
+    }, false);
+  }catch(e){}
 }
 
 function traerBorrador(){
