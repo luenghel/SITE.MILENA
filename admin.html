@@ -1789,6 +1789,39 @@
   .pesq-accion:hover{background:rgba(255,245,240,0.09);color:#FFF5F0}
   .pesq-accion.wa{background:rgba(37,211,102,0.12);border-color:rgba(37,211,102,0.35);color:#5DE38F}
   .pesq-accion.wa:hover{background:rgba(37,211,102,0.2)}
+
+  /* ═══ Envíos de email ═══ */
+  .env-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:1000px){ .env-grid{grid-template-columns:minmax(0,1fr)} }
+  .env-grid > *{min-width:0}
+  .env-caja .form-input,.env-caja .form-select,.env-caja .form-textarea{width:100%;box-sizing:border-box;min-width:0}
+  @media (max-width:600px){ .env-caja{padding:14px} .env-fila .env-tag:not(.hoy){display:none} .env-fila .env-tag.hoy{font-size:9px;padding:2px 6px} }
+  .env-caja{background:rgba(255,245,240,0.03);border:1px solid rgba(255,245,240,0.09);border-radius:16px;padding:18px}
+  .env-caja h4{margin:0 0 4px;font-family:Georgia,serif;font-weight:500;font-size:17px;color:#FFF5F0}
+  .env-caja .sub{font-size:12px;color:rgba(255,245,240,0.5);margin-bottom:12px}
+  .env-aud{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .env-aud button{padding:9px 14px;border-radius:20px;border:1px solid rgba(255,245,240,0.15);background:none;color:rgba(255,245,240,0.75);font-size:12.5px;cursor:pointer;font-family:inherit}
+  .env-aud button.on{background:rgba(212,163,86,0.18);border-color:rgba(212,163,86,0.6);color:#FAC775}
+  .env-lista{max-height:380px;overflow:auto;border:1px solid rgba(255,245,240,0.08);border-radius:12px}
+  .env-fila{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid rgba(255,245,240,0.05);font-size:13px;cursor:pointer}
+  .env-fila:last-child{border-bottom:none}
+  .env-fila input{width:17px;height:17px;accent-color:#DDA63F;flex-shrink:0}
+  .env-fila .q{min-width:0;flex:1}
+  .env-fila .q div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .env-fila .e{font-size:11.5px;color:rgba(255,245,240,0.5)}
+  .env-tag{font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:10px;background:rgba(255,245,240,0.07);color:rgba(255,245,240,0.6);white-space:nowrap}
+  .env-tag.hoy{background:rgba(255,128,144,0.15);color:#FF8090}
+  .env-total{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:rgba(255,245,240,0.7)}
+  .env-total b{color:#FAC775;font-size:18px}
+  .env-aviso{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5}
+  .env-aviso.amarillo{background:rgba(250,199,117,0.1);border:1px solid rgba(250,199,117,0.35);color:#FAC775}
+  .env-aviso.rojo{background:rgba(255,128,144,0.1);border:1px solid rgba(255,128,144,0.35);color:#FF8090}
+  .env-prev{margin-top:14px;background:#0E0509;border-radius:14px;padding:16px}
+  .env-prev .card{background:#2D0A18;border-radius:14px;padding:22px 20px}
+  .env-prev .marca{font-size:10px;letter-spacing:.22em;color:#E8B8C4;margin-bottom:14px}
+  .env-prev p{margin:0 0 12px;font-size:14px;line-height:1.6;color:rgba(255,245,240,0.82)}
+  .env-prev .bt{display:inline-block;margin:6px 0 4px;padding:12px 24px;background:#DDA63F;color:#2E0C05;border-radius:10px;font-size:12px;font-weight:bold;letter-spacing:.1em}
+  .env-hist{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid rgba(255,245,240,0.08);border-radius:12px;margin-bottom:8px;font-size:13px;flex-wrap:wrap}
 </style>
 <style id="auth-splash-style">
 body{visibility:hidden}
@@ -2201,6 +2234,10 @@ body{visibility:hidden}
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Sin terminar
       <span class="sidebar-badge dim" id="faltanCount">0</span>
+    </a>
+    <a href="#" onclick="cambiarTab('envios')" class="sidebar-item" id="nav-envios">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      Envíos de email
     </a>
     <a href="#" onclick="cambiarTab('seguimiento')" class="sidebar-item" id="nav-seguimiento">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
@@ -3987,6 +4024,67 @@ body{visibility:hidden}
   <!-- ============================ -->
   <!-- TAB: PÁGINAS DE CAPTURA -->
   <!-- ============================ -->
+  <div class="tab-content" id="content-envios">
+    <div style="margin-bottom:14px">
+      <h3 class="chart-title" style="margin-bottom:2px">✉️ Envíos de email</h3>
+      <p class="chart-subtitle">Mandá un email con la marca de Milena a todas las alumnas e inscritas, o elegí a quién. Cada email repetido se manda una sola vez y nadie que se dio de baja lo recibe.</p>
+    </div>
+    <div class="env-grid">
+      <div class="env-caja">
+        <h4>1 · Para quién</h4>
+        <div class="sub">Tocá para elegir el grupo. Después podés marcar o desmarcar personas una por una.</div>
+        <div class="env-aud" id="envAud">
+          <button data-a="todas" class="on" onclick="envAudiencia('todas')">Todas (alumnas + inscritas)</button>
+          <button data-a="alumnas" onclick="envAudiencia('alumnas')">Solo alumnas con cuenta</button>
+          <button data-a="inscritas" onclick="envAudiencia('inscritas')">Solo inscritas</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <select class="form-select" id="envRubro" onchange="envCargarLista()" style="flex:1;min-width:150px">
+            <option value="">Todas las profesiones</option>
+          </select>
+          <input class="form-input" id="envBuscar" placeholder="Buscar por nombre o email" oninput="envPintarLista()" style="flex:1.4;min-width:160px">
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:rgba(255,245,240,0.75);margin-bottom:10px;cursor:pointer">
+          <input type="checkbox" id="envExcluirHoy" checked onchange="envPintarLista()" style="accent-color:#DDA63F"> No mandar a quien ya recibió un email hoy
+        </label>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="btn-secondary" style="padding:7px 12px;font-size:11.5px" onclick="envMarcar(true)">Marcar todas</button>
+          <button class="btn-secondary" style="padding:7px 12px;font-size:11.5px" onclick="envMarcar(false)">Desmarcar todas</button>
+        </div>
+        <div class="env-lista" id="envLista"><div style="padding:20px;text-align:center;color:rgba(255,245,240,0.5)">Cargando…</div></div>
+        <div class="env-total"><span>Va a llegar a <b id="envCuenta">0</b> personas</span><span id="envHoyTxt"></span></div>
+        <div id="envAvisos"></div>
+      </div>
+
+      <div class="env-caja">
+        <h4>2 · El email</h4>
+        <div class="sub">Escribí <b>{{nombre}}</b> y se cambia por el nombre de cada una. Para negrita: <b>**así**</b>. Dejá una línea en blanco para separar párrafos.</div>
+        <div class="form-field"><label class="form-label">Asunto</label>
+          <input class="form-input" id="envAsunto" maxlength="140" placeholder="Ej: {{nombre}}, mañana se libera tu clase" oninput="envPrevia()"></div>
+        <div class="form-field"><label class="form-label">Texto</label>
+          <textarea class="form-textarea" id="envCuerpo" rows="9" placeholder="Hola {{nombre}}!&#10;&#10;Te escribo para contarte que…" oninput="envPrevia()"></textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="form-field" style="flex:1;min-width:140px"><label class="form-label">Botón (opcional)</label>
+            <input class="form-input" id="envBotonTxt" maxlength="40" placeholder="Ej: Ver la clase" oninput="envPrevia()"></div>
+          <div class="form-field" style="flex:1.6;min-width:180px"><label class="form-label">Link del botón</label>
+            <input class="form-input" id="envBotonUrl" placeholder="https://milenacmm.com/..." oninput="envPrevia()"></div>
+        </div>
+        <div class="env-prev"><div class="card" id="envPrevia"></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn-secondary" id="envBtnPrueba" onclick="envMandar(true)">Mandarme una prueba</button>
+          <button class="pend-btn" id="envBtnEnviar" onclick="envMandar(false)" style="flex:1">ENVIAR</button>
+        </div>
+        <div id="envResultado"></div>
+      </div>
+    </div>
+
+    <div class="env-caja" style="margin-top:18px">
+      <h4>Enviados</h4>
+      <div class="sub">Los últimos envíos y a cuántas personas llegaron.</div>
+      <div id="envHistorial"></div>
+    </div>
+  </div>
+
   <div class="tab-content" id="content-faltan">
     <div class="pm-cab" style="margin-bottom:14px">
       <div>
@@ -8180,6 +8278,182 @@ body{visibility:hidden}
   }
 
 
+
+  // ═══ ENVÍOS DE EMAIL ═══
+  let envAud = 'todas', envGente = [], envElegidos = new Set(), envBorrador = null, envListo = false;
+  function envAudienciaObj(){
+    return { alumnas: envAud !== 'inscritas', inscritas: envAud !== 'alumnas', rubro: document.getElementById('envRubro').value || null };
+  }
+  async function cargarEnviosEmail(){
+    if(!envListo){
+      envListo = true;
+      const sel = document.getElementById('envRubro');
+      const R = (typeof RUBROS_NOMBRE !== 'undefined') ? RUBROS_NOMBRE : null;
+      const lista = ['nutricionista','abogada','psicologa','arquitecta','contadora','estetica','empresas','productos','servicios','personal-trainer','ingeniera','estudiantes'];
+      sel.innerHTML = '<option value="">Todas las profesiones</option>' + lista.map(r => '<option value="' + r + '">' + esc(typeof nombreRubro === 'function' ? nombreRubro(r) : r) + '</option>').join('');
+      envPrevia();
+    }
+    await envCargarLista();
+    envCargarHistorial();
+  }
+  function envAudiencia(a){
+    envAud = a;
+    document.querySelectorAll('#envAud button').forEach(b => b.classList.toggle('on', b.dataset.a === a));
+    envCargarLista();
+  }
+  async function envCargarLista(){
+    const cont = document.getElementById('envLista');
+    cont.innerHTML = '<div style="padding:20px;text-align:center;color:rgba(255,245,240,0.5)">Cargando…</div>';
+    // Si tarda demasiado (conexión lenta), lo pedimos de nuevo una vez
+    const pedir = () => Promise.race([
+      sb.rpc('audiencia_envio', { p_aud: envAudienciaObj() }),
+      new Promise(r => setTimeout(() => r({ data: null, error: { message: 'tardó demasiado' }, lento: true }), 9000))
+    ]);
+    let rr = await pedir();
+    if(rr.lento) rr = await pedir();
+    const { data, error } = rr;
+    if(error || !Array.isArray(data)){
+      cont.innerHTML = '<div style="padding:20px;color:#FF8090">No se pudo cargar: ' + esc(error ? error.message : (data && data.error) || '') + '</div>';
+      return;
+    }
+    envGente = data;
+    envElegidos = new Set(data.map(p => p.email));
+    envPintarLista();
+  }
+  function envVisibles(){
+    const q = (document.getElementById('envBuscar').value || '').trim().toLowerCase();
+    return envGente.filter(p => !q || (p.email || '').includes(q) || String(p.nombre || '').toLowerCase().includes(q));
+  }
+  function envDestino(){
+    const excluir = document.getElementById('envExcluirHoy').checked;
+    return envGente.filter(p => envElegidos.has(p.email) && !(excluir && p.hoy));
+  }
+  function envPintarLista(){
+    const cont = document.getElementById('envLista');
+    const vis = envVisibles();
+    const excluir = document.getElementById('envExcluirHoy').checked;
+    if(!envGente.length){ cont.innerHTML = '<div style="padding:20px;text-align:center;color:rgba(255,245,240,0.5)">No hay nadie en este grupo.</div>'; envContar(); return; }
+    cont.innerHTML = vis.map(p => {
+      const bloqueada = excluir && p.hoy;
+      return '<label class="env-fila" style="' + (bloqueada ? 'opacity:.55' : '') + '">' +
+        '<input type="checkbox" ' + (envElegidos.has(p.email) && !bloqueada ? 'checked' : '') + (bloqueada ? ' disabled' : '') +
+        ' onchange="envTocar(\'' + esc(p.email) + '\', this.checked)">' +
+        '<div class="q"><div>' + esc(p.nombre || 'Sin nombre') + '</div><div class="e">' + esc(p.email) + '</div></div>' +
+        (p.hoy ? '<span class="env-tag hoy">⚠ ya recibió un email hoy</span>' : '') +
+        '<span class="env-tag">' + (p.origen === 'alumna' ? 'ALUMNA' : 'INSCRITA') + '</span>' +
+      '</label>';
+    }).join('') || '<div style="padding:16px;text-align:center;color:rgba(255,245,240,0.5)">Nadie coincide con la búsqueda.</div>';
+    envContar();
+  }
+  function envTocar(email, si){ if(si) envElegidos.add(email); else envElegidos.delete(email); envContar(); }
+  function envMarcar(si){
+    envVisibles().forEach(p => { if(si) envElegidos.add(p.email); else envElegidos.delete(p.email); });
+    envPintarLista();
+  }
+  function envContar(){
+    const n = envDestino().length;
+    const hoy = envGente.filter(p => p.hoy && envElegidos.has(p.email));
+    const excluir = document.getElementById('envExcluirHoy').checked;
+    document.getElementById('envCuenta').textContent = n;
+    document.getElementById('envBtnEnviar').textContent = n ? 'ENVIAR A ' + n + (n === 1 ? ' PERSONA' : ' PERSONAS') : 'ENVIAR';
+    document.getElementById('envHoyTxt').textContent = hoy.length ? (hoy.length + ' ya recibieron un email hoy' + (excluir ? ' (no se les manda)' : '')) : '';
+    let av = '';
+    if(hoy.length && !excluir){
+      av += '<div class="env-aviso rojo">⚠ Email ya enviado hoy a: ' + hoy.slice(0, 8).map(p => esc(p.nombre || p.email)).join(', ') + (hoy.length > 8 ? ' y ' + (hoy.length - 8) + ' más' : '') + '. Van a recibir otro.</div>';
+    }
+    if(n > 90) av += '<div class="env-aviso amarillo">El plan gratis de Resend manda hasta 100 emails por día (contando los códigos de las cuentas). Si el plan es el gratis, mandalo por partes o pasá al plan pago.</div>';
+    document.getElementById('envAvisos').innerHTML = av;
+  }
+  function envHtmlTexto(t){
+    return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b style="color:#FFF5F0">$1</b>')
+      .split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+  }
+  function envPrevia(){
+    const nom = 'Ana';
+    const pon = s => String(s || '').replace(/\{\{\s*nombre\s*\}\}/gi, nom);
+    const asunto = pon(document.getElementById('envAsunto').value);
+    const cuerpo = pon(document.getElementById('envCuerpo').value) || 'Acá aparece tu texto…';
+    const bt = document.getElementById('envBotonTxt').value.trim();
+    document.getElementById('envPrevia').innerHTML =
+      '<div style="font-size:11px;color:rgba(255,245,240,0.4);margin-bottom:10px">Asunto: <b style="color:rgba(255,245,240,0.8)">' + esc(asunto || '—') + '</b> · así lo ve «Ana»</div>' +
+      '<div class="marca">MILENA MACHADO</div>' + envHtmlTexto(cuerpo) +
+      (bt ? '<div style="text-align:center"><span class="bt">' + esc(pon(bt)).toUpperCase() + '</span></div>' : '');
+  }
+  async function envGuardarBorrador(prueba){
+    const asunto = document.getElementById('envAsunto').value.trim();
+    const cuerpo = document.getElementById('envCuerpo').value.trim();
+    const btxt = document.getElementById('envBotonTxt').value.trim();
+    const burl = document.getElementById('envBotonUrl').value.trim();
+    if(!asunto) { mostrarToast('Falta el asunto', true); return null; }
+    if(!cuerpo) { mostrarToast('Falta el texto', true); return null; }
+    if(btxt && !/^https:\/\/\S+$/.test(burl)) { mostrarToast('El link del botón tiene que empezar con https://', true); return null; }
+    const aud = Object.assign(envAudienciaObj(), { excluir_hoy: document.getElementById('envExcluirHoy').checked });
+    if(!prueba) aud.emails = envDestino().map(p => p.email);
+    const fila = { asunto, cuerpo, boton_texto: btxt || null, boton_url: btxt ? burl : null, audiencia: aud };
+    if(envBorrador){
+      const { error } = await sb.from('envios_email').update(fila).eq('id', envBorrador).eq('estado', 'borrador');
+      if(error){ mostrarToast('No se pudo guardar: ' + error.message, true); return null; }
+      return envBorrador;
+    }
+    const { data: { session } } = await sb.auth.getSession();
+    fila.creado_por = session && session.user ? session.user.id : null;
+    const { data, error } = await sb.from('envios_email').insert(fila).select('id').single();
+    if(error){ mostrarToast('No se pudo guardar: ' + error.message, true); return null; }
+    envBorrador = data.id;
+    return envBorrador;
+  }
+  async function envMandar(prueba){
+    const res = document.getElementById('envResultado');
+    if(!prueba){
+      const n = envDestino().length;
+      if(!n) return mostrarToast('No hay nadie marcado', true);
+      if(!confirm('¿Mandar este email a ' + n + (n === 1 ? ' persona' : ' personas') + '? No se puede deshacer.')) return;
+    }
+    const id = await envGuardarBorrador(prueba);
+    if(!id) return;
+    const btn = document.getElementById(prueba ? 'envBtnPrueba' : 'envBtnEnviar');
+    const antes = btn.textContent;
+    btn.disabled = true; btn.textContent = prueba ? 'Mandando prueba…' : 'Enviando…';
+    res.innerHTML = '';
+    try{
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch(SUPABASE_URL + '/functions/v1/enviar-envio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session ? session.access_token : ''), 'apikey': SUPABASE_ANON_KEY },
+        body: JSON.stringify({ envio_id: id, prueba: !!prueba })
+      });
+      const d = await r.json().catch(() => ({}));
+      if(!r.ok || d.error){
+        res.innerHTML = '<div class="env-aviso rojo">No se pudo enviar: ' + esc(d.error || ('error ' + r.status)) + '</div>';
+      } else if(prueba){
+        res.innerHTML = '<div class="env-aviso amarillo">✓ Prueba enviada a tu email. Revisá la bandeja (y Spam).</div>';
+      } else {
+        res.innerHTML = '<div class="env-aviso amarillo">✓ Enviado a ' + d.enviados + ' de ' + d.total + ' personas.' + (d.error_parcial ? ' Algunas fallaron: ' + esc(d.error_parcial) : '') + '</div>';
+        envBorrador = null;
+        ['envAsunto','envCuerpo','envBotonTxt','envBotonUrl'].forEach(x => document.getElementById(x).value = '');
+        envPrevia();
+        envCargarLista();
+        envCargarHistorial();
+      }
+    } catch(e){
+      res.innerHTML = '<div class="env-aviso rojo">No se pudo enviar: ' + esc(e.message) + '</div>';
+    }
+    btn.disabled = false; btn.textContent = antes;
+    if(!prueba) envContar();
+  }
+  async function envCargarHistorial(){
+    const cont = document.getElementById('envHistorial');
+    const { data, error } = await sb.from('envios_email').select('id, asunto, estado, total, enviados, fallidos, enviado_en, creado_en, detalle_error')
+      .neq('estado', 'borrador').order('creado_en', { ascending: false }).limit(20);
+    if(error){ cont.innerHTML = '<div style="color:#FF8090">' + esc(error.message) + '</div>'; return; }
+    if(!data || !data.length){ cont.innerHTML = '<div class="vacio-suave"><div class="ico">✉️</div>Todavía no mandaste ningún email desde acá.</div>'; return; }
+    cont.innerHTML = data.map(e => '<div class="env-hist"><div style="min-width:0;flex:1"><div style="font-size:14px">' + esc(e.asunto) + '</div>' +
+      '<div style="font-size:11.5px;color:rgba(255,245,240,0.5)">' + cuandoCap(e.enviado_en || e.creado_en) +
+      (e.detalle_error ? ' · <span style="color:#FF8090">' + esc(String(e.detalle_error).slice(0, 140)) + '</span>' : '') + '</div></div>' +
+      '<span class="env-tag" style="' + (e.estado === 'enviado' ? 'background:rgba(93,202,165,0.15);color:#9FE1CB' : e.estado === 'error' ? 'background:rgba(255,128,144,0.15);color:#FF8090' : '') + '">' +
+        (e.estado === 'enviado' ? '✓ ' + e.enviados + ' de ' + e.total : e.estado === 'enviando' ? 'ENVIANDO…' : 'NO SALIÓ') + '</span></div>').join('');
+  }
+
   // ═══ SIN TERMINAR: quienes dejaron datos pero no completaron ═══
   let faltanDias = 30, faltanFiltro = 'pend', faltanTodas = [];
   const FALTAN_COLOR = { 4: '#FAC775', 3: '#E8B8C4', 2: '#9FE1CB', 1: 'rgba(255,245,240,0.7)' };
@@ -8750,6 +9024,7 @@ body{visibility:hidden}
     if(tab === 'seguimiento') cargarSeguimiento();
     if(tab === 'captura') cargarCaptura();
     if(tab === 'faltan') cargarFaltan();
+    if(tab === 'envios') cargarEnviosEmail();
   }
 
   // Cuánto se usa cada hashtag, con datos reales
