@@ -175,6 +175,12 @@
   @media (max-width:1100px){
     body{grid-template-columns:1fr}
     aside.admin-sidebar{display:none}
+    /* Menú del celular: el panel lateral se abre encima */
+    aside.admin-sidebar.show{display:flex;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:85vw;height:100vh;z-index:1000;
+      background:#140810;padding-top:72px;box-shadow:12px 0 40px rgba(0,0,0,0.55);animation:menuEntra .25s ease-out}
+    @keyframes menuEntra{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+    .mobile-menu-btn{display:flex !important}
+    main.admin-main{padding-top:78px !important}
     .kpi-grid{grid-template-columns:repeat(2,1fr)}
     .chart-row,.bottom-row{grid-template-columns:1fr}
     .hashtag-stats{grid-template-columns:1fr}
@@ -2275,7 +2281,7 @@ body{visibility:hidden}
 </aside>
 
 <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menú">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 </button>
 <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
 
@@ -6034,10 +6040,10 @@ body{visibility:hidden}
   // MENÚ MÓVIL
   // ============================
   function toggleSidebar() {
-    const sidebar = document.querySelector('.sidebar');
+    const sidebar = document.querySelector('.admin-sidebar') || document.querySelector('.sidebar');
     const overlay = document.getElementById('mobileOverlay');
-    sidebar.classList.toggle('show');
-    overlay.classList.toggle('show');
+    if (sidebar) sidebar.classList.toggle('show');
+    if (overlay) overlay.classList.toggle('show');
   }
   
   // ============================
@@ -8725,8 +8731,8 @@ body{visibility:hidden}
 
   function cambiarTab(tab){
     // Cerrar sidebar en móvil
-    if (window.innerWidth <= 900) {
-      const sidebar = document.querySelector('.sidebar');
+    if (window.innerWidth <= 1100) {
+      const sidebar = document.querySelector('.admin-sidebar') || document.querySelector('.sidebar');
       const overlay = document.getElementById('mobileOverlay');
       if (sidebar) sidebar.classList.remove('show');
       if (overlay) overlay.classList.remove('show');

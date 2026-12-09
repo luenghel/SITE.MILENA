@@ -86,7 +86,7 @@
   .reenviar-btn:disabled{color:rgba(255,245,240,0.35);cursor:not-allowed;text-decoration:none}
 
   .volver-row{text-align:center;margin-top:14px}
-  .volver-btn{background:none;border:none;color:rgba(255,245,240,0.5);font-size:12px;cursor:pointer;font-family:inherit}
+  .volver-btn{display:block;margin:6px auto 0;background:none;border:none;color:rgba(255,245,240,0.5);font-size:12px;cursor:pointer;font-family:inherit}
   .volver-btn:hover{color:#FFF5F0}
 
   .spam-tip{margin-top:20px;padding:11px 13px;background:rgba(255,245,240,0.04);border-radius:9px;font-size:11.5px;color:rgba(255,245,240,0.55);line-height:1.5;text-align:center}
@@ -322,42 +322,43 @@ fbq('track', 'PageView');
     </div>
   </div>
 
-</div>
 
-<div class="tab-content" id="content-dospasos">
-  <div class="codigo-icon">
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FAC775" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-  </div>
-  <h1 class="login-title serif">Confirmá que <span class="serif-it gradtext" style="font-size:30px">sos vos</span></h1>
-  <p class="login-subtitle">
-    Estás entrando desde un dispositivo nuevo.<br>
-    Te mandamos un código a<br>
-    <span class="codigo-email" id="dosPasosEmail"></span>
-  </p>
-
-  <div class="codigo-inputs" id="dosPasosInputs"></div>
-
-  <div class="confiar-caja" id="confiarCaja" onclick="this.classList.toggle('on')">
-    <div class="confiar-box">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3D1208" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <div class="tab-content" id="content-dospasos">
+    <div class="codigo-icon">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FAC775" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
     </div>
-    <div>
-      <div class="confiar-tit">Confiar en este dispositivo</div>
-      <div class="confiar-sub">No te vamos a pedir el código por 7 días</div>
+    <h1 class="login-title serif">Confirmá que <span class="serif-it gradtext" style="font-size:30px">sos vos</span></h1>
+    <p class="login-subtitle">
+      Estás entrando desde un dispositivo nuevo.<br>
+      Te mandamos un código a<br>
+      <span class="codigo-email" id="dosPasosEmail"></span>
+    </p>
+  
+    <div class="codigo-inputs" id="dosPasosInputs"></div>
+  
+    <div class="confiar-caja" id="confiarCaja" onclick="this.classList.toggle('on')">
+      <div class="confiar-box">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3D1208" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div>
+        <div class="confiar-tit">Confiar en este dispositivo</div>
+        <div class="confiar-sub">No te vamos a pedir el código por 7 días</div>
+      </div>
+    </div>
+  
+    <button class="cta-gold submit-btn" id="btn2Pasos" onclick="verificar2Pasos()">VERIFICAR Y ENTRAR</button>
+  
+    <div class="reenviar-row">
+      ¿No te llegó? <button class="reenviar-btn" id="btnReenviar2P" onclick="reenviar2Pasos()">Reenviar código</button>
+    </div>
+  
+    <button class="volver-btn" onclick="cancelar2Pasos()">← Usar otra cuenta</button>
+  
+    <div class="spam-tip">
+      💡 Revisá también <strong>spam</strong> o <strong>promociones</strong>. El código vence en 10 minutos.
     </div>
   </div>
 
-  <button class="cta-gold submit-btn" id="btn2Pasos" onclick="verificar2Pasos()">VERIFICAR Y ENTRAR</button>
-
-  <div class="reenviar-row">
-    ¿No te llegó? <button class="reenviar-btn" id="btnReenviar2P" onclick="reenviar2Pasos()">Reenviar código</button>
-  </div>
-
-  <button class="volver-btn" onclick="cancelar2Pasos()">← Usar otra cuenta</button>
-
-  <div class="spam-tip">
-    💡 Revisá también <strong>spam</strong> o <strong>promociones</strong>. El código vence en 10 minutos.
-  </div>
 </div>
 
 <script src="supabase-config.js"></script>
