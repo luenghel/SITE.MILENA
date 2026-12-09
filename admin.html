@@ -4064,10 +4064,17 @@ body{visibility:hidden}
         <div class="form-field"><label class="form-label">Texto</label>
           <textarea class="form-textarea" id="envCuerpo" rows="9" placeholder="Hola {{nombre}}!&#10;&#10;Te escribo para contarte que…" oninput="envPrevia()"></textarea></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <div class="form-field" style="flex:1;min-width:140px"><label class="form-label">Botón (opcional)</label>
+          <div class="form-field" style="flex:1;min-width:140px"><label class="form-label">Botón o link (opcional)</label>
             <input class="form-input" id="envBotonTxt" maxlength="40" placeholder="Ej: Ver la clase" oninput="envPrevia()"></div>
           <div class="form-field" style="flex:1.6;min-width:180px"><label class="form-label">Link del botón</label>
             <input class="form-input" id="envBotonUrl" placeholder="https://milenacmm.com/..." oninput="envPrevia()"></div>
+        </div>
+        <div class="form-field" style="margin-top:4px"><label class="form-label">Formato</label>
+          <div class="env-aud" id="envFormato" style="margin-bottom:4px">
+            <button data-f="personal" class="on" onclick="envFormato('personal')">📩 Personal · para ir a Principal</button>
+            <button data-f="diseno" onclick="envFormato('diseno')">🎨 Con diseño · suele ir a Promociones</button>
+          </div>
+          <div class="form-help" id="envFormatoAyuda">Parece un email escrito a mano (sin diseño ni botón grande): así Gmail lo trata como un email normal y lo pone en Principal, con notificación. La decisión final es de Gmail.</div>
         </div>
         <div class="env-prev"><div class="card" id="envPrevia"></div></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -8280,7 +8287,15 @@ body{visibility:hidden}
 
 
   // ═══ ENVÍOS DE EMAIL ═══
-  let envAud = 'todas', envGente = [], envElegidos = new Set(), envBorrador = null, envListo = false;
+  let envAud = 'todas', envGente = [], envElegidos = new Set(), envBorrador = null, envListo = false, envFmt = 'personal';
+  function envFormato(f){
+    envFmt = f;
+    document.querySelectorAll('#envFormato button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    document.getElementById('envFormatoAyuda').textContent = f === 'personal'
+      ? 'Parece un email escrito a mano (sin diseño ni botón grande): así Gmail lo trata como un email normal y lo pone en Principal, con notificación. La decisión final es de Gmail.'
+      : 'Con la plantilla de la marca y botón dorado. Queda lindo, pero Gmail casi siempre lo manda a Promociones y no avisa.';
+    envPrevia();
+  }
   function envAudienciaObj(){
     return { alumnas: envAud !== 'inscritas', inscritas: envAud !== 'alumnas', rubro: document.getElementById('envRubro').value || null };
   }
@@ -8374,6 +8389,18 @@ body{visibility:hidden}
     const asunto = pon(document.getElementById('envAsunto').value);
     const cuerpo = pon(document.getElementById('envCuerpo').value) || 'Acá aparece tu texto…';
     const bt = document.getElementById('envBotonTxt').value.trim();
+    const bu = document.getElementById('envBotonUrl').value.trim();
+    const caja = document.getElementById('envPrevia');
+    if(envFmt === 'personal'){
+      caja.style.background = '#fff'; caja.style.color = '#222';
+      caja.innerHTML = '<div style="font-size:11px;color:#888;margin-bottom:10px">Asunto: <b style="color:#222">' + esc(asunto || '—') + '</b> · así lo ve «Ana»</div>' +
+        '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#222">' +
+        envHtmlTexto(cuerpo).replace(/color:#FFF5F0/g, 'color:#222').replace(/<p>/g, '<p style="margin:0 0 12px;color:#222">') +
+        (bt ? '<p style="margin:0 0 12px"><a style="color:#1a0dab;text-decoration:underline">' + esc(pon(bt)) + '</a></p>' : '') +
+        '<p style="margin:18px 0 0;font-size:11px;color:#888">Si no querés recibir más estos emails, tocá acá.</p></div>';
+      return;
+    }
+    caja.style.background = ''; caja.style.color = '';
     document.getElementById('envPrevia').innerHTML =
       '<div style="font-size:11px;color:rgba(255,245,240,0.4);margin-bottom:10px">Asunto: <b style="color:rgba(255,245,240,0.8)">' + esc(asunto || '—') + '</b> · así lo ve «Ana»</div>' +
       '<div class="marca">MILENA MACHADO</div>' + envHtmlTexto(cuerpo) +
@@ -8389,7 +8416,7 @@ body{visibility:hidden}
     if(btxt && !/^https:\/\/\S+$/.test(burl)) { mostrarToast('El link del botón tiene que empezar con https://', true); return null; }
     const aud = Object.assign(envAudienciaObj(), { excluir_hoy: document.getElementById('envExcluirHoy').checked });
     if(!prueba) aud.emails = envDestino().map(p => p.email);
-    const fila = { asunto, cuerpo, boton_texto: btxt || null, boton_url: btxt ? burl : null, audiencia: aud };
+    const fila = { asunto, cuerpo, boton_texto: btxt || null, boton_url: btxt ? burl : null, audiencia: aud, formato: envFmt };
     if(envBorrador){
       const { error } = await sb.from('envios_email').update(fila).eq('id', envBorrador).eq('estado', 'borrador');
       if(error){ mostrarToast('No se pudo guardar: ' + error.message, true); return null; }
