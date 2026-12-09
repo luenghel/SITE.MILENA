@@ -1271,7 +1271,7 @@ async function activarCuenta(ev){
   let r = await sb.auth.verifyOtp({ email, token: cod, type: 'signup' });
   if(r.error) r = await sb.auth.verifyOtp({ email, token: cod, type: 'email' });
   btn.disabled = false; btn.textContent = 'Activar';
-  if(r.error){ ver('Ese código no sirve: puede estar vencido. Usá el del último email.'); return false; }
+  if(r.error){ ver('Ese código no coincide. Revisá los 6 números del último email que te llegó (mirá también Spam o Promociones), o pedí uno nuevo.'); return false; }
   try{ if(typeof refrescarCacheSesion === 'function') await refrescarCacheSesion(); }catch(e){}
   CUENTA = 'lista';
   const f = ev.target;

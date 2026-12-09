@@ -386,7 +386,7 @@ function errorCuenta(m){
   const m0 = String(m || '');
   m = m0.toLowerCase();
   if(m.includes('already') || m.includes('registered')) return 'Ese email ya tiene una cuenta.';
-  if(m.includes('expired') || (m.includes('invalid') && m.includes('token'))) return 'El código no sirve: puede estar vencido. Usá el del último email o pedí uno nuevo.';
+  if(m.includes('expired') || (m.includes('invalid') && m.includes('token'))) return 'Ese código no coincide. Revisá los 6 números del último email que te llegó (mirá también Spam o Promociones), o tocá «reenviá el código» y te mandamos otro.';
   if(m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Esperá unos minutos.';
   if(m.includes('password')) return (typeof mensajePasswordServidor==='function' ? mensajePasswordServidor(document.querySelector('input[type=password]')?.value, m0) : 'Elegí una contraseña más segura.');
   if(m.includes('failed to fetch')) return 'Sin conexión. Revisá tu internet.';
