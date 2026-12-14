@@ -4036,7 +4036,7 @@ body{visibility:hidden}
         <div class="env-aud" id="envAud">
           <button data-a="todas" class="on" onclick="envAudiencia('todas')">Todas (alumnas + inscritas)</button>
           <button data-a="alumnas" onclick="envAudiencia('alumnas')">Solo alumnas con cuenta</button>
-          <button data-a="inscritas" onclick="envAudiencia('inscritas')">Solo inscritas</button>
+          <button data-a="inscritas" onclick="envAudiencia('inscritas')">Solo inscritas (y las que no terminaron)</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <select class="form-select" id="envRubro" onchange="envCargarLista()" style="flex:1;min-width:150px">
@@ -8355,7 +8355,7 @@ body{visibility:hidden}
         ' onchange="envTocar(\'' + esc(p.email) + '\', this.checked)">' +
         '<div class="q"><div>' + esc(p.nombre || 'Sin nombre') + '</div><div class="e">' + esc(p.email) + '</div></div>' +
         (p.hoy ? '<span class="env-tag hoy">⚠ ya recibió un email hoy</span>' : '') +
-        '<span class="env-tag">' + (p.origen === 'alumna' ? 'ALUMNA' : 'INSCRITA') + '</span>' +
+        '<span class="env-tag">' + (p.origen === 'alumna' ? 'ALUMNA' : p.origen === 'sin_terminar' ? 'NO TERMINÓ' : 'INSCRITA') + '</span>' +
       '</label>';
     }).join('') || '<div style="padding:16px;text-align:center;color:rgba(255,245,240,0.5)">Nadie coincide con la búsqueda.</div>';
     envContar();
