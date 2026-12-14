@@ -4051,6 +4051,8 @@ body{visibility:hidden}
           <button class="btn-secondary" style="padding:7px 12px;font-size:11.5px" onclick="envMarcar(true)">Marcar todas</button>
           <button class="btn-secondary" style="padding:7px 12px;font-size:11.5px" onclick="envMarcar(false)">Desmarcar todas</button>
         </div>
+        <div style="font-size:11.5px;color:rgba(255,245,240,0.5);margin-bottom:6px">Los emails de prueba, inventados y del equipo ya se quitan solos. Si ves otro, tocá ✕. <a href="#" onclick="envVerQuitados();return false" style="color:#FAC775">Ver quitados</a></div>
+        <div id="envQuitados" style="display:none;margin-bottom:10px"></div>
         <div class="env-lista" id="envLista"><div style="padding:20px;text-align:center;color:rgba(255,245,240,0.5)">Cargando…</div></div>
         <div class="env-total"><span>Va a llegar a <b id="envCuenta">0</b> personas</span><span id="envHoyTxt"></span></div>
         <div id="envAvisos"></div>
@@ -8356,6 +8358,8 @@ body{visibility:hidden}
         '<div class="q"><div>' + esc(p.nombre || 'Sin nombre') + '</div><div class="e">' + esc(p.email) + '</div></div>' +
         (p.hoy ? '<span class="env-tag hoy">⚠ ya recibió un email hoy</span>' : '') +
         '<span class="env-tag">' + (p.origen === 'alumna' ? 'ALUMNA' : p.origen === 'sin_terminar' ? 'NO TERMINÓ' : 'INSCRITA') + '</span>' +
+        '<button title="Quitar de la lista (email de prueba, inventado o del equipo)" onclick="event.preventDefault();envQuitar(\'' + esc(p.email) + '\')" ' +
+          'style="background:none;border:1px solid rgba(255,245,240,0.15);color:rgba(255,245,240,0.55);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px">✕</button>' +
       '</label>';
     }).join('') || '<div style="padding:16px;text-align:center;color:rgba(255,245,240,0.5)">Nadie coincide con la búsqueda.</div>';
     envContar();
@@ -8467,6 +8471,33 @@ body{visibility:hidden}
     }
     btn.disabled = false; btn.textContent = antes;
     if(!prueba) envContar();
+  }
+  async function envQuitar(email){
+    if(!confirm('¿Quitar ' + email + ' de todas las listas de envío?')) return;
+    const { error } = await sb.from('emails_excluidos').upsert({ email: email, motivo: 'quitado a mano' });
+    if(error) return mostrarToast('No se pudo quitar: ' + error.message, true);
+    envGente = envGente.filter(p => p.email !== email);
+    envElegidos.delete(email);
+    envPintarLista();
+    mostrarToast('Quitado de la lista');
+    if(document.getElementById('envQuitados').style.display !== 'none') envVerQuitados(true);
+  }
+  async function envVerQuitados(refrescar){
+    const caja = document.getElementById('envQuitados');
+    if(!refrescar && caja.style.display !== 'none'){ caja.style.display = 'none'; return; }
+    const { data, error } = await sb.from('emails_excluidos').select('email, motivo').order('creado_en', { ascending: false });
+    caja.style.display = '';
+    if(error){ caja.innerHTML = '<div style="color:#FF8090">' + esc(error.message) + '</div>'; return; }
+    caja.innerHTML = (data && data.length)
+      ? '<div class="env-lista" style="max-height:200px">' + data.map(x => '<div class="env-fila" style="cursor:default"><div class="q"><div>' + esc(x.email) + '</div><div class="e">' + esc(x.motivo || '') + '</div></div>' +
+          '<button class="btn-secondary" style="padding:5px 10px;font-size:11px" onclick="envDevolver(\'' + esc(x.email) + '\')">Volver a poner</button></div>').join('') + '</div>'
+      : '<div style="font-size:12px;color:rgba(255,245,240,0.5)">No quitaste ninguno a mano.</div>';
+  }
+  async function envDevolver(email){
+    const { error } = await sb.from('emails_excluidos').delete().eq('email', email);
+    if(error) return mostrarToast('No se pudo: ' + error.message, true);
+    envVerQuitados(true);
+    envCargarLista();
   }
   async function envCargarHistorial(){
     const cont = document.getElementById('envHistorial');
