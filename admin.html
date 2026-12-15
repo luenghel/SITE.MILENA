@@ -3738,6 +3738,13 @@ body{visibility:hidden}
         <button data-d="30" class="on" onclick="periodoMet(30)">30 días</button>
         <button data-d="90" onclick="periodoMet(90)">90 días</button>
         <button data-d="365" onclick="periodoMet(365)">1 año</button>
+        <button data-d="rango" onclick="abrirRangoMet()">📅 Elegir fecha</button>
+      </div>
+      <div id="metRangoCaja" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Desde <input type="date" class="form-input" id="metDesde" style="width:auto;padding:7px 10px"></label>
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Hasta <input type="date" class="form-input" id="metHasta" style="width:auto;padding:7px 10px"></label>
+        <button class="btn-secondary" style="padding:8px 14px" onclick="aplicarRangoMet()">Ver</button>
+        <span style="font-size:11.5px;color:rgba(255,245,240,0.45)">Para un solo día, poné la misma fecha en los dos.</span>
       </div>
       <label class="met-equipo"><input type="checkbox" id="metConEquipo" onchange="cargarMetricas()"> Contar también al equipo y las cuentas de prueba</label>
     </div>
@@ -6187,9 +6194,32 @@ body{visibility:hidden}
   let metGenteTodos = false;
   const DIAS_SEM = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
+  let metRango = null;   // { desde: 'YYYY-MM-DD', hasta: 'YYYY-MM-DD' } cuando elige fechas
   function periodoMet(d){
     metDias = d;
-    document.querySelectorAll('#metPeriodos button').forEach(b => b.classList.toggle('on', Number(b.dataset.d) === d));
+    metRango = null;
+    document.getElementById('metRangoCaja').style.display = 'none';
+    document.querySelectorAll('#metPeriodos button').forEach(b => b.classList.toggle('on', b.dataset.d !== 'rango' && Number(b.dataset.d) === d));
+    cargarMetricas();
+  }
+  function hoyISO(off){
+    const d = new Date(Date.now() - (off || 0) * 86400000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function abrirRangoMet(){
+    const caja = document.getElementById('metRangoCaja');
+    caja.style.display = 'flex';
+    const de = document.getElementById('metDesde'), ha = document.getElementById('metHasta');
+    if(!de.value) de.value = hoyISO(1);
+    if(!ha.value) ha.value = de.value;
+    de.max = ha.max = hoyISO(0);
+    document.querySelectorAll('#metPeriodos button').forEach(b => b.classList.toggle('on', b.dataset.d === 'rango'));
+  }
+  function aplicarRangoMet(){
+    const de = document.getElementById('metDesde').value, ha = document.getElementById('metHasta').value;
+    if(!de || !ha) return mostrarToast('Elegí las dos fechas', true);
+    if(ha < de) return mostrarToast('La fecha "hasta" no puede ser antes que "desde"', true);
+    metRango = { desde: de, hasta: ha };
     cargarMetricas();
   }
 
@@ -6309,7 +6339,9 @@ body{visibility:hidden}
 
     try{
       const [panel, cursos, clases] = await Promise.all([
-        sb.rpc('metricas_panel', { p_dias: metDias, p_con_equipo: conEquipo }),
+        metRango
+          ? sb.rpc('metricas_panel_rango', { p_desde: metRango.desde, p_hasta: metRango.hasta, p_con_equipo: conEquipo })
+          : sb.rpc('metricas_panel', { p_dias: metDias, p_con_equipo: conEquipo }),
         sb.from('metricas_cursos').select('*'),
         sb.from('metricas_clases').select('*').limit(30)
       ]);
@@ -6383,12 +6415,12 @@ body{visibility:hidden}
         '<div class="met-paso-pct">' + (i ? (ant ? Math.round(100 * v / ant) + '% del paso anterior' : '—') : '100%') + '</div>' +
         '<div class="met-paso-relleno" style="width:' + Math.round(100 * v / tope) + '%"></div></div>';
     }).join('') +
-    '<div class="frm-nota" style="grid-column:1/-1">Registros en el período: <b>' + n(r.registros) + '</b> · Las compras no cuentan las gratis ni las de prueba.</div>';
+    '<div class="frm-nota" style="grid-column:1/-1">' + (r.inscritas != null ? 'Inscritas en páginas de captura: <b>' + n(r.inscritas) + '</b> · ' : '') + 'Cuentas creadas en el período: <b>' + n(r.registros) + '</b> · Las compras no cuentan las gratis ni las de prueba.</div>';
   }
 
   function pintarGrafico(serie){
     const cont = document.getElementById('metGrafico');
-    const porHora = metDias <= 1;
+    const porHora = metRango ? metRango.desde === metRango.hasta : metDias <= 1;
     document.getElementById('metSerieTit').textContent = porHora ? '📈 Hora por hora' : '📈 Día por día';
 
     // Rellenamos los huecos para que se vean los días/horas sin nadie
@@ -6398,10 +6430,19 @@ body{visibility:hidden}
     const pad = x => String(x).padStart(2, '0');
     if(porHora){
       const hoy = new Date();
-      const base = hoy.getFullYear() + '-' + pad(hoy.getMonth() + 1) + '-' + pad(hoy.getDate());
-      for(let h = 0; h <= hoy.getHours(); h++){
+      const hoyTxt = hoy.getFullYear() + '-' + pad(hoy.getMonth() + 1) + '-' + pad(hoy.getDate());
+      const base = metRango ? metRango.desde : hoyTxt;
+      const ultima = base === hoyTxt ? hoy.getHours() : 23;
+      for(let h = 0; h <= ultima; h++){
         const k = base + 'T' + pad(h);
         filas.push({ k, lbl: h + 'h', s: mapa[k] || {} });
+      }
+    }else if(metRango){
+      const [y1, m1, d1] = metRango.desde.split('-').map(Number);
+      const [y2, m2, d2] = metRango.hasta.split('-').map(Number);
+      for(let d = new Date(y1, m1 - 1, d1); d <= new Date(y2, m2 - 1, d2) && filas.length < 400; d.setDate(d.getDate() + 1)){
+        const k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        filas.push({ k, lbl: d.getDate() + '/' + (d.getMonth() + 1), s: mapa[k] || {} });
       }
     }else{
       const dias = Math.min(metDias, 365);
