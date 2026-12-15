@@ -3501,8 +3501,15 @@ body{visibility:hidden}
           <h3 class="chart-title" style="margin-bottom:2px" id="frmRespTit">Respuestas</h3>
           <p class="chart-subtitle" id="frmRespSub"></p>
         </div>
+        <button class="btn-secondary" onclick="abrirRango('pesq')">📅 Fechas</button>
         <button class="btn-secondary" onclick="pdfPesquisa()">📄 PDF</button>
         <button class="btn-secondary" onclick="bajarPesquisa()">⬇ Descargar</button>
+      </div>
+      <div id="pesqRangoCaja" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Desde <input type="date" class="form-input" id="pesqDesde" style="width:auto;padding:7px 10px"></label>
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Hasta <input type="date" class="form-input" id="pesqHasta" style="width:auto;padding:7px 10px"></label>
+        <button class="btn-secondary" style="padding:8px 14px" onclick="aplicarRangoPesq()">Ver</button>
+        <span style="font-size:11.5px;color:rgba(255,245,240,0.45)">Para un solo día, poné la misma fecha en los dos. <a href="#" onclick="quitarRangoPesq();return false" style="color:#FAC775">Ver todas</a></span>
       </div>
       <div class="met-tarjetas" id="pesqTarjetas"></div>
       <div class="pesq-vistas" id="pesqVistas">
@@ -4117,6 +4124,13 @@ body{visibility:hidden}
         <button data-d="7" onclick="periodoFaltan(7)">7 días</button>
         <button data-d="30" class="on" onclick="periodoFaltan(30)">30 días</button>
         <button data-d="90" onclick="periodoFaltan(90)">90 días</button>
+        <button data-d="rango" onclick="abrirRango('faltan')">📅 Elegir fecha</button>
+      </div>
+      <div id="faltanRangoCaja" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Desde <input type="date" class="form-input" id="faltanDesde" style="width:auto;padding:7px 10px"></label>
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Hasta <input type="date" class="form-input" id="faltanHasta" style="width:auto;padding:7px 10px"></label>
+        <button class="btn-secondary" style="padding:8px 14px" onclick="aplicarRangoFaltan()">Ver</button>
+        <span style="font-size:11.5px;color:rgba(255,245,240,0.45)">Para un solo día, poné la misma fecha en los dos.</span>
       </div>
       <div class="met-periodos" id="faltanFiltros">
         <button data-f="pend" class="on" onclick="filtroFaltan('pend')">Sin contactar</button>
@@ -4147,6 +4161,13 @@ body{visibility:hidden}
         <button data-d="30" class="on" onclick="periodoCap(30)">30 días</button>
         <button data-d="90" onclick="periodoCap(90)">90 días</button>
         <button data-d="365" onclick="periodoCap(365)">1 año</button>
+        <button data-d="rango" onclick="abrirRango('cap')">📅 Elegir fecha</button>
+      </div>
+      <div id="capRangoCaja" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Desde <input type="date" class="form-input" id="capDesde" style="width:auto;padding:7px 10px"></label>
+        <label style="font-size:12px;color:rgba(255,245,240,0.6)">Hasta <input type="date" class="form-input" id="capHasta" style="width:auto;padding:7px 10px"></label>
+        <button class="btn-secondary" style="padding:8px 14px" onclick="aplicarRangoCap()">Ver</button>
+        <span style="font-size:11.5px;color:rgba(255,245,240,0.45)">Para un solo día, poné la misma fecha en los dos.</span>
       </div>
     </div>
 
@@ -6206,6 +6227,32 @@ body{visibility:hidden}
     const d = new Date(Date.now() - (off || 0) * 86400000);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
+  // Caja de fechas reutilizable: pref = 'cap' | 'faltan' | 'pesq'
+  function abrirRango(pref){
+    const caja = document.getElementById(pref + 'RangoCaja');
+    caja.style.display = 'flex';
+    const de = document.getElementById(pref + 'Desde'), ha = document.getElementById(pref + 'Hasta');
+    if(!de.value) de.value = hoyISO(1);
+    if(!ha.value) ha.value = de.value;
+    de.max = ha.max = hoyISO(0);
+    const grupo = { cap: 'capPeriodos', faltan: 'faltanPeriodos' }[pref];
+    if(grupo) document.querySelectorAll('#' + grupo + ' button').forEach(b => b.classList.toggle('on', b.dataset.d === 'rango'));
+  }
+  function leerRango(pref){
+    const de = document.getElementById(pref + 'Desde').value, ha = document.getElementById(pref + 'Hasta').value;
+    if(!de || !ha){ mostrarToast('Elegí las dos fechas', true); return null; }
+    if(ha < de){ mostrarToast('La fecha "hasta" no puede ser antes que "desde"', true); return null; }
+    return { desde: de, hasta: ha };
+  }
+  function fechaCorta(iso){ const [y, m, d] = iso.split('-'); return d + '/' + m; }
+  function diasDelRango(r){
+    const pad = x => String(x).padStart(2, '0'), out = [];
+    const [y1, m1, d1] = r.desde.split('-').map(Number), [y2, m2, d2] = r.hasta.split('-').map(Number);
+    for(let d = new Date(y1, m1 - 1, d1); d <= new Date(y2, m2 - 1, d2) && out.length < 400; d.setDate(d.getDate() + 1))
+      out.push({ k: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), lbl: d.getDate() + '/' + (d.getMonth() + 1) });
+    return out;
+  }
+
   function abrirRangoMet(){
     const caja = document.getElementById('metRangoCaja');
     caja.style.display = 'flex';
@@ -6720,7 +6767,24 @@ body{visibility:hidden}
   let formElegido = null;        // el que se está viendo abajo
   let formEditando = null;       // el que está abierto en el editor
   let pregEditando = null;       // la pregunta abierta (null = nueva)
-  let pesquisaTodas = [];
+  let pesquisaTodas = [], pesquisaCrudas = [], pesqRango = null;
+  // Filtra por fechas (zona Asunción) todo lo que se muestra: lista, comparativo, tabla, PDF y descarga
+  function aplicarFiltroFechaPesq(){
+    if(!pesqRango){ pesquisaTodas = pesquisaCrudas.slice(); return; }
+    const dia = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    pesquisaTodas = pesquisaCrudas.filter(r => { const k = dia(r.creado_en); return k >= pesqRango.desde && k <= pesqRango.hasta; });
+  }
+  function aplicarRangoPesq(){
+    const r = leerRango('pesq'); if(!r) return;
+    pesqRango = r; aplicarFiltroFechaPesq();
+    pintarPesqTarjetas(); pintarPesqFiltros(); pintarPesquisa();
+    mostrarToast(pesquisaTodas.length + ' respuestas ' + (r.desde === r.hasta ? 'el ' + fechaCorta(r.desde) : 'del ' + fechaCorta(r.desde) + ' al ' + fechaCorta(r.hasta)));
+  }
+  function quitarRangoPesq(){
+    pesqRango = null; aplicarFiltroFechaPesq();
+    document.getElementById('pesqRangoCaja').style.display = 'none';
+    pintarPesqTarjetas(); pintarPesqFiltros(); pintarPesquisa();
+  }
   let pesquisaRubro = 'todos';
   let pesqVista = 'lista';     // lista · comparar · tabla
 
@@ -6883,7 +6947,8 @@ body{visibility:hidden}
     await traerPreguntas(id);
     const { data } = await sb.from('pesquisa').select('*')
       .eq('formulario_id', id).order('creado_en', { ascending: false }).limit(500);
-    pesquisaTodas = data || [];
+    pesquisaCrudas = data || [];
+    aplicarFiltroFechaPesq();
 
     pintarPesqTarjetas();
     pintarPesqFiltros();
@@ -8321,9 +8386,13 @@ body{visibility:hidden}
     return Math.min(100, Math.round(1000 * leads / personas) / 10) + '%';
   };
 
+  let capRango = null;
+  function aplicarRangoCap(){ const r = leerRango('cap'); if(!r) return; capRango = r; cargarCaptura(); }
   function periodoCap(d){
     capDias = d;
-    document.querySelectorAll('#capPeriodos button').forEach(b => b.classList.toggle('on', Number(b.dataset.d) === d));
+    capRango = null;
+    const cj = document.getElementById('capRangoCaja'); if(cj) cj.style.display = 'none';
+    document.querySelectorAll('#capPeriodos button').forEach(b => b.classList.toggle('on', b.dataset.d !== 'rango' && Number(b.dataset.d) === d));
     cargarCaptura();
   }
 
@@ -8556,9 +8625,13 @@ body{visibility:hidden}
   // ═══ SIN TERMINAR: quienes dejaron datos pero no completaron ═══
   let faltanDias = 30, faltanFiltro = 'pend', faltanTodas = [];
   const FALTAN_COLOR = { 4: '#FAC775', 3: '#E8B8C4', 2: '#9FE1CB', 1: 'rgba(255,245,240,0.7)' };
+  let faltanRango = null;
+  function aplicarRangoFaltan(){ const r = leerRango('faltan'); if(!r) return; faltanRango = r; cargarFaltan(); }
   function periodoFaltan(d){
     faltanDias = d;
-    document.querySelectorAll('#faltanPeriodos button').forEach(b => b.classList.toggle('on', +b.dataset.d === d));
+    faltanRango = null;
+    const cj = document.getElementById('faltanRangoCaja'); if(cj) cj.style.display = 'none';
+    document.querySelectorAll('#faltanPeriodos button').forEach(b => b.classList.toggle('on', b.dataset.d !== 'rango' && +b.dataset.d === d));
     cargarFaltan();
   }
   function filtroFaltan(f){
@@ -8568,7 +8641,9 @@ body{visibility:hidden}
   }
   async function cargarFaltan(){
     const lista = document.getElementById('faltanLista');
-    const { data, error } = await sb.rpc('faltan_terminar', { p_dias: faltanDias });
+    const { data, error } = faltanRango
+      ? await sb.rpc('faltan_terminar_rango', { p_desde: faltanRango.desde, p_hasta: faltanRango.hasta })
+      : await sb.rpc('faltan_terminar', { p_dias: faltanDias });
     if(error || (data && data.error)){
       lista.innerHTML = '<div style="padding:30px;text-align:center;color:#FF8090">No se pudo cargar: ' + esc(error ? error.message : data.error) + '</div>';
       return;
@@ -8630,7 +8705,9 @@ body{visibility:hidden}
   async function cargarCaptura(){
     const falta = document.getElementById('capFalta');
     if(!falta) return;
-    const { data, error } = await sb.rpc('captura_panel', { p_dias: capDias });
+    const { data, error } = capRango
+      ? await sb.rpc('captura_panel_rango', { p_desde: capRango.desde, p_hasta: capRango.hasta })
+      : await sb.rpc('captura_panel', { p_dias: capDias });
     if(error || !data || data.error){
       const msj = (error && error.message) || (data && data.error) || '';
       falta.style.display = 'block';
@@ -8792,7 +8869,7 @@ body{visibility:hidden}
     document.getElementById('capDetalle').style.display = 'block';
     document.getElementById('capDetTit').textContent = p.nombre;
     document.getElementById('capDetSub').textContent = enlaceCap(p).replace('https://', '') +
-      ' · ' + (capDias ? 'últimos ' + capDias + ' días' : 'hoy');
+      ' · ' + (capRango ? (capRango.desde === capRango.hasta ? 'el ' + fechaCorta(capRango.desde) : 'del ' + fechaCorta(capRango.desde) + ' al ' + fechaCorta(capRango.hasta)) : capDias ? 'últimos ' + capDias + ' días' : 'hoy');
 
     const personas = Number(p.personas) || 0, leads = Number(p.leads) || 0;
     const t = (lbl, num, pie, cls) => '<div class="met-t"><div class="met-t-lbl">' + lbl + '</div>' +
@@ -8868,7 +8945,9 @@ body{visibility:hidden}
     const pad = x => String(x).padStart(2, '0');
     const dias = Math.max(1, Math.min(capDias || 1, 365));
     const filas = [];
-    for(let i = dias - 1; i >= 0; i--){
+    if(capRango){
+      diasDelRango(capRango).forEach(x => filas.push({ lbl: x.lbl, s: mapa[x.k] || {} }));
+    } else for(let i = dias - 1; i >= 0; i--){
       const d = new Date(Date.now() - i * 86400000);
       const k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
       filas.push({ lbl: d.getDate() + '/' + (d.getMonth() + 1), s: mapa[k] || {} });
