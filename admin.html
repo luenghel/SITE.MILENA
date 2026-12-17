@@ -796,6 +796,7 @@
   .clase-fila.llevando,.modulo.llevando{opacity:0.35}
   .clase-fila.marca-arriba{box-shadow:0 -3px 0 -1px #FAC775}
   .clase-fila.marca-abajo{box-shadow:0 3px 0 -1px #FAC775}
+  .modulo-head.recibe{background:rgba(212,163,86,0.14);outline:1.5px dashed rgba(212,163,86,0.7);outline-offset:-3px;border-radius:12px}
   .modulo-body.recibe{background:rgba(212,163,86,0.08);border-radius:9px;outline:1.5px dashed rgba(212,163,86,0.55);outline-offset:-3px}
   .modulo.marca-arriba{box-shadow:0 -3px 0 -1px #FAC775}
   .modulo.marca-abajo{box-shadow:0 3px 0 -1px #FAC775}
@@ -5011,6 +5012,11 @@ body{visibility:hidden}
       <div class="curso-modal-body">
         <input type="hidden" id="claseId">
         <input type="hidden" id="claseModuloId">
+
+        <div class="form-field" style="margin-bottom:14px" id="claseModuloCampo">
+          <label class="form-label">MÓDULO</label>
+          <select class="form-select" id="claseModuloSel"></select>
+        </div>
 
         <div class="form-field" style="margin-bottom:14px">
           <label class="form-label">TÍTULO DE LA CLASE</label>
@@ -12088,10 +12094,11 @@ body{visibility:hidden}
     }
 
     let totalClases = 0, totalMin = 0;
+    const abiertosAntes = new Set([...cont.querySelectorAll('.modulo.abierto')].map(x => x.dataset.modid));
 
     const ayuda = '<div class="aviso-arrastre">' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FAC775" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>' +
-      'Agarrá el puntito de la izquierda para mover una clase de lugar, o pasarla a otro módulo.' +
+      'Agarrá el puntito de la izquierda de una clase y soltala en otro lugar, o encima del nombre de otro módulo para pasarla ahí (aunque esté cerrado). También podés cambiarla de módulo desde "Editar".' +
       '</div>';
 
     cont.innerHTML = ayuda + modulos.map((m, i) => {
@@ -12106,7 +12113,10 @@ body{visibility:hidden}
         ' ondragleave="limpiarMarcas(this)"' +
         ' ondrop="arrastreSueltaModulo(event)"' +
         ' ondragend="arrastreTermina()">' +
-        '<div class="modulo-head" onclick="toggleModulo(\'' + m.id + '\')">' +
+        '<div class="modulo-head" onclick="toggleModulo(\'' + m.id + '\')"' +
+          ' ondragover="arrastreClaseSobreCabeza(event,\'' + m.id + '\')"' +
+          ' ondragleave="salirCabeza(event)"' +
+          ' ondrop="arrastreClaseCaeEnCabeza(event,\'' + m.id + '\')">' +
           '<div class="arrastre" title="Arrastrá para cambiar el orden del módulo"' +
             ' onpointerdown="prepararArrastreModulo(this)" onclick="event.stopPropagation()">' +
             '<svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor">' +
@@ -12174,6 +12184,7 @@ body{visibility:hidden}
         '</div>' +
       '</div>';
     }).join('');
+    abiertosAntes.forEach(id => document.getElementById('mod-' + id)?.classList.add('abierto'));
 
     document.getElementById('contPie').textContent =
       modulos.length + ' módulo' + (modulos.length === 1 ? '' : 's') + ' · ' +
@@ -12234,6 +12245,8 @@ body{visibility:hidden}
   }
 
   function arrastreTermina(){
+    clearTimeout(timerAbrirModulo);
+    cabezaActual = { id: null, t: 0 };
     document.querySelectorAll('[draggable="true"]').forEach(x => x.removeAttribute('draggable'));
     document.querySelectorAll('.llevando').forEach(x => x.classList.remove('llevando'));
     limpiarTodasLasMarcas();
@@ -12281,6 +12294,50 @@ body{visibility:hidden}
     moverClase(llevando.id, llevando.moduloId, moduloId, null, false);
   }
 
+  // ─── Encima del nombre de un módulo (abierto o cerrado) ───
+  let timerAbrirModulo = null;
+  let cabezaActual = { id: null, t: 0 };
+  function arrastreClaseSobreCabeza(e, moduloId){
+    if(!llevando || llevando.tipo !== 'clase') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const cab = e.currentTarget;
+    if(!cab.classList.contains('recibe')){
+      limpiarTodasLasMarcas();
+      cab.classList.add('recibe');
+    }
+    // Si te quedás un ratito encima, el módulo se abre para elegir el lugar exacto
+    if(cabezaActual.id !== moduloId){
+      cabezaActual = { id: moduloId, t: Date.now() };
+      clearTimeout(timerAbrirModulo);
+      timerAbrirModulo = setTimeout(function revisar(){
+        if(!llevando || cabezaActual.id !== moduloId) return;
+        if(Date.now() - cabezaActual.ultimo > 400){ cabezaActual = { id: null, t: 0 }; return; }
+        abrirModulosConClase(moduloId);
+      }, 650);
+    }
+    cabezaActual.ultimo = Date.now();
+  }
+  function salirCabeza(e){
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    if(e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return;
+    limpiarMarcas(el);
+  }
+  function arrastreClaseCaeEnCabeza(e, moduloId){
+    if(!llevando || llevando.tipo !== 'clase') return;
+    e.preventDefault();
+    e.stopPropagation();
+    clearTimeout(timerAbrirModulo);
+    limpiarTodasLasMarcas();
+    const desde = llevando.moduloId;
+    moverClase(llevando.id, desde, moduloId, null, false);
+    if(desde !== moduloId){
+      const m = modulos.find(x => x.id === moduloId);
+      mostrarToast('✓ Clase pasada a "' + (m?.titulo || 'el módulo') + '"');
+    }
+  }
+
   // ─── Reordenar módulos ───
   function arrastreSobreModuloOrden(e){
     if(!llevando || llevando.tipo !== 'modulo') return;
@@ -12311,7 +12368,7 @@ body{visibility:hidden}
     if(i < 0) return;
 
     const [clase] = origen.splice(i, 1);
-    clase.modulo_id = moduloDestino;
+    // El módulo viejo se compara abajo: si cambió de módulo, se guarda sí o sí
 
     if(!clasesPorModulo[moduloDestino]) clasesPorModulo[moduloDestino] = [];
     const destino = clasesPorModulo[moduloDestino];
@@ -12836,6 +12893,11 @@ body{visibility:hidden}
 
     const lista = clasesPorModulo[moduloId] || [];
 
+    const sel = document.getElementById('claseModuloSel');
+    sel.innerHTML = modulos.map((m, k) =>
+      '<option value="' + m.id + '">' + (k + 1) + '. ' + esc(m.titulo) + '</option>').join('');
+    sel.value = moduloId;
+
     if(claseId){
       const cl = lista.find(x => x.id === claseId);
       document.getElementById('claseTitulo').value = cl?.titulo || '';
@@ -12929,7 +12991,7 @@ body{visibility:hidden}
 
     const datos = {
       curso_id: cursoContenidoId,
-      modulo_id: document.getElementById('claseModuloId').value,
+      modulo_id: document.getElementById('claseModuloSel').value || document.getElementById('claseModuloId').value,
       titulo: titulo,
       tipo: tipo,
       video_url: tipo === 'enlace'
@@ -12950,6 +13012,13 @@ body{visibility:hidden}
     };
 
     const id = document.getElementById('claseId').value;
+    const moduloAntes = document.getElementById('claseModuloId').value;
+    const cambioModulo = datos.modulo_id !== moduloAntes;
+    // Si la pasás a otro módulo, queda al final de ese módulo
+    if(cambioModulo){
+      const enDestino = clasesPorModulo[datos.modulo_id] || [];
+      datos.orden = enDestino.reduce((mx, x) => Math.max(mx, x.orden || 0), 0) + 1;
+    }
     const r = id
       ? await sb.from('clases').update(datos).eq('id', id)
       : await sb.from('clases').insert(datos).select('id').single();
@@ -12960,9 +13029,10 @@ body{visibility:hidden}
     const idClase = id || r.data?.id;
     if(idClase) await guardarDocumentos(idClase, cursoContenidoId);
 
-    mostrarToast(id ? '✓ Clase actualizada' : '✓ Clase creada');
+    mostrarToast(id ? (cambioModulo ? '✓ Clase pasada a otro módulo' : '✓ Clase actualizada') : '✓ Clase creada');
     cerrarClase();
     await cargarContenido();
+    if(cambioModulo) abrirModulosConClase(datos.modulo_id);
   }
 
   async function eliminarClase(){
