@@ -118,6 +118,16 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.milenacmm.com"
+        }
+      ],
+      "destination": "/proyeccion"
+    },
+    {
       "source": "/f/:slug",
       "destination": "/pesquisa"
     },
