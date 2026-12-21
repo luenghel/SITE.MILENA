@@ -4052,6 +4052,7 @@ body{visibility:hidden}
           <button data-a="todas" class="on" onclick="envAudiencia('todas')">Todas (alumnas + inscritas)</button>
           <button data-a="alumnas" onclick="envAudiencia('alumnas')">Solo alumnas con cuenta</button>
           <button data-a="inscritas" onclick="envAudiencia('inscritas')">Solo inscritas (y las que no terminaron)</button>
+          <button data-a="no_inscritas" onclick="envAudiencia('no_inscritas')">Solo las que NO se inscribieron a la clase</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <select class="form-select" id="envRubro" onchange="envCargarLista()" style="flex:1;min-width:150px">
@@ -8415,6 +8416,8 @@ body{visibility:hidden}
     envPrevia();
   }
   function envAudienciaObj(){
+    if(envAud === 'no_inscritas') // con cuenta o que empezaron el registro, pero sin inscripción a la clase
+      return { alumnas: true, inscritas: true, no_inscritas: true, rubro: document.getElementById('envRubro').value || null };
     return { alumnas: envAud !== 'inscritas', inscritas: envAud !== 'alumnas', rubro: document.getElementById('envRubro').value || null };
   }
   async function cargarEnviosEmail(){
@@ -8554,7 +8557,8 @@ body{visibility:hidden}
     if(!prueba){
       const n = envDestino().length;
       if(!n) return mostrarToast('No hay nadie marcado', true);
-      if(!confirm('¿Mandar este email a ' + n + (n === 1 ? ' persona' : ' personas') + '? No se puede deshacer.')) return;
+      const tope = n > 100 ? '\n\n⚠️ OJO: el plan gratis de Resend manda 100 emails por día. Si mandás a ' + n + ', unas ' + (n - 100) + ' van a fallar. Mejor elegí 100 hoy y las demás mañana (tildá "no mandar a quien ya recibió hoy").' : '';
+      if(!confirm('¿Mandar este email a ' + n + (n === 1 ? ' persona' : ' personas') + '? No se puede deshacer.' + tope)) return;
     }
     const id = await envGuardarBorrador(prueba);
     if(!id) return;
