@@ -118,16 +118,6 @@
   ],
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "app.milenacmm.com"
-        }
-      ],
-      "destination": "/proyeccion"
-    },
-    {
       "source": "/f/:slug",
       "destination": "/pesquisa"
     },
@@ -145,6 +135,17 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.milenacmm.com"
+        }
+      ],
+      "destination": "/proyeccion",
+      "permanent": false
+    },
     {
       "source": "/(.*)\\.sql",
       "destination": "/",
