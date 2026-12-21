@@ -4090,6 +4090,7 @@ body{visibility:hidden}
         <div class="form-field" style="margin-top:4px"><label class="form-label">Formato</label>
           <div class="env-aud" id="envFormato" style="margin-bottom:4px">
             <button data-f="personal" class="on" onclick="envFormato('personal')">📩 Personal · para ir a Principal</button>
+            <button data-f="gmail" onclick="envFormato('gmail')">📨 Desde Gmail · cae en Principal</button>
             <button data-f="diseno" onclick="envFormato('diseno')">🎨 Con diseño · suele ir a Promociones</button>
           </div>
           <div class="form-help" id="envFormatoAyuda">Parece un email escrito a mano (sin diseño ni botón grande): así Gmail lo trata como un email normal y lo pone en Principal, con notificación. La decisión final es de Gmail.</div>
@@ -8411,7 +8412,9 @@ body{visibility:hidden}
     envFmt = f;
     document.querySelectorAll('#envFormato button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
     document.getElementById('envFormatoAyuda').textContent = f === 'personal'
-      ? 'Parece un email escrito a mano (sin diseño ni botón grande): así Gmail lo trata como un email normal y lo pone en Principal, con notificación. La decisión final es de Gmail.'
+      ? 'Parece un email escrito a mano, pero sale por un servicio de envíos: Gmail igual puede mandarlo a Promociones.'
+      : f === 'gmail'
+      ? 'Sale de verdad desde la cuenta de Gmail de envíos, como un email de persona a persona: es lo que más cae en Principal y notifica. Hasta ~500 por día; se manda de a poco (unos 20 por minuto), dejá esta pantalla abierta hasta que termine.'
       : 'Con la plantilla de la marca y botón dorado. Queda lindo, pero Gmail casi siempre lo manda a Promociones y no avisa.';
     envPrevia();
   }
@@ -8514,7 +8517,7 @@ body{visibility:hidden}
     const bt = document.getElementById('envBotonTxt').value.trim();
     const bu = document.getElementById('envBotonUrl').value.trim();
     const caja = document.getElementById('envPrevia');
-    if(envFmt === 'personal'){
+    if(envFmt === 'personal' || envFmt === 'gmail'){
       caja.style.background = '#fff'; caja.style.color = '#222';
       caja.innerHTML = '<div style="font-size:11px;color:#888;margin-bottom:10px">Asunto: <b style="color:#222">' + esc(asunto || '—') + '</b> · así lo ve «Ana»</div>' +
         '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#222">' +
@@ -8557,7 +8560,7 @@ body{visibility:hidden}
     if(!prueba){
       const n = envDestino().length;
       if(!n) return mostrarToast('No hay nadie marcado', true);
-      const tope = n > 100 ? '\n\n⚠️ OJO: el plan gratis de Resend manda 100 emails por día. Si mandás a ' + n + ', unas ' + (n - 100) + ' van a fallar. Mejor elegí 100 hoy y las demás mañana (tildá "no mandar a quien ya recibió hoy").' : '';
+      const tope = (envFmt !== 'gmail' && n > 100) ? '\n\n⚠️ OJO: el plan gratis de Resend manda 100 emails por día. Si mandás a ' + n + ', unas ' + (n - 100) + ' van a fallar. Mejor elegí 100 hoy y las demás mañana (tildá "no mandar a quien ya recibió hoy").' : '';
       if(!confirm('¿Mandar este email a ' + n + (n === 1 ? ' persona' : ' personas') + '? No se puede deshacer.' + tope)) return;
     }
     const id = await envGuardarBorrador(prueba);
@@ -8573,7 +8576,22 @@ body{visibility:hidden}
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session ? session.access_token : ''), 'apikey': SUPABASE_ANON_KEY },
         body: JSON.stringify({ envio_id: id, prueba: !!prueba })
       });
-      const d = await r.json().catch(() => ({}));
+      let d = await r.json().catch(() => ({}));
+      // Desde Gmail sale de a 20: seguimos llamando hasta terminar
+      while(r.ok && !d.error && d.gmail && d.faltan > 0){
+        btn.textContent = 'Enviando… ' + d.hechos + ' de ' + d.total;
+        res.innerHTML = '<div class="env-aviso amarillo">Enviando desde Gmail: ' + d.hechos + ' de ' + d.total + '. No cierres esta pantalla.</div>';
+        const ses = (await sb.auth.getSession()).data.session;
+        const r2 = await fetch(SUPABASE_URL + '/functions/v1/enviar-envio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (ses ? ses.access_token : ''), 'apikey': SUPABASE_ANON_KEY },
+          body: JSON.stringify({ envio_id: id, prueba: false })
+        });
+        const d2 = await r2.json().catch(() => ({}));
+        if(!r2.ok || d2.error){ d = { error: (d2.error || ('error ' + r2.status)) + ' (ya salieron ' + d.hechos + ' de ' + d.total + '; podés volver a tocar Enviar para seguir)' }; break; }
+        d = Object.assign(d2, { enviados: d2.hechos });
+      }
+      if(d.gmail && !d.error) d.enviados = d.hechos;
       if(!r.ok || d.error){
         res.innerHTML = '<div class="env-aviso rojo">No se pudo enviar: ' + esc(d.error || ('error ' + r.status)) + '</div>';
       } else if(prueba){
