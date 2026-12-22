@@ -195,11 +195,12 @@ main{padding:34px 0 60px}
    <div class="cstIn" id="cstIn"><div class="sq">
    <svg id="links" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
    <div id="mLbl"></div>
-   <div class="center"><small id="vH">Mi visión</small><textarea id="vision" aria-label="Tu visión para el año" placeholder="Escribí tu visión del año"></textarea></div>
+   <div class="center"><small id="vH">Mi visión</small><button class="vBtn" id="vBtn" aria-label="Editar mi visión"><span id="vText"></span><span class="vEd">✎ Editar</span></button></div>
    <div id="stars"></div>
    </div></div>
   </div>
-  <div id="cLeg"></div>
+  <div id="vDlg" hidden role="dialog" aria-modal="true" aria-labelledby="vDt"><div class="vBox"><b id="vDt">Mi visión</b><p>Cómo querés que esté tu marca al terminar el año.</p><textarea id="vision" aria-label="Tu visión para el año" placeholder="Ej.: Ser la referencia de mi rubro en mi ciudad, con agenda llena por mi diferencial."></textarea><div class="vAct"><button id="vOk">Listo</button></div></div></div>
+ <div id="cLeg"></div>
   <div id="cList"></div>
   <div class="cstF"><span>El lugar en el círculo es el mes. Cuanto más cerca del centro, más cerca está de empezar.</span><button class="addP" data-newp="1">+ Proyecto del año</button></div>
  </div>
@@ -624,35 +625,42 @@ function zMonth(i){const N=dd(YS,YE)+1,mid=dd(YS,mStart(i+1))+MS[i]/2,a=(-90+mid
 /* zoom de mes y semana */
 const ZZ={cal:1,week:1};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zg]');if(!b)return;const[t,v]=b.dataset.zg.split(':');ZZ[t]=v==='0'?1:Math.max(.7,Math.min(1.8,+(ZZ[t]*(v==='+'?1.2:1/1.2)).toFixed(2)));$(t).style.setProperty('--z',ZZ[t]);b.parentElement.querySelector('output').textContent=Math.round(ZZ[t]*100)+'%'});
-function fitV(){const t=$('vision');if(!t||!t.offsetParent)return;const w=t.closest('.center').clientWidth;let f=Math.max(10,Math.min(19,Math.round(w/11)));t.style.fontSize=f+'px';while(f>9&&t.scrollHeight>t.clientHeight+1){f--;t.style.fontSize=f+'px'}}
+function fitV(){const t=$('vText'),bx=$('vBtn');if(!S||!t||!bx.offsetParent)return;t.textContent=S.vision||'Escribí tu visión del año';bx.classList.toggle('empty',!S.vision);const w=bx.closest('.center').clientWidth;const av=Math.max(30,bx.clientHeight-bx.querySelector('.vEd').offsetHeight-8);t.style.maxHeight=av+'px';let f=Math.max(10,Math.min(19,Math.round(w/11)));t.style.fontSize=f+'px';t.style.webkitLineClamp='';while(f>9&&t.scrollHeight>av+1){f--;t.style.fontSize=f+'px'}if(t.scrollHeight>av+1)t.style.webkitLineClamp=Math.max(1,Math.floor(av/(f*1.25)))}
+function openV(){$('vDt').textContent='Mi visión '+Y;$('vision').value=S.vision||'';$('vDlg').hidden=false;$('vision').focus()}
+function closeV(){if($('vDlg').hidden)return;$('vDlg').hidden=true;fitV();$('vBtn').focus({preventScroll:true})}
+$('vBtn').addEventListener('click',openV);$('vOk').addEventListener('click',closeV);
+$('vDlg').addEventListener('click',e=>{if(e.target.id==='vDlg')closeV()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vDlg').hidden)closeV()});
 $('vision').addEventListener('input',fitV);addEventListener('resize',fitV);
+function lightC(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return'#E8B45A';let[r,g,b]=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H/=6}L=Math.max(L,.66);S=Math.max(S,.5);const f=n=>{const k=(n+H*12)%12,a=S*Math.min(L,1-L);return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
 function drawCst(ps,r){
  requestAnimationFrame(fitV);
- const C=500,R=380,RMIN=228,RMAX=350,N=dd(YS,YE)+1;
+ const C=500,R=372,RMIN=228,RMAX=330,N=dd(YS,YE)+1;
  const ang=d=>(-90+Math.max(0,Math.min(N,dd(YS,d)+.5))/N*360)*Math.PI/180;
  const pt=(a,rr)=>[C+rr*Math.cos(a),C+rr*Math.sin(a)];
  const arc=(d1,d2,rr)=>{const a1=ang(d1),a2=ang(d2),[x1,y1]=pt(a1,rr),[x2,y2]=pt(a2,rr);return`M${x1.toFixed(1)} ${y1.toFixed(1)} A${rr} ${rr} 0 ${a2-a1>Math.PI?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
- const placed=[];
- const st=ps.map(p=>{const s=stP(p),pr=progP(p),d=p.ini||p.fin||YS;let rr;
-  if(s==='done')rr=RMAX;else if(!p.ini)rr=RMAX;else{const g=dd(r,p.ini);rr=g<=0?RMIN:RMIN+(RMAX-RMIN)*Math.min(g,365)/365}
-  const a=ang(d);let [x,y]=pt(a,rr),k=0;
-  while(k<6&&placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<80)){k++;rr=rr+(rr+60>RMAX+10?-60*k:60);[x,y]=pt(a,Math.max(RMIN,Math.min(RMAX+10,rr)))}
-  placed.push([x,y]);return{p,s,pr,x,y}});
+ const used=new Set(),colFor=p=>{let c=lightC(p.c);if(used.has(c))c=CYC.find(x=>!used.has(x))||c;used.add(c);return c};
+ const st=ps.map(p=>{const s=stP(p),pr=progP(p),i0=p.ini||p.fin||YS,i1=p.fin||p.ini||YS,mid=iso((tsOf(i0)+tsOf(i1))/2);let rr;
+  if(s==='done'||!p.ini)rr=RMAX;else{const g=dd(r,p.ini);rr=g<=0?RMIN:RMIN+(RMAX-RMIN)*Math.min(g,365)/365}
+  return{p,s,pr,a:ang(mid),rr,col:colFor(p)}});
+ const xy=o=>{[o.x,o.y]=pt(o.a,o.rr)};st.forEach(xy);
+ for(let it=0;it<40;it++){let mv=false;for(let i=0;i<st.length;i++)for(let j=i+1;j<st.length;j++){const A=st[i],B=st[j];if((A.x<C)===(B.x<C)&&Math.abs(A.y-B.y)<78&&Math.abs(A.x-B.x)<330){const L=A.rr>=B.rr?A:B,Sm=L===A?B:A;if(L.rr+40<=RMAX+30){L.rr+=40}else if(Sm.rr-40>=RMIN){Sm.rr-=40}else{L.a+=.12}xy(L);xy(Sm);mv=true}}if(!mv)break}
  let g=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#E8B45A" stroke-opacity=".08"/><circle cx="${C}" cy="${C}" r="290" fill="none" stroke="#E8B45A" stroke-opacity=".12" stroke-dasharray="4 8"/><circle cx="${C}" cy="${C}" r="${RMIN+5}" fill="none" stroke="#E8B45A" stroke-opacity=".1" stroke-dasharray="4 8"/>`;
  const mE=i=>i===11?YE:mStart(i+2);
  for(let i=0;i<12;i++){const a1=ang(mStart(i+1))+.03,a2=ang(mE(i))-.03,[x1,y1]=pt(a1,R),[x2,y2]=pt(a2,R);g+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#E8B45A" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>`}
  if(per!=='c')for(let i=0;i<12;i+=per){const a1=ang(mStart(i+1)),[x1,y1]=pt(a1,R-20),[x2,y2]=pt(a1,R+20);g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f6e9ec" stroke-opacity=".55" stroke-width="2"/>`}
- cycles().forEach((z,i)=>{const col=z.c||CYC[i%CYC.length];g+=`<path d="${arc(z.ini<YS?YS:z.ini,z.fin>YE?YE:z.fin,R)}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round"><title>${esc(z.n||'Período')}</title></path>`});
- g+=st.map(o=>`<line x1="${C}" y1="${C}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}" stroke="${o.s==='late'?'#ff8a73':'#E8B45A'}" stroke-opacity="${o.s==='done'?.2:.5}" stroke-width="1.6"${o.s==='fut'&&!o.p.ini?' stroke-dasharray="5 6"':''}/>`).join('');
+ cycles().forEach((z,i)=>{const col=z.c||CYC[i%CYC.length];g+=`<path d="${arc(z.ini<YS?YS:z.ini,z.fin>YE?YE:z.fin,R-20)}" fill="none" stroke="${col}" stroke-width="5" stroke-opacity=".9" stroke-linecap="round"><title>${esc(z.n||'Período')}</title></path>`});
+ const lanes=[];st.filter(o=>o.p.ini&&o.p.fin).sort((x,y)=>x.p.ini<y.p.ini?-1:1).forEach(o=>{let l=0;while(lanes[l]&&lanes[l]>=o.p.ini)l++;lanes[l]=o.p.fin;o.lane=Math.min(l,3);const rr=R+o.lane*15;g+=`<path d="${arc(o.p.ini<YS?YS:o.p.ini,o.p.fin>YE?YE:o.p.fin,rr)}" fill="none" stroke="${o.col}" stroke-width="${o.lane?8:10}" stroke-linecap="round" opacity="${o.s==='done'?.4:.95}"><title>${esc(o.p.n||'Proyecto')}</title></path>`});
+ g+=st.map(o=>`<line x1="${C}" y1="${C}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}" stroke="${o.s==='late'?'#ff8a73':o.col}" stroke-opacity="${o.s==='done'?.25:.6}" stroke-width="1.8"${o.s==='fut'&&!o.p.ini?' stroke-dasharray="5 6"':''}/>`).join('');
  g+=`<circle cx="${C}" cy="${C}" r="190" fill="#3b1424" stroke="#E8B45A" stroke-opacity=".55"/>`;
- g+=st.map(o=>{const big=o.s==='cur'||o.s==='risk'||o.s==='late';return`${big?`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="22" fill="none" stroke="${o.s==='late'?'#ff8a73':'#E8B45A'}" stroke-opacity=".45"/>`:''}<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${big?12:9}" fill="${o.s==='late'?'#ff8a73':'#E8B45A'}" fill-opacity="${o.s==='done'?.35:1}"/>`}).join('');
+ g+=st.map(o=>{const big=o.s==='cur'||o.s==='risk'||o.s==='late';return`${big?`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="22" fill="none" stroke="${o.s==='late'?'#ff8a73':o.col}" stroke-opacity=".5"/>`:''}<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${big?12:9}" fill="${o.s==='late'?'#ff8a73':o.col}" fill-opacity="${o.s==='done'?.35:1}"/>`}).join('');
  if(isNow()){const[x,y]=pt(ang(t0),R);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fff"/>`}
  $('links').innerHTML=g;
  const cz=cycles();$('cLeg').innerHTML=(cz.length?cz.map((z,i)=>`<span style="--k:${z.c||CYC[i%CYC.length]}"><i></i><b>${esc(z.n||'Período')}</b> ${rng(z)}</span>`).join(''):'<span class="mut">Todavía no definiste períodos. Pintá en el círculo tus etapas del año, por ejemplo un período de lanzamiento de enero a marzo.</span>')+`<button class="add" data-open="ciclos">${cz.length?'Editar períodos':'+ Definir períodos'}</button>`;
- $('mLbl').innerHTML=M.map((m,i)=>{const mid=dd(YS,mStart(i+1))+MS[i]/2,am=(-90+mid/N*360)*Math.PI/180,[x,y]=pt(am,428);return`<button data-zm="${i}" style="left:${x/10}%;top:${y/10}%" aria-label="Acercar ${ML[i]}">${m}</button>`}).join('')+(isNow()?(()=>{const[x,y]=pt(ang(t0),R-34);return`<span class="hoy" style="left:${x/10}%;top:${y/10}%">hoy</span>`})():'');
+ $('mLbl').innerHTML=M.map((m,i)=>{const mid=dd(YS,mStart(i+1))+MS[i]/2,am=(-90+mid/N*360)*Math.PI/180,[x,y]=pt(am,R+(lanes.length>1?lanes.length*15+40:52));return`<button data-zm="${i}" style="left:${x/10}%;top:${y/10}%" aria-label="Acercar ${ML[i]}">${m}</button>`}).join('')+(isNow()?(()=>{const[x,y]=pt(ang(t0),R-34);return`<span class="hoy" style="left:${x/10}%;top:${y/10}%">hoy</span>`})():'');
  const lab=o=>`<b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small>`;
  $('cList').innerHTML=st.map((o,i)=>`<div class="cRow"><button class="st-${o.s}" data-p="${o.p.id}"><i>${i+1}</i><span>${lab(o)}</span></button><button class="rm" data-rm="p:${o.p.id}" aria-label="Borrar el proyecto ${esc(o.p.n)}">×</button></div>`).join('');
- $('stars').innerHTML=st.length?st.map((o,i)=>{const L=o.x<C;return`<button class="star st-${o.s}${L?' l':''}" style="left:${o.x/10}%;top:${o.y/10}%" data-p="${o.p.id}"><i class="nmb">${i+1}</i><b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small></button>`}).join(''):'<p class="cEmpty">Sumá tu primer proyecto del año y va a aparecer acá como una estrella.</p>';
+ $('stars').innerHTML=st.length?st.map((o,i)=>{const L=o.x<C;return`<button class="star st-${o.s}${L?' l':''}" style="left:${o.x/10}%;top:${o.y/10}%;--pc:${o.col}" data-p="${o.p.id}"><i class="nmb">${i+1}</i><b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small></button>`}).join(''):'<p class="cEmpty">Sumá tu primer proyecto del año y va a aparecer acá como una estrella.</p>';
 }
 
 /* micro: contexto de proyectos */
@@ -1103,6 +1111,21 @@ body:has(#tour:not([hidden])) #tourFab{display:none}
 #cLeg span{display:inline-flex;align-items:center;gap:6px}#cLeg span b{color:var(--ink);font-weight:500}
 #cLeg i{width:22px;height:8px;border-radius:5px;background:var(--k)}
 #cLeg .mut{max-width:520px;text-align:center}
+
+.cst .center .vBtn{flex:1;width:100%;border:0;background:none;color:#f6e9ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;min-height:0;border-radius:12px;overflow:hidden;cursor:text}
+#vText{display:-webkit-box;-webkit-box-orient:vertical;max-height:100%;overflow:hidden;font-family:Georgia,"Times New Roman",serif;line-height:1.25;text-align:center;flex:0 1 auto}
+.vBtn.empty #vText{color:#c9a1ad}
+.vEd{font-size:11px;color:var(--gold);opacity:.8}.vBtn:hover .vEd{opacity:1;text-decoration:underline}
+.cst .center{justify-content:flex-start;padding:9% 9% 7%}
+#vDlg{position:fixed;inset:0;z-index:70;background:rgba(20,6,12,.6);display:grid;place-items:center;padding:16px}
+#vDlg[hidden]{display:none}
+.vBox{width:min(520px,100%);background:#3b1424;border:1px solid rgba(232,180,90,.45);border-radius:20px;padding:20px;display:grid;gap:10px}
+.vBox b{font-family:Georgia,serif;font-weight:400;font-size:24px;color:var(--gold)}.vBox p{margin:0;color:var(--mut);font-size:14px}
+.vBox textarea{min-height:140px;font-family:Georgia,serif;font-size:19px;line-height:1.35}
+.vAct{display:flex;justify-content:flex-end}.vAct button{background:var(--grad);color:#2a0f1a;border:0;font-weight:700}
+.star small{color:var(--pc,var(--mut))}.star.st-done small{color:var(--mut)}
+#stars{position:absolute;inset:0;z-index:3;pointer-events:none}#stars .star,#stars .cEmpty{pointer-events:auto}.star{background:rgba(42,15,26,.88);border-radius:10px;padding:5px 9px;box-shadow:0 0 0 1px rgba(232,180,90,.14)}.star:hover{background:#3b1424}
+@media(max-width:640px){.star,.star:hover{background:none;box-shadow:none}}
 </style>
 <script>
 /* calendario propio: dd/mm/aaaa, en español, meses en una lista que se desliza */
