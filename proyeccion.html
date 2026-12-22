@@ -244,7 +244,7 @@ main{padding:34px 0 60px}
 @media(min-width:641px){.cell .dots{display:none}}
 </style>
 <section id="vMes" class="view">
- <div class="pnav"><h2 id="mTit"></h2><button class="ar" id="mPrev" aria-label="Mes anterior">‹</button><button class="ar" id="mNext" aria-label="Mes siguiente">›</button><span class="ctx" id="mCtx"></span></div>
+ <div class="pnav"><h2 id="mTit"></h2><button class="ar" id="mPrev" aria-label="Mes anterior">‹</button><button class="ar" id="mNext" aria-label="Mes siguiente">›</button><span class="ctx" id="mCtx"></span><button class="newT" data-newt="mes">+ Tarea</button></div>
  <div class="radar" id="rMes"></div>
  <div class="zbar" role="group" aria-label="Tamaño del mes"><span>Tamaño</span><button data-zg="cal:-" aria-label="Más chico">−</button><output>100%</output><button data-zg="cal:+" aria-label="Más grande">+</button><button data-zg="cal:0">Ajustar</button></div>
  <div class="scroll"><div class="cal" id="cal"></div></div>
@@ -272,7 +272,7 @@ main{padding:34px 0 60px}
 .qa:focus{border-bottom:1px solid var(--line)}
 </style>
 <section id="vSemana" class="view">
- <div class="pnav"><h2 id="wTit"></h2><button class="ar" id="wPrev" aria-label="Semana anterior">‹</button><button class="ar" id="wNext" aria-label="Semana siguiente">›</button><span class="ctx" id="wCtx"></span></div>
+ <div class="pnav"><h2 id="wTit"></h2><button class="ar" id="wPrev" aria-label="Semana anterior">‹</button><button class="ar" id="wNext" aria-label="Semana siguiente">›</button><span class="ctx" id="wCtx"></span><button class="newT" data-newt="semana">+ Tarea</button></div>
  <div class="focus"><label for="wFoco">Foco</label><input id="wFoco" placeholder="Si esta semana sale una sola cosa, que sea…"></div>
  <div class="radar" id="rSem"></div>
  <div id="wStars" aria-hidden="true"></div>
@@ -320,8 +320,8 @@ main{padding:34px 0 60px}
   <div>
    <div class="grpT"><span class="sec">Depende de mí</span><span class="mut" id="dCount" style="font-size:13px"></span></div>
    <div id="dYo"></div>
-   <input class="qa" data-qa="dia" placeholder="+ Sumar tarea y Enter" aria-label="Sumar tarea">
-   <div class="otherBox"><span class="sec">Depende también de otra persona</span><p>Hacé tu parte; el resto no está en tus manos.</p><div id="dOt"></div></div>
+   <input class="qa" data-qa="dia" placeholder="+ Sumar tarea y Enter" aria-label="Sumar tarea"><button class="add" data-newt="dia">+ Tarea con más detalles (proyecto, quién)</button>
+   <div class="otherBox"><span class="sec">Depende también de otra persona</span><p>Hacé tu parte; el resto no está en tus manos.</p><div id="dOt"></div><button class="add" data-newt="otro">+ Sumar tarea con otra persona</button></div>
    <div id="dPend"></div>
   </div>
   <div class="note"><span class="sec">Nota del día</span><textarea id="dNote" aria-label="Nota del día" placeholder="Cómo te fue, qué aprendiste, qué movés para mañana…"></textarea></div>
@@ -547,7 +547,9 @@ const col=id=>(S.ramas.find(r=>r.id===id)||{}).c||'#999';
 const baseOf=id=>S.acc.find(a=>a.id===id);
 const proOf=id=>S.pro.find(p=>p.id===id);
 const hitoOf=id=>{for(const p of S.pro){const h=p.hitos.find(x=>x.id===id);if(h)return{h,p}}return null};
-function refOf(id){if(!id)return null;const b=baseOf(id);if(b)return{k:'base',n:b.t,c:col(b.r),id};const p=proOf(id);if(p)return{k:'pro',n:p.n,c:p.c,id};const h=hitoOf(id);if(h)return{k:'hito',n:h.h.t+' · '+h.p.n,c:h.p.c,id:h.p.id};return null}
+function pcMap(){const m={},used=new Set();S.pro.slice().sort((a,b)=>(a.ini||'9')<(b.ini||'9')?-1:1).forEach(p=>{let c=lightC(p.c);if(used.has(c))c=CYC.find(x=>!used.has(x))||c;used.add(c);m[p.id]=c});return m}
+const PC=id=>pcMap()[id]||'#E8B45A';
+function refOf(id){if(!id)return null;const b=baseOf(id);if(b)return{k:'base',n:b.t,c:lightC(col(b.r)),id};const p=proOf(id);if(p)return{k:'pro',n:p.n,c:PC(p.id),id};const h=hitoOf(id);if(h)return{k:'hito',n:h.h.t+' · '+h.p.n,c:PC(h.p.id),id:h.p.id};return null}
 const okZ=z=>z.ini&&z.fin&&z.fin>=z.ini;
 const cycles=()=>S.ciclos.filter(okZ).slice().sort((a,b)=>a.ini<b.ini?-1:1);
 const cycOf=s=>cycles().find(c=>s>=c.ini&&s<=c.fin)||null;
@@ -639,7 +641,7 @@ function drawCst(ps,r){
  const ang=d=>(-90+Math.max(0,Math.min(N,dd(YS,d)+.5))/N*360)*Math.PI/180;
  const pt=(a,rr)=>[C+rr*Math.cos(a),C+rr*Math.sin(a)];
  const arc=(d1,d2,rr)=>{const a1=ang(d1),a2=ang(d2),[x1,y1]=pt(a1,rr),[x2,y2]=pt(a2,rr);return`M${x1.toFixed(1)} ${y1.toFixed(1)} A${rr} ${rr} 0 ${a2-a1>Math.PI?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
- const used=new Set(),colFor=p=>{let c=lightC(p.c);if(used.has(c))c=CYC.find(x=>!used.has(x))||c;used.add(c);return c};
+ const PCM=pcMap(),colFor=p=>PCM[p.id];
  const st=ps.map(p=>{const s=stP(p),pr=progP(p),i0=p.ini||p.fin||YS,i1=p.fin||p.ini||YS,mid=iso((tsOf(i0)+tsOf(i1))/2);let rr;
   if(s==='done'||!p.ini)rr=RMAX;else{const g=dd(r,p.ini);rr=g<=0?RMIN:RMIN+(RMAX-RMIN)*Math.min(g,365)/365}
   return{p,s,pr,a:ang(mid),rr,col:colFor(p)}});
@@ -665,8 +667,8 @@ function drawCst(ps,r){
 
 /* micro: contexto de proyectos */
 const proIn=(a,b)=>S.pro.filter(p=>inR(p,a,b));
-const ctxPro=(a,b)=>proIn(a,b).map(p=>`<button class="pill" style="--c:${p.c}" data-p="${p.id}"><i></i>${esc(p.n)}</button>`).join('');
-const hitoMarks=d=>S.pro.flatMap(p=>p.hitos.filter(h=>h.ini===d||h.fin===d).map(h=>`<span class="hm" style="--c:${p.c}" data-hp="${p.id}" title="Abrir el proyecto para cambiar las fechas del hito">◆ ${h.ini===d&&h.fin!==d?'Empieza':h.fin===d&&h.ini!==d?'Cierra':''} ${esc(h.t)}</span>`)).join('');
+const ctxPro=(a,b)=>proIn(a,b).map(p=>`<button class="pill" style="--c:${PC(p.id)};color:${PC(p.id)}" data-p="${p.id}"><i></i>${esc(p.n)}</button>`).join('');
+const hitoMarks=d=>S.pro.flatMap(p=>p.hitos.filter(h=>h.ini===d||h.fin===d).map(h=>`<span class="hm" style="--c:${PC(p.id)};color:${PC(p.id)}" data-hp="${p.id}" title="Abrir el proyecto para cambiar las fechas del hito">◆ ${h.ini===d&&h.fin!==d?'Empieza':h.fin===d&&h.ini!==d?'Cierra':''} ${esc(h.t)}</span>`)).join('');
 function radarT(el,from,to,lbl){
  const r=REF(),when=whenTxt(),lim=to<r?to:r;
  const sc=S.tareas.filter(t=>t.f&&t.f>=from&&t.f<=to),lt=S.tareas.filter(t=>t.f&&t.f>=from&&t.f<lim&&!t.h).sort((a,b)=>a.f<b.f?-1:1),hh=sc.filter(t=>t.h).length;
@@ -674,7 +676,7 @@ function radarT(el,from,to,lbl){
  if(!lt.length){$(el).innerHTML=`<div class="rH"><b>Radar</b><span class="mut">Ninguna tarea atrasada ${lbl}, mirando desde ${when}.</span>${cnt}</div>`;return}
  $(el).innerHTML=`<div class="rH"><b>Radar</b><span class="mut">${lbl} · mirando desde ${when}</span><span class="cnt" style="--k:var(--red)"><i></i>${lt.length} ${lt.length===1?'tarea atrasada':'tareas atrasadas'}</span>${cnt}</div><details class="rDet"${radOpen?' open':''}><summary>Ver cuáles (${lt.length})</summary><div class="rList">${lt.map(t=>`<div class="it" style="--k:var(--red)"><i></i><button data-t="${t.id}">${esc(t.t)}</button><em>del ${dmy(tsOf(t.f))} · ${dd(t.f,r)} días</em><button class="mv" data-mvd="${t.id}">Pasar al ${isNow()?'hoy':dmy(tsOf(r))}</button></div>`).join('')}</div></details>`;
 }
-const tk=t=>{const rf=refOf(t.a),lt=!t.h&&t.f&&t.f<REF();return`<div class="tk ${t.h?'h':''} ${t.d}${lt?' lt':''}" style="--c:${rf?rf.c:'var(--mut)'}" draggable="true" data-drag="${t.id}"><button class="box" data-tk="${t.id}" aria-pressed="${t.h}" aria-label="Marcar tarea">${t.h?'✓':''}</button><button class="tb" data-t="${t.id}">${esc(t.t)}${t.d==='otro'?`<small>con ${esc(t.who||'otra persona')}${t.y?' · tu parte: '+esc(t.y):''}</small>`:''}${rf?`<small>↳ ${esc(rf.n)}</small>`:''}</button><button class="dch" data-dpt="${t.id}" aria-label="Cambiar la fecha de ${esc(t.t)}">${t.f?dmy(tsOf(t.f)):'sin día'}</button><button class="rm" data-rm="t:${t.id}" aria-label="Borrar la tarea ${esc(t.t)}">×</button></div>`};
+const tk=t=>{const rf=refOf(t.a),lt=!t.h&&t.f&&t.f<REF();return`<div class="tk ${t.h?'h':''} ${t.d}${lt?' lt':''}" style="--c:${rf?rf.c:'var(--mut)'};--tc:${rf?rf.c:'inherit'}" draggable="true" data-drag="${t.id}"><button class="box" data-tk="${t.id}" aria-pressed="${t.h}" aria-label="Marcar tarea">${t.h?'✓':''}</button><button class="tb" data-t="${t.id}">${esc(t.t)}${t.d==='otro'?`<small>con ${esc(t.who||'otra persona')}${t.y?' · tu parte: '+esc(t.y):''}</small>`:''}${rf?`<small>↳ ${esc(rf.n)}</small>`:''}</button><button class="dch" data-dpt="${t.id}" aria-label="Cambiar la fecha de ${esc(t.t)}">${t.f?dmy(tsOf(t.f)):'sin día'}</button><button class="rm" data-rm="t:${t.id}" aria-label="Borrar la tarea ${esc(t.t)}">×</button></div>`};
 
 function renderMes(){
  const a=mStart(mo),b=mEnd(mo);
@@ -684,7 +686,7 @@ function renderMes(){
  const first=tsOf(a),off=(new Date(first).getUTCDay()+6)%7,start=first-off*DAY,cells=Math.ceil((off+MS[mo-1])/7)*7;
  let h=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="dw">${d}</div>`).join('');
  for(let i=0;i<cells;i++){const d=iso(start+i*DAY),ts=S.tareas.filter(t=>t.f===d),inM=d>=a&&d<=b;
-  h+=`<button class="cell${inM?'':' out'}${d===t0?' today':''}" data-gd="${d}" aria-label="${longD(d)}, ${ts.length} tareas"><span class="n"><b>${+d.slice(8)}</b>${ts.length?`<span class="mut">${ts.filter(t=>t.h).length}/${ts.length}</span>`:''}</span>${hitoMarks(d)}${ts.slice(0,3).map(t=>`<span class="ti${t.h?' h':''}${!t.h&&d<REF()?' lt':''}" data-dpt="${t.id}" title="Cambiar la fecha">${esc(t.t)}</span>`).join('')}${ts.length>3?`<span class="more">+${ts.length-3} más</span>`:''}<span class="dots">${ts.map(()=>'<i></i>').join('')}</span></button>`}
+  h+=`<button class="cell${inM?'':' out'}${d===t0?' today':''}" data-gd="${d}" aria-label="${longD(d)}, ${ts.length} tareas"><span class="n"><b>${+d.slice(8)}</b>${ts.length?`<span class="mut">${ts.filter(t=>t.h).length}/${ts.length}</span>`:''}</span>${hitoMarks(d)}${ts.slice(0,3).map(t=>`<span class="ti${t.h?' h':''}${!t.h&&d<REF()?' lt':''}" data-dpt="${t.id}" title="Cambiar la fecha"${refOf(t.a)?` style="color:${refOf(t.a).c}"`:''}>${esc(t.t)}</span>`).join('')}${ts.length>3?`<span class="more">+${ts.length-3} más</span>`:''}<span class="dots">${ts.map(()=>'<i></i>').join('')}</span></button>`}
  $('cal').innerHTML=h;
 }
 function renderSemana(){
@@ -747,7 +749,7 @@ function renderComp(){
 /* panel lateral */
 let dw=null,statTxt='Se guarda solo en este navegador.';
 function openDw(kind,id){dw={kind,id};$('drawer').classList.add('on');$('scrim').classList.add('on');$('drawer').setAttribute('aria-hidden','false');renderDw();setTimeout(()=>$('dwB').querySelector('textarea,input,button')?.focus(),60)}
-function closeDw(){dw=null;$('drawer').classList.remove('on');$('scrim').classList.remove('on');$('drawer').setAttribute('aria-hidden','true')}
+function closeDw(){if(dw&&dw.kind==='tk'){const t=S.tareas.find(x=>x.id===dw.id);if(t&&!t.t.trim()){S.tareas=S.tareas.filter(x=>x!==t);dw=null;changed()}}dw=null;$('drawer').classList.remove('on');$('scrim').classList.remove('on');$('drawer').setAttribute('aria-hidden','true')}
 const tgl=(f,v,opts)=>`<div class="tg" role="group">${opts.map(([k,l])=>`<button data-tg="${f}" data-val="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`;
 const linked=ids=>{const ts=tasksOf(ids).sort((x,y)=>(x.f||'9')<(y.f||'9')?-1:1);return ts.map(t=>`<div style="display:flex;align-items:flex-start;gap:6px">${tk(t)}</div>`).join('')||'<p class="mut" style="font-size:14px;margin:4px 0">Todavía no tiene tareas.</p>'};
 const refOpts=sel=>`<option value="">— Ninguno —</option><optgroup label="Proyectos del año">${S.pro.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.n)}</option>`+p.hitos.map(h=>`<option value="${h.id}"${h.id===sel?' selected':''}>   ↳ ${esc(h.t)}</option>`).join('')).join('')}</optgroup><optgroup label="Bases de la marca">${S.acc.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${esc(a.t)}</option>`).join('')}</optgroup>`;
@@ -854,6 +856,11 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 });
 document.addEventListener('change',e=>{if(e.target.dataset?.z&&e.target.type==='date')renderDw();if(e.target.dataset?.hf&&e.target.type==='date')renderDw()});
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-newt]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const k=b.dataset.newt;let f='';
+ if(k==='mes'){const a=mStart(mo),z=mEnd(mo);f=t0>=a&&t0<=z?t0:a}else if(k==='semana'){const s0=iso(wkStart(wk));f=t0>=s0&&t0<=iso(wkStart(wk)+6*DAY)?t0:s0}else f=day;
+ const t={id:rid(),t:'',f,w:wkOf(f),a:'',d:k==='otro'?'otro':'yo',who:'',y:'',h:false};S.tareas.push(t);openDw('tk',t.id);
+ setTimeout(()=>{const x=document.querySelector('#drawer [data-tf=t]');x&&x.focus()},60)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(!b.classList.contains('sure')){document.querySelectorAll('.rm.sure').forEach(x=>{x.classList.remove('sure');x.textContent='×'});b.classList.add('sure');b.textContent='¿Borrar?';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');b.textContent='×'},4000);return}
  const[k,id]=b.dataset.rm.split(':');
@@ -1126,6 +1133,10 @@ body:has(#tour:not([hidden])) #tourFab{display:none}
 .star small{color:var(--pc,var(--mut))}.star.st-done small{color:var(--mut)}
 #stars{position:absolute;inset:0;z-index:3;pointer-events:none}#stars .star,#stars .cEmpty{pointer-events:auto}.star{background:rgba(42,15,26,.88);border-radius:10px;padding:5px 9px;box-shadow:0 0 0 1px rgba(232,180,90,.14)}.star:hover{background:#3b1424}
 @media(max-width:640px){.star,.star:hover{background:none;box-shadow:none}}
+
+.tk .tb{color:var(--tc,inherit)}.tk.h .tb{color:var(--mut)}.tk.lt .tb{color:var(--red)}
+.newT{background:var(--grad);color:#2a0f1a;border:0;font-weight:700;min-height:38px;margin-left:8px}
+.pnav .ctx+.newT{margin-left:8px}
 </style>
 <script>
 /* calendario propio: dd/mm/aaaa, en español, meses en una lista que se desliza */
