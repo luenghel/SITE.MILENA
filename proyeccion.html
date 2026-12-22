@@ -658,7 +658,7 @@ function drawCst(ps,r){
 /* micro: contexto de proyectos */
 const proIn=(a,b)=>S.pro.filter(p=>inR(p,a,b));
 const ctxPro=(a,b)=>proIn(a,b).map(p=>`<button class="pill" style="--c:${p.c}" data-p="${p.id}"><i></i>${esc(p.n)}</button>`).join('');
-const hitoMarks=d=>S.pro.flatMap(p=>p.hitos.filter(h=>h.ini===d||h.fin===d).map(h=>`<span class="hm" style="--c:${p.c}">◆ ${h.ini===d&&h.fin!==d?'Empieza':h.fin===d&&h.ini!==d?'Cierra':''} ${esc(h.t)}</span>`)).join('');
+const hitoMarks=d=>S.pro.flatMap(p=>p.hitos.filter(h=>h.ini===d||h.fin===d).map(h=>`<span class="hm" style="--c:${p.c}" data-hp="${p.id}" title="Abrir el proyecto para cambiar las fechas del hito">◆ ${h.ini===d&&h.fin!==d?'Empieza':h.fin===d&&h.ini!==d?'Cierra':''} ${esc(h.t)}</span>`)).join('');
 function radarT(el,from,to,lbl){
  const r=REF(),when=whenTxt(),lim=to<r?to:r;
  const sc=S.tareas.filter(t=>t.f&&t.f>=from&&t.f<=to),lt=S.tareas.filter(t=>t.f&&t.f>=from&&t.f<lim&&!t.h).sort((a,b)=>a.f<b.f?-1:1),hh=sc.filter(t=>t.h).length;
@@ -666,7 +666,7 @@ function radarT(el,from,to,lbl){
  if(!lt.length){$(el).innerHTML=`<div class="rH"><b>Radar</b><span class="mut">Ninguna tarea atrasada ${lbl}, mirando desde ${when}.</span>${cnt}</div>`;return}
  $(el).innerHTML=`<div class="rH"><b>Radar</b><span class="mut">${lbl} · mirando desde ${when}</span><span class="cnt" style="--k:var(--red)"><i></i>${lt.length} ${lt.length===1?'tarea atrasada':'tareas atrasadas'}</span>${cnt}</div><details class="rDet"${radOpen?' open':''}><summary>Ver cuáles (${lt.length})</summary><div class="rList">${lt.map(t=>`<div class="it" style="--k:var(--red)"><i></i><button data-t="${t.id}">${esc(t.t)}</button><em>del ${dmy(tsOf(t.f))} · ${dd(t.f,r)} días</em><button class="mv" data-mvd="${t.id}">Pasar al ${isNow()?'hoy':dmy(tsOf(r))}</button></div>`).join('')}</div></details>`;
 }
-const tk=t=>{const rf=refOf(t.a),lt=!t.h&&t.f&&t.f<REF();return`<div class="tk ${t.h?'h':''} ${t.d}${lt?' lt':''}" style="--c:${rf?rf.c:'var(--mut)'}"><button class="box" data-tk="${t.id}" aria-pressed="${t.h}" aria-label="Marcar tarea">${t.h?'✓':''}</button><button class="tb" data-t="${t.id}">${esc(t.t)}${t.d==='otro'?`<small>con ${esc(t.who||'otra persona')}${t.y?' · tu parte: '+esc(t.y):''}</small>`:''}${rf?`<small>↳ ${esc(rf.n)}</small>`:''}</button></div>`};
+const tk=t=>{const rf=refOf(t.a),lt=!t.h&&t.f&&t.f<REF();return`<div class="tk ${t.h?'h':''} ${t.d}${lt?' lt':''}" style="--c:${rf?rf.c:'var(--mut)'}" draggable="true" data-drag="${t.id}"><button class="box" data-tk="${t.id}" aria-pressed="${t.h}" aria-label="Marcar tarea">${t.h?'✓':''}</button><button class="tb" data-t="${t.id}">${esc(t.t)}${t.d==='otro'?`<small>con ${esc(t.who||'otra persona')}${t.y?' · tu parte: '+esc(t.y):''}</small>`:''}${rf?`<small>↳ ${esc(rf.n)}</small>`:''}</button><button class="dch" data-dpt="${t.id}" aria-label="Cambiar la fecha de ${esc(t.t)}">${t.f?dmy(tsOf(t.f)):'sin día'}</button></div>`};
 
 function renderMes(){
  const a=mStart(mo),b=mEnd(mo);
@@ -676,7 +676,7 @@ function renderMes(){
  const first=tsOf(a),off=(new Date(first).getUTCDay()+6)%7,start=first-off*DAY,cells=Math.ceil((off+MS[mo-1])/7)*7;
  let h=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="dw">${d}</div>`).join('');
  for(let i=0;i<cells;i++){const d=iso(start+i*DAY),ts=S.tareas.filter(t=>t.f===d),inM=d>=a&&d<=b;
-  h+=`<button class="cell${inM?'':' out'}${d===t0?' today':''}" data-gd="${d}" aria-label="${longD(d)}, ${ts.length} tareas"><span class="n"><b>${+d.slice(8)}</b>${ts.length?`<span class="mut">${ts.filter(t=>t.h).length}/${ts.length}</span>`:''}</span>${hitoMarks(d)}${ts.slice(0,3).map(t=>`<span class="ti${t.h?' h':''}${!t.h&&d<REF()?' lt':''}">${esc(t.t)}</span>`).join('')}${ts.length>3?`<span class="more">+${ts.length-3} más</span>`:''}<span class="dots">${ts.map(()=>'<i></i>').join('')}</span></button>`}
+  h+=`<button class="cell${inM?'':' out'}${d===t0?' today':''}" data-gd="${d}" aria-label="${longD(d)}, ${ts.length} tareas"><span class="n"><b>${+d.slice(8)}</b>${ts.length?`<span class="mut">${ts.filter(t=>t.h).length}/${ts.length}</span>`:''}</span>${hitoMarks(d)}${ts.slice(0,3).map(t=>`<span class="ti${t.h?' h':''}${!t.h&&d<REF()?' lt':''}" data-dpt="${t.id}" title="Cambiar la fecha">${esc(t.t)}</span>`).join('')}${ts.length>3?`<span class="more">+${ts.length-3} más</span>`:''}<span class="dots">${ts.map(()=>'<i></i>').join('')}</span></button>`}
  $('cal').innerHTML=h;
 }
 function renderSemana(){
@@ -688,7 +688,7 @@ function renderSemana(){
  const sd=S.tareas.filter(t=>t.w===wk&&!t.f);
  const cn=days.map(d=>S.tareas.filter(t=>t.f===d).length);
  $('wStars').innerHTML=`<svg viewBox="0 0 1000 135"><path d="M70 90 Q500 -10 930 90" fill="none" stroke="#E8B45A" stroke-opacity=".3"/>${days.map((d,i)=>{const x=70+i*143.3,y=90-(1-Math.pow((x-500)/430,2))*50,r=cn[i]?5+Math.min(cn[i],6)*2:3;return`${d===t0?`<circle cx="${x}" cy="${y}" r="${r+9}" fill="none" stroke="#E8B45A" stroke-opacity=".45"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="#E8B45A" fill-opacity="${cn[i]?1:.35}"/><text x="${x}" y="${y+r+22}" text-anchor="middle" font-size="15" fill="#c9a1ad">${cap(DL[i]).slice(0,3)} ${+d.slice(8)}</text>`}).join('')}</svg><p>El tamaño de cada estrella es cuánto tenés ese día.</p>`;
- $('week').innerHTML=days.map((d,i)=>{const ts=S.tareas.filter(t=>t.f===d);return`<div class="dcol${d===t0?' today':''}${d<YS||d>YE?' out':''}"><button class="dh" data-gd="${d}">${cap(DL[i]).slice(0,3)} ${+d.slice(8)}<small>${ts.length?ts.filter(t=>t.h).length+'/'+ts.length:''}</small></button>${hitoMarks(d)}${ts.map(tk).join('')}<input class="qa" data-qa="${d}" placeholder="+ tarea" aria-label="Sumar tarea el ${longD(d)}"></div>`}).join('')+`<div class="dcol"><div class="dh">Sin día<small>${sd.length||''}</small></div>${sd.map(tk).join('')}<input class="qa" data-qa="w${wk}" placeholder="+ tarea" aria-label="Sumar tarea sin día"></div>`;
+ $('week').innerHTML=days.map((d,i)=>{const ts=S.tareas.filter(t=>t.f===d);return`<div class="dcol${d===t0?' today':''}${d<YS||d>YE?' out':''}" data-dropd="${d}"><button class="dh" data-gd="${d}">${cap(DL[i]).slice(0,3)} ${+d.slice(8)}<small>${ts.length?ts.filter(t=>t.h).length+'/'+ts.length:''}</small></button>${hitoMarks(d)}${ts.map(tk).join('')}<input class="qa" data-qa="${d}" placeholder="+ tarea" aria-label="Sumar tarea el ${longD(d)}"></div>`}).join('')+`<div class="dcol" data-dropd=""><div class="dh">Sin día<small>${sd.length||''}</small></div>${sd.map(tk).join('')}<input class="qa" data-qa="w${wk}" placeholder="+ tarea" aria-label="Sumar tarea sin día"></div>`;
 }
 function renderDia(){
  const s0=wkStart(wkOf(day));
@@ -741,7 +741,7 @@ let dw=null,statTxt='Se guarda solo en este navegador.';
 function openDw(kind,id){dw={kind,id};$('drawer').classList.add('on');$('scrim').classList.add('on');$('drawer').setAttribute('aria-hidden','false');renderDw();setTimeout(()=>$('dwB').querySelector('textarea,input,button')?.focus(),60)}
 function closeDw(){dw=null;$('drawer').classList.remove('on');$('scrim').classList.remove('on');$('drawer').setAttribute('aria-hidden','true')}
 const tgl=(f,v,opts)=>`<div class="tg" role="group">${opts.map(([k,l])=>`<button data-tg="${f}" data-val="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`;
-const linked=ids=>{const ts=tasksOf(ids).sort((x,y)=>(x.f||'9')<(y.f||'9')?-1:1);return ts.map(t=>`<div style="display:flex;align-items:flex-start;gap:6px">${tk(t)}${t.f?`<button class="mv" data-gd="${t.f}">${dmy(tsOf(t.f))}</button>`:`<button class="mv" data-gw="${t.w}">semana ${t.w}</button>`}</div>`).join('')||'<p class="mut" style="font-size:14px;margin:4px 0">Todavía no tiene tareas.</p>'};
+const linked=ids=>{const ts=tasksOf(ids).sort((x,y)=>(x.f||'9')<(y.f||'9')?-1:1);return ts.map(t=>`<div style="display:flex;align-items:flex-start;gap:6px">${tk(t)}</div>`).join('')||'<p class="mut" style="font-size:14px;margin:4px 0">Todavía no tiene tareas.</p>'};
 const refOpts=sel=>`<option value="">— Ninguno —</option><optgroup label="Proyectos del año">${S.pro.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.n)}</option>`+p.hitos.map(h=>`<option value="${h.id}"${h.id===sel?' selected':''}>   ↳ ${esc(h.t)}</option>`).join('')).join('')}</optgroup><optgroup label="Bases de la marca">${S.acc.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${esc(a.t)}</option>`).join('')}</optgroup>`;
 function renderDw(){const a=document.activeElement;if(a&&a.type==='date'&&$('drawer').contains(a)){if(!a._wait){a._wait=1;a.addEventListener('blur',()=>{a._wait=0;setTimeout(_renderDw,0)},{once:true})}return}_renderDw()}
 function _renderDw(){
@@ -846,6 +846,16 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 });
 document.addEventListener('change',e=>{if(e.target.dataset?.z&&e.target.type==='date')renderDw();if(e.target.dataset?.hf&&e.target.type==='date')renderDw()});
 
+document.addEventListener('click',e=>{const el=e.target.closest('[data-dpt],[data-hp]');if(!el)return;e.preventDefault();e.stopPropagation();
+ if(el.dataset.hp){openDw('pro',el.dataset.hp);return}
+ const t=S.tareas.find(x=>x.id===el.dataset.dpt);if(!t)return;
+ DP.open(el,t.f,'','',v=>{t.f=v;if(v)t.w=wkOf(v);changed()})},true);
+let dragId=null;
+document.addEventListener('dragstart',e=>{const el=e.target.closest?.('[data-drag]');if(!el)return;dragId=el.dataset.drag;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+document.addEventListener('dragover',e=>{const c=e.target.closest?.('[data-dropd]');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.dcol.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('dragleave',e=>{const c=e.target.closest?.('[data-dropd]');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-dropd]');if(!c||!dragId)return;e.preventDefault();const t=S.tareas.find(x=>x.id===dragId);dragId=null;c.classList.remove('over');if(!t)return;const d=c.dataset.dropd;if(d){t.f=d;t.w=wkOf(d)}else{t.f='';t.w=wk}changed()});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dcol.over').forEach(x=>x.classList.remove('over'))});
 document.addEventListener('click',e=>{
  if(e.target.id==='scrim'){closeDw();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1087,37 +1097,44 @@ body:has(#tour:not([hidden])) #tourFab{display:none}
 #cLeg .mut{max-width:520px;text-align:center}
 </style>
 <script>
-/* calendario propio: dd/mm/aaaa, en español, no se cierra al cambiar de mes */
+/* calendario propio: dd/mm/aaaa, en español, meses en una lista que se desliza */
 (function(){
+ const $=id=>document.getElementById(id);
  const MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
  const p2=n=>String(n).padStart(2,'0'),isoD=(y,m,d)=>`${y}-${p2(m+1)}-${p2(d)}`;
  const fmt=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
- let pk=null,cur=null,vy=0,vm=0,lastWheel=0;
+ let cur=null;
  const box=document.createElement('div');box.id='dpk';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Elegir fecha');document.body.appendChild(box);
- function draw(){
-  const inp=cur.inp,min=inp.min||'',max=inp.max||'',sel=inp.value,today=new Date(),td=isoD(today.getFullYear(),today.getMonth(),today.getDate());
-  const first=new Date(Date.UTC(vy,vm,1)),off=(first.getUTCDay()+6)%7,nd=new Date(Date.UTC(vy,vm+1,0)).getUTCDate();
-  let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
-  for(let d=1;d<=nd;d++){const v=isoD(vy,vm,d),dis=(min&&v<min)||(max&&v>max);cells+=`<button type="button" data-dd="${v}"${dis?' disabled':''} class="${v===sel?'sel':''}${v===td?' td':''}">${d}</button>`}
-  box.innerHTML=`<div class="dpH"><button type="button" data-mv="-1" aria-label="Mes anterior">‹</button><b>${MN[vm]} ${vy}</b><button type="button" data-mv="1" aria-label="Mes siguiente">›</button></div><div class="dpW"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div><div class="dpG">${cells}</div><div class="dpF"><button type="button" data-clr>Borrar</button><button type="button" data-tdy>Hoy</button></div>`;
+ const todayIso=()=>{const t=new Date();return isoD(t.getFullYear(),t.getMonth(),t.getDate())};
+ function monthHtml(y,m,sel,min,max,td){const off=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7,nd=new Date(Date.UTC(y,m+1,0)).getUTCDate();let c='';for(let i=0;i<off;i++)c+='<span></span>';for(let d=1;d<=nd;d++){const v=isoD(y,m,d),dis=(min&&v<min)||(max&&v>max);c+=`<button type="button" data-dd="${v}"${dis?' disabled':''} class="${v===sel?'sel':''}${v===td?' td':''}">${d}</button>`}return`<section class="dpM" data-ym="${y}-${m}"><h4>${MN[m]} ${y}</h4><div class="dpG">${c}</div></section>`}
+ function open(anchor,value,min,max,cb){
+  cur={anchor,cb};const sel=value||'',td=todayIso(),base=/^(\d{4})-(\d\d)/.exec(sel||min||td);
+  let y0,m0,y1,m1;if(min&&max){y0=+min.slice(0,4);m0=+min.slice(5,7)-1;y1=+max.slice(0,4);m1=+max.slice(5,7)-1}else{y0=+base[1]-1;m0=0;y1=+base[1]+1;m1=11}
+  let h='';for(let y=y0,m=m0;y<y1||(y===y1&&m<=m1);m++,m>11&&(m=0,y++))h+=monthHtml(y,m,sel,min,max,td);
+  box.innerHTML=`<div class="dpH"><button type="button" data-mv="-1" aria-label="Mes anterior">‹</button><b id="dpT"></b><button type="button" data-mv="1" aria-label="Mes siguiente">›</button></div><div class="dpW"><span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span></div><div class="dpS" id="dpS">${h}</div><div class="dpF"><button type="button" data-clr>Borrar</button><button type="button" data-tdy>Hoy</button></div>`;
+  box.hidden=false;place();
+  const S=$('dpS'),want=base?`${+base[1]}-${+base[2]-1}`:'',blk=S.querySelector(`[data-ym="${want}"]`)||S.querySelector('.dpM');
+  S.scrollTop=blk?blk.offsetTop:0;title();S.addEventListener('scroll',title,{passive:true});
+  (S.querySelector('.sel')||blk?.querySelector('[data-dd]:not([disabled])'))?.focus({preventScroll:true});
  }
+ function blocks(){return[...$('dpS').querySelectorAll('.dpM')]}
+ function curIdx(){const S=$('dpS'),bs=blocks();let i=0;for(let k=0;k<bs.length;k++)if(bs[k].offsetTop<=S.scrollTop+40)i=k;return i}
+ function title(){const b=blocks()[curIdx()];if(b)$('dpT').textContent=b.querySelector('h4').textContent}
+ function move(n){const bs=blocks(),i=Math.max(0,Math.min(bs.length-1,curIdx()+n));$('dpS').scrollTo({top:bs[i].offsetTop,behavior:'smooth'})}
  function place(){const r=cur.anchor.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left)),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);box.style.left=x+'px';box.style.top=y+'px'}
- function open(inp,anchor){cur={inp,anchor};const v=inp.value||inp.min||'';const m=/^(\d{4})-(\d\d)/.exec(v);const t=new Date();vy=m?+m[1]:t.getFullYear();vm=m?+m[2]-1:t.getMonth();draw();box.hidden=false;place();box.querySelector('.sel,.td,[data-dd]:not([disabled])')?.focus({preventScroll:true})}
  function close(){box.hidden=true;if(cur&&cur.anchor.isConnected)cur.anchor.focus({preventScroll:true});cur=null}
- function move(n){vm+=n;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}draw();place()}
- function pick(v){const inp=cur.inp;inp.value=v;close();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
- box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.mv)return move(+b.dataset.mv);if(b.dataset.dd)return pick(b.dataset.dd);if(b.hasAttribute('data-clr'))return pick('');if(b.hasAttribute('data-tdy')){const t=new Date();pick(isoD(t.getFullYear(),t.getMonth(),t.getDate()))}});
- box.addEventListener('wheel',e=>{e.preventDefault();const now=Date.now(),d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<4||now-lastWheel<220)return;lastWheel=now;move(d>0?1:-1)},{passive:false});
- let tx=null;box.addEventListener('touchstart',e=>{tx=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
- box.addEventListener('touchend',e=>{if(!tx)return;const dx=e.changedTouches[0].clientX-tx[0],dy=e.changedTouches[0].clientY-tx[1];if(Math.max(Math.abs(dx),Math.abs(dy))>40)move((Math.abs(dx)>Math.abs(dy)?-dx:-dy)>0?1:-1);tx=null});
+ function pick(v){const cb=cur.cb;close();cb(v)}
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.mv)return move(+b.dataset.mv);if(b.dataset.dd)return pick(b.dataset.dd);if(b.hasAttribute('data-clr'))return pick('');if(b.hasAttribute('data-tdy'))pick(todayIso())});
  box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='PageDown'){e.preventDefault();move(1)}if(e.key==='PageUp'){e.preventDefault();move(-1)}});
  document.addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target)&&!(cur&&cur.anchor.contains(e.target)))close()},true);
  addEventListener('resize',()=>{if(!box.hidden)place()});
  document.addEventListener('scroll',e=>{if(!box.hidden&&!box.contains(e.target))close()},true);
+ window.DP={open,close,isOpen:()=>!box.hidden,fmt};
+ function forInput(inp,anchor){open(anchor,inp.value,inp.min,inp.max,v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))})}
  function enhance(root){(root.querySelectorAll?root:document).querySelectorAll('input[type=date]:not([data-dp])').forEach(inp=>{inp.dataset.dp=1;inp.tabIndex=-1;
-  const lab=inp.closest('.datep');if(lab){lab.addEventListener('click',e=>{e.preventDefault();open(inp,lab)});return}
+  const lab=inp.closest('.datep');if(lab){lab.addEventListener('click',e=>{e.preventDefault();forInput(inp,lab)});return}
   const b=document.createElement('button');b.type='button';b.className='dpBtn';b.textContent=fmt(inp.value)||'dd/mm/aaaa';if(!inp.value)b.classList.add('empty');b.setAttribute('aria-label',(inp.getAttribute('aria-label')||'Fecha')+': '+(fmt(inp.value)||'sin fecha'));
-  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();box.hidden||cur?.inp!==inp?open(inp,b):close()});
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!box.hidden&&cur&&cur.anchor===b)close();else forInput(inp,b)});
   inp.addEventListener('change',()=>{b.textContent=fmt(inp.value)||'dd/mm/aaaa';b.classList.toggle('empty',!inp.value)});
   inp.after(b)})}
  enhance(document);
@@ -1129,20 +1146,29 @@ input[type=date][data-dp]{position:absolute!important;width:1px!important;height
 .dpBtn{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);text-align:left;padding:0 12px;font-variant-numeric:tabular-nums}
 .dpBtn.empty{color:var(--mut)}.dpBtn:hover{border-color:rgba(232,180,90,.6)}
 .datep{cursor:pointer;position:relative}
-#dpk{position:fixed;z-index:80;width:290px;background:#3b1424;border:1px solid rgba(232,180,90,.45);border-radius:16px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.45);color:#f6e9ec;user-select:none;touch-action:none}
+#dpk{position:fixed;z-index:80;width:290px;background:#3b1424;border:1px solid rgba(232,180,90,.45);border-radius:16px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,.45);color:#f6e9ec;user-select:none}
 #dpk[hidden]{display:none}
 #dpk button{min-height:0;border:0;background:none;color:inherit;padding:0;border-radius:10px}
-.dpH{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dpH{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .dpH b{font-weight:700;text-transform:capitalize;color:#E8B45A}
 .dpH button{width:40px;height:40px;font-size:22px;color:#E8B45A!important}.dpH button:hover{background:rgba(232,180,90,.15)!important}
 .dpW,.dpG{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-.dpW span{font-size:11px;color:#c9a1ad;padding:4px 0}
-.dpG button{height:36px;font-size:14px}
+.dpW{border-bottom:1px solid rgba(232,180,90,.2);padding-bottom:4px}
+.dpW span{font-size:11px;color:#c9a1ad;padding:2px 0}
+.dpS{height:268px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:rgba(232,180,90,.4) transparent;margin-right:-6px;padding-right:6px}
+.dpM{scroll-snap-align:start;padding:6px 0 10px}
+.dpM h4{margin:2px 0 6px;font-size:12px;font-weight:700;color:#c9a1ad;text-transform:capitalize}
+.dpG button{height:34px;font-size:14px}
 .dpG button:hover:not([disabled]){background:rgba(232,180,90,.15)!important}
 .dpG button.td{box-shadow:inset 0 0 0 1px rgba(232,180,90,.6)}
 .dpG button.sel{background:linear-gradient(90deg,#EFB85C,#DDA63F)!important;color:#2a0f1a!important;font-weight:700}
 .dpG button[disabled]{opacity:.25;cursor:default}
-.dpF{display:flex;justify-content:space-between;margin-top:8px}.dpF button{padding:8px 10px!important;color:#E8B45A!important;font-size:13px}
+.dpF{display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid rgba(232,180,90,.2);padding-top:4px}.dpF button{padding:8px 10px!important;color:#E8B45A!important;font-size:13px}
+.dch{border:1px solid rgba(232,180,90,.35)!important;background:none;color:var(--gold);font-size:12px;min-height:26px!important;padding:0 8px!important;border-radius:999px;flex:none;margin-left:auto;white-space:nowrap}
+.dch:hover{background:rgba(232,180,90,.15)}
+.tk.lt .dch{color:var(--red);border-color:var(--red)!important}
+.ti[data-dpt],.hm[data-hp]{cursor:pointer}.ti[data-dpt]:hover,.hm[data-hp]:hover{text-decoration:underline}
+.tk[draggable=true]{cursor:grab}.dcol.over{outline:2px dashed var(--gold);outline-offset:4px;border-radius:8px}
 </style>
 </body>
 </html>
