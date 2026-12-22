@@ -651,7 +651,7 @@ function drawCst(ps,r){
  const cz=cycles();$('cLeg').innerHTML=(cz.length?cz.map((z,i)=>`<span style="--k:${z.c||CYC[i%CYC.length]}"><i></i><b>${esc(z.n||'Período')}</b> ${rng(z)}</span>`).join(''):'<span class="mut">Todavía no definiste períodos. Pintá en el círculo tus etapas del año, por ejemplo un período de lanzamiento de enero a marzo.</span>')+`<button class="add" data-open="ciclos">${cz.length?'Editar períodos':'+ Definir períodos'}</button>`;
  $('mLbl').innerHTML=M.map((m,i)=>{const mid=dd(YS,mStart(i+1))+MS[i]/2,am=(-90+mid/N*360)*Math.PI/180,[x,y]=pt(am,428);return`<button data-zm="${i}" style="left:${x/10}%;top:${y/10}%" aria-label="Acercar ${ML[i]}">${m}</button>`}).join('')+(isNow()?(()=>{const[x,y]=pt(ang(t0),R-34);return`<span class="hoy" style="left:${x/10}%;top:${y/10}%">hoy</span>`})():'');
  const lab=o=>`<b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small>`;
- $('cList').innerHTML=st.map((o,i)=>`<button class="st-${o.s}" data-p="${o.p.id}"><i>${i+1}</i><span>${lab(o)}</span></button>`).join('');
+ $('cList').innerHTML=st.map((o,i)=>`<div class="cRow"><button class="st-${o.s}" data-p="${o.p.id}"><i>${i+1}</i><span>${lab(o)}</span></button><button class="rm" data-rm="p:${o.p.id}" aria-label="Borrar el proyecto ${esc(o.p.n)}">×</button></div>`).join('');
  $('stars').innerHTML=st.length?st.map((o,i)=>{const L=o.x<C;return`<button class="star st-${o.s}${L?' l':''}" style="left:${o.x/10}%;top:${o.y/10}%" data-p="${o.p.id}"><i class="nmb">${i+1}</i><b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small></button>`}).join(''):'<p class="cEmpty">Sumá tu primer proyecto del año y va a aparecer acá como una estrella.</p>';
 }
 
@@ -666,7 +666,7 @@ function radarT(el,from,to,lbl){
  if(!lt.length){$(el).innerHTML=`<div class="rH"><b>Radar</b><span class="mut">Ninguna tarea atrasada ${lbl}, mirando desde ${when}.</span>${cnt}</div>`;return}
  $(el).innerHTML=`<div class="rH"><b>Radar</b><span class="mut">${lbl} · mirando desde ${when}</span><span class="cnt" style="--k:var(--red)"><i></i>${lt.length} ${lt.length===1?'tarea atrasada':'tareas atrasadas'}</span>${cnt}</div><details class="rDet"${radOpen?' open':''}><summary>Ver cuáles (${lt.length})</summary><div class="rList">${lt.map(t=>`<div class="it" style="--k:var(--red)"><i></i><button data-t="${t.id}">${esc(t.t)}</button><em>del ${dmy(tsOf(t.f))} · ${dd(t.f,r)} días</em><button class="mv" data-mvd="${t.id}">Pasar al ${isNow()?'hoy':dmy(tsOf(r))}</button></div>`).join('')}</div></details>`;
 }
-const tk=t=>{const rf=refOf(t.a),lt=!t.h&&t.f&&t.f<REF();return`<div class="tk ${t.h?'h':''} ${t.d}${lt?' lt':''}" style="--c:${rf?rf.c:'var(--mut)'}" draggable="true" data-drag="${t.id}"><button class="box" data-tk="${t.id}" aria-pressed="${t.h}" aria-label="Marcar tarea">${t.h?'✓':''}</button><button class="tb" data-t="${t.id}">${esc(t.t)}${t.d==='otro'?`<small>con ${esc(t.who||'otra persona')}${t.y?' · tu parte: '+esc(t.y):''}</small>`:''}${rf?`<small>↳ ${esc(rf.n)}</small>`:''}</button><button class="dch" data-dpt="${t.id}" aria-label="Cambiar la fecha de ${esc(t.t)}">${t.f?dmy(tsOf(t.f)):'sin día'}</button></div>`};
+const tk=t=>{const rf=refOf(t.a),lt=!t.h&&t.f&&t.f<REF();return`<div class="tk ${t.h?'h':''} ${t.d}${lt?' lt':''}" style="--c:${rf?rf.c:'var(--mut)'}" draggable="true" data-drag="${t.id}"><button class="box" data-tk="${t.id}" aria-pressed="${t.h}" aria-label="Marcar tarea">${t.h?'✓':''}</button><button class="tb" data-t="${t.id}">${esc(t.t)}${t.d==='otro'?`<small>con ${esc(t.who||'otra persona')}${t.y?' · tu parte: '+esc(t.y):''}</small>`:''}${rf?`<small>↳ ${esc(rf.n)}</small>`:''}</button><button class="dch" data-dpt="${t.id}" aria-label="Cambiar la fecha de ${esc(t.t)}">${t.f?dmy(tsOf(t.f)):'sin día'}</button><button class="rm" data-rm="t:${t.id}" aria-label="Borrar la tarea ${esc(t.t)}">×</button></div>`};
 
 function renderMes(){
  const a=mStart(mo),b=mEnd(mo);
@@ -715,7 +715,7 @@ function renderAreas(){
  const r=S.ramas.find(x=>x.id===selA);
  if(!r){$('aBody').innerHTML='<div class="empty" style="display:grid;gap:12px;justify-items:center;padding:30px"><b style="font-size:17px;color:var(--ink)">Todavía no tenés áreas</b><span>Creá las tuyas con "+ Nueva área" o empezá con los 10 extremos de CMM y después los ajustás.</span><button class="go" id="loadExt" style="min-height:42px">Cargar los 10 extremos de CMM</button></div>';return}
  const g=S.acc.filter(a=>a.r===r.id),h=g.filter(doneB).length,lt=g.filter(a=>stB(a)==='late').length;
- const row=a=>{const s=stB(a);return`<div class="rowl st-${s} ${a.d}"><button class="box" style="--c:${r.c}" data-ck="${a.id}" aria-pressed="${doneB(a)}" aria-label="Marcar base">${doneB(a)?'✓':''}</button><button class="t" data-a="${a.id}">${esc(a.t||'Base sin nombre')}<small>${rng(a)}${s==='late'?' · atrasada':''}${a.d==='otro'?' · con '+esc(a.w||'otra persona'):''}</small></button></div>`};
+ const row=a=>{const s=stB(a);return`<div class="rowl st-${s} ${a.d}"><button class="box" style="--c:${r.c}" data-ck="${a.id}" aria-pressed="${doneB(a)}" aria-label="Marcar base">${doneB(a)?'✓':''}</button><button class="t" data-a="${a.id}">${esc(a.t||'Base sin nombre')}<small>${rng(a)}${s==='late'?' · atrasada':''}${a.d==='otro'?' · con '+esc(a.w||'otra persona'):''}</small></button><button class="rm" data-rm="a:${a.id}" aria-label="Borrar la base ${esc(a.t)}">×</button></div>`};
  const card=(sb)=>{const list=g.filter(a=>sb?a.sub===sb.id:!(r.subs||[]).some(x=>x.id===a.sub)).sort((x,y)=>(x.ini||'9')<(y.ini||'9')?-1:1);if(!sb&&!list.length)return'';return`<div class="sub${sb?'':' none'}"><div class="sh">${sb?`<input data-sn="${sb.id}" value="${esc(sb.n)}" placeholder="Nombre de la subcategoría" aria-label="Nombre de la subcategoría">`:'<b style="flex:1;font-size:15px">Sin subcategoría</b>'}<small>${list.filter(doneB).length}/${list.length}</small>${sb?`<button class="x" data-dels="${sb.id}" aria-label="Borrar subcategoría">×</button>`:''}</div>${list.map(row).join('')}<input class="qa" data-qb="${sb?sb.id:''}" placeholder="+ base y Enter" aria-label="Sumar base"></div>`};
  $('aBody').innerHTML=`<div class="aHead" style="--c:${r.c}"><input type="color" class="cpick" data-ac="${r.id}" value="${esc(r.c)}" aria-label="Color del área"><input class="an" data-an="${r.id}" value="${esc(r.n)}" aria-label="Nombre del área"><button class="delA" data-delr="${r.id}">Borrar área</button></div>
  <p class="aStats">${(r.subs||[]).length} subcategorías · ${h} de ${g.length} bases hechas${lt?` · <span class="late">${lt} atrasadas</span>`:''}</p>
@@ -846,6 +846,14 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 });
 document.addEventListener('change',e=>{if(e.target.dataset?.z&&e.target.type==='date')renderDw();if(e.target.dataset?.hf&&e.target.type==='date')renderDw()});
 
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(!b.classList.contains('sure')){document.querySelectorAll('.rm.sure').forEach(x=>{x.classList.remove('sure');x.textContent='×'});b.classList.add('sure');b.textContent='¿Borrar?';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');b.textContent='×'},4000);return}
+ const[k,id]=b.dataset.rm.split(':');
+ if(k==='t')S.tareas=S.tareas.filter(x=>x.id!==id);
+ if(k==='a'){S.acc=S.acc.filter(x=>x.id!==id);S.tareas.forEach(t=>{if(t.a===id)t.a=''})}
+ if(k==='p'){const p=proOf(id);if(p){const ids=[id,...p.hitos.map(h=>h.id)];S.tareas.forEach(t=>{if(ids.includes(t.a))t.a=''})}S.pro=S.pro.filter(x=>x.id!==id);if(dw&&dw.id===id)closeDw()}
+ if(dw&&dw.id===id)closeDw();
+ changed()},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-dpt],[data-hp]');if(!el)return;e.preventDefault();e.stopPropagation();
  if(el.dataset.hp){openDw('pro',el.dataset.hp);return}
  const t=S.tareas.find(x=>x.id===el.dataset.dpt);if(!t)return;
@@ -1169,6 +1177,12 @@ input[type=date][data-dp]{position:absolute!important;width:1px!important;height
 .tk.lt .dch{color:var(--red);border-color:var(--red)!important}
 .ti[data-dpt],.hm[data-hp]{cursor:pointer}.ti[data-dpt]:hover,.hm[data-hp]:hover{text-decoration:underline}
 .tk[draggable=true]{cursor:grab}.dcol.over{outline:2px dashed var(--gold);outline-offset:4px;border-radius:8px}
+
+.rm{border:0!important;background:none;color:var(--mut);min-height:26px!important;min-width:26px;padding:0 6px!important;border-radius:999px;font-size:16px;line-height:1;flex:none;opacity:.55}
+.tk:hover .rm,.rowl:hover .rm,.rm:focus-visible,.cRow .rm{opacity:1}.rm:hover{color:var(--red);background:rgba(255,138,115,.12)}
+.rm.sure{opacity:1;color:#2a0f1a;background:var(--red)!important;font-size:12px;font-weight:700}
+.cRow{display:flex;gap:4px;align-items:center}.cRow>button:first-child{flex:1}
+@media(hover:none){.rm{opacity:1}}
 </style>
 </body>
 </html>
