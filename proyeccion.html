@@ -414,6 +414,21 @@ main{padding:34px 0 60px}
  <button class="ok" type="submit" id="lGo">Entrar</button>
  <a href="https://milenacmm.com/recuperar" target="_blank" rel="noopener">¿Olvidaste tu contraseña?</a>
 </form><p class="wait" id="lWait" style="display:none;color:#f1dde3">Abriendo tu plan…</p></div>
+<style>
+#tour{position:fixed;inset:0;z-index:60}
+#tour[hidden]{display:none}
+#tHl{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,8,12,.62);border:2px solid var(--gold);transition:all .25s;pointer-events:none}
+#tPop{position:fixed;background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.35);display:grid;gap:8px}
+#tPop b{font-family:"Playfair Display",Georgia,serif;font-size:19px;color:var(--acc)}
+#tPop p{margin:0;font-size:15px;line-height:1.5}
+.tTop{display:flex;justify-content:space-between;align-items:center}
+.tAct{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}
+.tTop .sk{border:0;background:none;color:var(--mut);padding:0;min-height:32px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.tAct button{min-height:38px;font-size:14px}
+.tAct #tNext{background:var(--wine);color:#fff;border:0;font-weight:700}
+#tN{font-size:12px;color:var(--mut)}
+</style>
+<div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tTt"><div id="tHl"></div><div id="tPop"><div class="tTop"><span id="tN"></span><button class="sk" id="tSkip">Saltar explicación</button></div><b id="tTt"></b><p id="tTx"></p><div class="tAct"><button id="tPrev">Anterior</button><button id="tNext">Siguiente</button></div></div></div>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Detalle" aria-hidden="true"><div class="dwH"><span id="dwKind"></span><button class="x" id="dwX" aria-label="Cerrar">×</button></div><div class="dwB" id="dwB"></div></aside>
 
@@ -494,8 +509,8 @@ function ejemplo(){
   T('Escribir la promesa del curso',Y+'-01-28',h1)],
  focos:{2:'Dejar listo mi diferencial y la bio.'},notas:{},logros:[]};
 }
-const vacio=()=>({ej:false,vision:'',ramas:AREAS.map((n,i)=>({id:'a'+i,n,c:COL[i],subs:[]})),acc:[],pro:[],ciclos:[],tareas:[],focos:{},notas:{},logros:[]});
-const normY=s=>{if(!s||!Array.isArray(s.ramas)||!Array.isArray(s.acc))return ejemplo();
+const vacio=()=>({ej:false,vision:'',ramas:[],acc:[],pro:[],ciclos:[],tareas:[],focos:{},notas:{},logros:[]});
+const normY=s=>{if(!s||!Array.isArray(s.ramas)||!Array.isArray(s.acc))return vacio();
  s={...s,ramas:s.ramas.map(r=>({subs:[],...r}))};
  s={...s,logros:Array.isArray(s.logros)?s.logros:[]};
  return{ej:!!s.ej,vision:s.vision||'',ramas:s.ramas,
@@ -506,13 +521,13 @@ const normY=s=>{if(!s||!Array.isArray(s.ramas)||!Array.isArray(s.acc))return eje
 let selA=null,DB,S,view='ano',mo=1,wk=2,day='2027-01-04',per=3,touched=false;
 const t0=todayIso();
 function normDB(x){
- if(x&&x.years&&typeof x.years==='object'){const ys={};for(const k in x.years)ys[k]=normY(x.years[k]);return{years:ys,cur:String(x.cur||Object.keys(ys).sort().pop()||'2027'),metricas:Array.isArray(x.metricas)?x.metricas:[],valores:x.valores||{}}}
- return{years:{'2027':normY(x)},cur:'2027',metricas:[],valores:{}};
+ if(x&&x.years&&typeof x.years==='object'){const ys={};for(const k in x.years)ys[k]=normY(x.years[k]);return{years:ys,cur:String(x.cur||Object.keys(ys).sort().pop()||'2027'),metricas:Array.isArray(x.metricas)?x.metricas:[],valores:x.valores||{},tour:x.tour&&typeof x.tour==='object'?x.tour:{}}}
+ return{years:{'2027':normY(x)},cur:'2027',metricas:[],valores:{},tour:{}};
 }
 function useYear(y,keepUi){y=String(y);if(!DB.years[y]){setY(y);DB.years[y]=vacio()}DB.cur=y;setY(y);S=DB.years[y];if(!keepUi){if(t0>=YS&&t0<=YE){day=t0}else day=iso(W0+7*DAY);if(day<YS)day=YS;wk=wkOf(day);mo=+day.slice(5,7)}}
 try{const h=window.claude?.hot?.data;let raw=null;
  setY(2027);DB=normDB(h&&h.DB?h.DB:raw?JSON.parse(raw):null);
- if(h&&h.ui){useYear(DB.cur,true);({view,mo,wk,day}=h.ui);per=h.ui.per||3}else useYear(DB.cur)}catch(e){setY(2027);DB={years:{'2027':ejemplo()},cur:'2027',metricas:[],valores:{}};useYear('2027')}
+ if(h&&h.ui){useYear(DB.cur,true);({view,mo,wk,day}=h.ui);per=h.ui.per||3}else useYear(DB.cur)}catch(e){setY(2027);DB={years:{'2027':vacio()},cur:'2027',metricas:[],valores:{},tour:{}};useYear('2027')}
 
 /* referencias */
 const col=id=>(S.ramas.find(r=>r.id===id)||{}).c||'#999';
@@ -633,7 +648,7 @@ function renderAreas(){
  if(!S.ramas.find(r=>r.id===selA))selA=S.ramas[0]?.id||null;
  $('aList').innerHTML=S.ramas.map(r=>{const g=S.acc.filter(a=>a.r===r.id),h=g.filter(doneB).length;return`<button class="ai" style="--c:${r.c}" data-sa="${r.id}" aria-current="${r.id===selA}"><i></i><b>${esc(r.n||'Área sin nombre')}</b><small>${(r.subs||[]).length} subcat. · ${h} de ${g.length} ${g.length===1?'base':'bases'}</small><span class="pb" style="--w:${g.length?h/g.length*100:0}%"><i></i></span></button>`}).join('')+'<button class="ai newA" id="newA">+ Nueva área</button>';
  const r=S.ramas.find(x=>x.id===selA);
- if(!r){$('aBody').innerHTML='<div class="empty">Creá tu primera área con "+ Nueva área".</div>';return}
+ if(!r){$('aBody').innerHTML='<div class="empty" style="display:grid;gap:12px;justify-items:center;padding:30px"><b style="font-size:17px;color:var(--ink)">Todavía no tenés áreas</b><span>Creá las tuyas con "+ Nueva área" o empezá con los 10 extremos de CMM y después los ajustás.</span><button class="go" id="loadExt" style="min-height:42px">Cargar los 10 extremos de CMM</button></div>';return}
  const g=S.acc.filter(a=>a.r===r.id),h=g.filter(doneB).length,lt=g.filter(a=>stB(a)==='late').length;
  const row=a=>{const s=stB(a);return`<div class="rowl st-${s} ${a.d}"><button class="box" style="--c:${r.c}" data-ck="${a.id}" aria-pressed="${doneB(a)}" aria-label="Marcar base">${doneB(a)?'✓':''}</button><button class="t" data-a="${a.id}">${esc(a.t||'Base sin nombre')}<small>${rng(a)}${s==='late'?' · atrasada':''}${a.d==='otro'?' · con '+esc(a.w||'otra persona'):''}</small></button></div>`};
  const card=(sb)=>{const list=g.filter(a=>sb?a.sub===sb.id:!(r.subs||[]).some(x=>x.id===a.sub)).sort((x,y)=>(x.ini||'9')<(y.ini||'9')?-1:1);if(!sb&&!list.length)return'';return`<div class="sub${sb?'':' none'}"><div class="sh">${sb?`<input data-sn="${sb.id}" value="${esc(sb.n)}" placeholder="Nombre de la subcategoría" aria-label="Nombre de la subcategoría">`:'<b style="flex:1;font-size:15px">Sin subcategoría</b>'}<small>${list.filter(doneB).length}/${list.length}</small>${sb?`<button class="x" data-dels="${sb.id}" aria-label="Borrar subcategoría">×</button>`:''}</div>${list.map(row).join('')}<input class="qa" data-qb="${sb?sb.id:''}" placeholder="+ base y Enter" aria-label="Sumar base"></div>`};
@@ -706,7 +721,7 @@ function renderDw(){
   <button class="del" data-delt="${t.id}">Borrar tarea</button>`;
  }
  else if(dw.kind==='set'){$('dwKind').textContent='Ajustes';
-  B.innerHTML=`<div class="menu"><button data-newp="1">+ Sumar proyecto del año</button><button data-open="ciclos">Editar ciclos del año</button><button data-open="areas">Áreas y subcategorías</button><button data-open="bk">Respaldo de tus datos</button><button id="sEj">Ver el ejemplo</button><button id="sZero">Empezar de cero</button><span id="sAsk" style="display:none;font-size:14px">¿Borrar todo? <button id="sYes" class="go">Sí, borrar</button></span></div><p class="mut" style="font-size:13px" id="stat">${esc(statTxt)}</p><p class="mut" style="font-size:13px;margin:0">Cuenta: <b id="who">${esc(uEmail)}</b></p><button class="go" id="sOut" style="justify-self:start">Cerrar sesión</button>`;
+  B.innerHTML=`<div class="menu"><button data-newp="1">+ Sumar proyecto del año</button><button data-open="ciclos">Editar ciclos del año</button><button data-open="areas">Áreas y subcategorías</button><button data-open="bk">Respaldo de tus datos</button><button id="sTour">Ver la explicación de nuevo</button><button id="sEj">Cargar un ejemplo (reemplaza este año)</button><button id="sZero">Empezar de cero</button><span id="sAsk" style="display:none;font-size:14px">¿Borrar todo? <button id="sYes" class="go">Sí, borrar</button></span></div><p class="mut" style="font-size:13px" id="stat">${esc(statTxt)}</p><p class="mut" style="font-size:13px;margin:0">Cuenta: <b id="who">${esc(uEmail)}</b></p><button class="go" id="sOut" style="justify-self:start">Cerrar sesión</button>`;
  }
  else if(dw.kind==='areas'){$('dwKind').textContent='Áreas de las bases de la marca';
   B.innerHTML=`<p class="mut" style="margin:0;font-size:14px">Cambiá el nombre o el color, borrá las que no uses o sumá nuevas.</p><div class="lst">${S.ramas.map(r=>`<div class="lr"><input type="color" data-ar="${r.id}" data-f="c" value="${esc(r.c)}" aria-label="Color"><input data-ar="${r.id}" data-f="n" value="${esc(r.n)}" aria-label="Nombre del área"><button class="x" data-delr="${r.id}" aria-label="Borrar área">×</button></div>`).join('')}</div><button class="go" id="addA">+ Sumar área</button>`;
@@ -731,6 +746,7 @@ function render(){
  document.title='Prediciendo el año '+Y;
  if(view==='ano')renderAno();else if(view==='mes')renderMes();else if(view==='semana')renderSemana();else if(view==='dia')renderDia();else if(view==='areas')renderAreas();else renderComp();
  snap();
+ if(typeof maybeTour==='function')maybeTour();
 }
 function refresh(){render();if(dw&&!['set','bk'].includes(dw.kind)){const f=document.activeElement;if(!$('drawer').contains(f)||f.tagName==='BUTTON')renderDw()}}
 
@@ -808,6 +824,8 @@ document.addEventListener('click',e=>{
  if(b.id==='addA'){S.ramas.push({id:'a'+rid(),n:'Nueva área',c:COL[S.ramas.length%COL.length]});changed();renderDw();return}
  if(b.id==='addZ'){S.ciclos.push({id:rid(),n:'',ini:'',fin:'',foco:''});changed();renderDw();return}
  if(b.id==='sOut'){SB.auth.signOut().then(()=>location.reload());return}
+ if(b.id==='loadExt'){S.ramas=AREAS.map((n,i)=>({id:'a'+rid(),n,c:COL[i],subs:[]}));selA=S.ramas[0].id;changed();return}
+ if(b.id==='sTour'){DB.tour={};closeDw();save();startTour(view,true);return}
  if(b.id==='sEj'){DB.years[Y]=ejemplo();S=DB.years[Y];closeDw();render();save();return}
  if(b.id==='sZero'){$('sAsk').style.display='inline';return}
  if(b.id==='sYes'){DB.years[Y]=vacio();S=DB.years[Y];closeDw();changed();return}
@@ -824,6 +842,68 @@ $('dWkN').onclick=()=>{const t=tsOf(day)+7*DAY;if(iso(t)<=WE){day=iso(t);wk=wkOf
 $('dToday').onclick=()=>{day=isNow()?t0:t0>YE?YE:iso(W0+7*DAY);wk=wkOf(day);render()};
 $('dPick').addEventListener('change',e=>{if(tsOf(e.target.value)){day=e.target.value;wk=wkOf(day);mo=+day.slice(5,7);render()}});
 const ro=new ResizeObserver(()=>links());ro.observe($('mapBox'));
+
+/* explicación guiada por partes */
+const TOURS={
+ ano:[
+  ['#ySel','El año que estás proyectando','Acá elegís el año. Cuando termine, creás el siguiente y comparás cómo creciste.'],
+  ['header .seg','Cuatro escalas para tu año','Año es lo macro. Mes y Semana son lo micro, y Día es lo micro de lo micro. En Áreas ordenás la estructura de tu marca y en Comparar ves tu evolución año a año.'],
+  ['.center','Empezá por tu visión','Escribí cómo querés que esté tu marca al terminar el año. Todo lo demás sale de acá.'],
+  ['.center .addP','Tus proyectos del año','Sumá lo que vas a hacer en el año: un curso, un evento, un servicio nuevo. Cada proyecto tiene inicio, cierre y sus hitos, y aparece como una rama del mapa.'],
+  ['#kpis','Tu panorama en números','Cuántos proyectos tenés, cuántos están en curso, qué está atrasado y cuánto avanzaste en las bases de tu marca.'],
+  ['#perTg','Cómo se reparte tu año','Mirá tus proyectos y sus hitos por bimestre, trimestre, cuatrimestre, semestre o por tus propios ciclos.'],
+  ['#addMet','Números del año','Cargá las métricas que querés seguir, con lo que predecís y lo que pasó de verdad.'],
+  ['#bSet','Ajustes','Tus ciclos, el respaldo de tus datos y la opción de volver a ver esta explicación.']],
+ mes:[
+  ['#cal','Tu mes en calendario','Cada día muestra sus tareas y los hitos de tus proyectos. Tocá un día para abrirlo.'],
+  ['#mCtx','Lo que corre este mes','Acá aparecen los proyectos que están en curso en este mes. Tocá uno para abrirlo.'],
+  ['#rMes','El radar','Te avisa qué tareas quedaron atrasadas, para que no se pierdan.']],
+ semana:[
+  ['#wFoco','El foco de la semana','Si esta semana sale una sola cosa, que sea esta.'],
+  ['#week','Tus días','Escribí una tarea en el día que corresponde y apretá Enter. Lo que todavía no tiene día va en "Sin día".'],
+  ['#week .dh','Abrir un día','Tocá el nombre del día para verlo completo.']],
+ dia:[
+  ['#dStrip','Moverte rápido','Tocá cualquier día de la semana o usá "Ir a una fecha".'],
+  ['.qa[data-qa=dia]','Lo que depende de vos','Escribí tus tareas de hoy y apretá Enter. Tildalas a medida que las hacés: suman al avance de tu semana, tu mes y tu año.'],
+  ['.otherBox','Lo que depende también de otra persona','Al abrir una tarea podés marcar que depende de alguien más y anotar tu parte. Hacé tu parte; el resto no está en tus manos.'],
+  ['#dNote','Tu nota del día','Cómo te fue, qué aprendiste, qué movés para mañana.']],
+ areas:[
+  ['#aList','Las áreas de tu marca','Son los puntos esenciales de tu empresa. Creá las tuyas o cargá los 10 extremos de CMM.'],
+  ['#aBody','Subcategorías y bases','Dentro de cada área armás subcategorías y, en cada una, sus bases con plazo y tareas.']],
+ comp:[
+  ['#cYears','Tu evolución','Cuando tengas más de un año, acá comparás avances, conquistas y crecimiento lado a lado.']]
+};
+let tourOn=null,tourI=0,tourT=null;
+function maybeTour(){
+ if(!loaded||tourOn||dw||$('login')&&!$('login').classList.contains('off'))return;
+ if(DB.tour&&DB.tour[view])return;
+ clearTimeout(tourT);tourT=setTimeout(()=>{if(!tourOn&&!(DB.tour&&DB.tour[view]))startTour(view)},500);
+}
+function startTour(v,force){
+ const st=(TOURS[v]||[]).filter(x=>{const e=document.querySelector(x[0]);return e&&e.offsetParent!==null});
+ if(!st.length)return;
+ tourOn={v,st};tourI=0;$('tour').hidden=false;showStep();
+}
+function endTour(){if(!tourOn)return;DB.tour=DB.tour||{};DB.tour[tourOn.v]=1;tourOn=null;$('tour').hidden=true;save()}
+function showStep(){
+ const [sel,t,x]=tourOn.st[tourI],e=document.querySelector(sel);if(!e){return nextStep()}
+ e.scrollIntoView({block:'center',behavior:'instant'});
+ requestAnimationFrame(()=>{
+  const r=e.getBoundingClientRect(),pad=8,hl=$('tHl');
+  hl.style.left=(r.left-pad)+'px';hl.style.top=(r.top-pad)+'px';hl.style.width=(r.width+pad*2)+'px';hl.style.height=(r.height+pad*2)+'px';
+  $('tTt').textContent=t;$('tTx').textContent=x;$('tN').textContent=(tourI+1)+' de '+tourOn.st.length;
+  $('tPrev').style.visibility=tourI?'visible':'hidden';$('tNext').textContent=tourI===tourOn.st.length-1?'Entendido':'Siguiente';
+  const pop=$('tPop'),pw=Math.min(340,innerWidth-24),below=r.bottom+pad+12+190<innerHeight||r.top<220;
+  pop.style.width=pw+'px';
+  pop.style.left=Math.max(12,Math.min(innerWidth-pw-12,r.left))+'px';
+  pop.style.top=(below?Math.min(r.bottom+pad+12,innerHeight-200):Math.max(12,r.top-pad-12-pop.offsetHeight))+'px';
+  $('tNext').focus();
+ });
+}
+function nextStep(){if(!tourOn)return;if(tourI>=tourOn.st.length-1)return endTour();tourI++;showStep()}
+$('tNext').onclick=nextStep;$('tPrev').onclick=()=>{if(tourI>0){tourI--;showStep()}};$('tSkip').onclick=endTour;
+document.addEventListener('keydown',e=>{if(tourOn&&e.key==='Escape'){e.stopPropagation();endTour()}},true);
+addEventListener('resize',()=>{if(tourOn)showStep()});
 
 /* guardado en la cuenta (Supabase) + sincronización entre dispositivos */
 const SB=window.supabase.createClient('https://pdwooahpyustbqlrvlxz.supabase.co','sb_publishable_3ED52aGMAAPuOTnFGRWM1Q_IHjmgmOp');
@@ -844,7 +924,7 @@ async function boot(session){
  const{data,error}=await SB.from('planes_anuales').select('data').eq('user_id',uid).maybeSingle();
  if(error){$('lForm').style.display='grid';$('lWait').style.display='none';$('lErr').textContent='No pudimos abrir tu plan. Revisá tu conexión y probá de nuevo.';return}
  if(data&&data.data&&data.data.years){DB=normDB(data.data);useYear(DB.cur)}
- else{let local=null;try{local=localStorage.getItem(LS+'_'+uid)}catch(e){}if(local){DB=normDB(JSON.parse(local));useYear(DB.cur)}loaded=true;await flush()}
+ else{DB=normDB(null);useYear(DB.cur);loaded=true;await flush()}
  loaded=true;$('login').classList.add('off');render();status('Guardado en tu cuenta · sincronizado');
  chan=SB.channel('plan-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'planes_anuales',filter:'user_id=eq.'+uid},p=>{
   const n=p.new;if(!n||!n.data||n.cliente===CID)return;
