@@ -191,10 +191,13 @@ main{padding:34px 0 60px}
  <div id="lateY"></div>
  <div id="mapBox">
   <div class="cst" id="cst">
+   <div class="zm" role="group" aria-label="Zoom del mapa"><button data-z="+" aria-label="Acercar">+</button><button data-z="-" aria-label="Alejar">−</button><button data-z="0">Ver todo</button></div>
+   <div class="cstIn" id="cstIn"><div class="sq">
    <svg id="links" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
-   <div id="mLbl" aria-hidden="true"></div>
+   <div id="mLbl"></div>
    <div class="center"><small id="vH">Mi visión</small><textarea id="vision" aria-label="Tu visión para el año" placeholder="¿Cómo querés que sea tu marca al terminar el año?"></textarea></div>
    <div id="stars"></div>
+   </div></div>
   </div>
   <div id="cList"></div>
   <div class="cstF"><span>El lugar en el círculo es el mes. Cuanto más cerca del centro, más cerca está de empezar.</span><button class="addP" data-newp="1">+ Proyecto del año</button></div>
@@ -225,7 +228,7 @@ main{padding:34px 0 60px}
 <style>
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cal .dw{background:var(--soft);font-size:12px;color:var(--mut);padding:6px 8px}
-.cell{background:var(--bg);min-height:104px;padding:6px 8px;border:0;border-radius:0;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start;font-size:12px}
+.cell{background:var(--bg);min-height:calc(clamp(70px,calc((100svh - 330px) / 6),104px) * var(--z,1));padding:6px 8px;border:0;border-radius:0;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start;font-size:12px}
 .cell:hover{background:var(--soft)}
 .cell.out{background:var(--soft);color:var(--mut)}
 .cell .n{font-size:13px;font-weight:500;display:flex;justify-content:space-between}
@@ -241,7 +244,8 @@ main{padding:34px 0 60px}
 <section id="vMes" class="view">
  <div class="pnav"><h2 id="mTit"></h2><button class="ar" id="mPrev" aria-label="Mes anterior">‹</button><button class="ar" id="mNext" aria-label="Mes siguiente">›</button><span class="ctx" id="mCtx"></span></div>
  <div class="radar" id="rMes"></div>
- <div class="cal" id="cal"></div>
+ <div class="zbar" role="group" aria-label="Tamaño del mes"><span>Tamaño</span><button data-zg="cal:-" aria-label="Más chico">−</button><output>100%</output><button data-zg="cal:+" aria-label="Más grande">+</button><button data-zg="cal:0">Ajustar</button></div>
+ <div class="scroll"><div class="cal" id="cal"></div></div>
 </section>
 
 <style>
@@ -270,7 +274,8 @@ main{padding:34px 0 60px}
  <div class="focus"><label for="wFoco">Foco</label><input id="wFoco" placeholder="Si esta semana sale una sola cosa, que sea…"></div>
  <div class="radar" id="rSem"></div>
  <div id="wStars" aria-hidden="true"></div>
- <div class="week" id="week"></div>
+ <div class="zbar" role="group" aria-label="Tamaño de la semana"><span>Tamaño</span><button data-zg="week:-" aria-label="Más chico">−</button><output>100%</output><button data-zg="week:+" aria-label="Más grande">+</button><button data-zg="week:0">Ajustar</button></div>
+ <div class="scroll"><div class="week" id="week"></div></div>
 </section>
 
 <style>
@@ -432,6 +437,7 @@ main{padding:34px 0 60px}
 .tAct #tNext{background:var(--wine);color:#fff;border:0;font-weight:700}
 #tN{font-size:12px;color:var(--mut)}
 </style>
+<button id="tourFab" aria-label="Ver el recorrido por la plataforma"><b>?</b><span>Ver recorrido</span></button>
 <div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tTt"><div id="tHl"></div><div id="tPop"><div class="tTop"><span id="tN"></span><button class="sk" id="tSkip">Saltar explicación</button></div><b id="tTt"></b><p id="tTx"></p><div class="tAct"><button id="tPrev">Anterior</button><button id="tNext">Siguiente</button></div></div></div>
 <div id="scrim"></div>
 <aside id="drawer" aria-label="Detalle" aria-hidden="true"><div class="dwH"><span id="dwKind"></span><button class="x" id="dwX" aria-label="Cerrar">×</button></div><div class="dwB" id="dwB"></div></aside>
@@ -588,6 +594,34 @@ function renderAno(){
  $('ritmo').innerHTML=`<div class="rt">${pm.map((x,i)=>`<div title="${ML[i]}: ${x.filter(t=>t.h).length} de ${x.length} tareas hechas"><i style="height:${x.length/mx*100}%"></i><i class="h" style="height:${x.filter(t=>t.h).length/mx*100}%"></i></div>`).join('')}</div><div class="rtM">${M.map(m=>`<span>${m}</span>`).join('')}</div><div class="lg"><span style="--k:var(--line)"><i></i>Planificadas</span><span style="--k:var(--ok)"><i></i>Hechas</span></div>`;
 }
 function links(){}
+/* zoom del mapa del año */
+const Z={k:1,x:0,y:0};
+function zDims(){const c=$('cst');return{W:c.clientWidth,H:c.clientHeight,S:c.querySelector('.sq').clientWidth}}
+function zClamp(){const{W,H}=zDims();if(Z.k<=1){Z.k=1;Z.x=0;Z.y=0;return}Z.x=Math.min(0,Math.max(W-W*Z.k,Z.x));Z.y=Math.min(0,Math.max(H-H*Z.k,Z.y))}
+function zApply(){zClamp();$('cstIn').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`;$('cst').classList.toggle('zoomed',Z.k>1)}
+function zAt(k,px,py){k=Math.max(1,Math.min(4,k));const ux=(px-Z.x)/Z.k,uy=(py-Z.y)/Z.k;Z.k=k;Z.x=px-ux*k;Z.y=py-uy*k;zApply()}
+function zFocus(fx,fy,k){const{W,H,S}=zDims(),cx=(W-S)/2+fx*S,cy=fy*S;Z.k=k;Z.x=W/2-cx*k;Z.y=H/2-cy*k;zApply()}
+function zMonth(i){const N=dd(YS,YE)+1,mid=dd(YS,mStart(i+1))+MS[i]/2,a=(-90+mid/N*360)*Math.PI/180;zFocus((500+300*Math.cos(a))/1000,(500+300*Math.sin(a))/1000,2.3)}
+(function(){
+ const c=$('cst'),pts=new Map();let moved=0,last=null,pinch=null;
+ c.addEventListener('click',e=>{
+  if(moved>6){e.stopPropagation();e.preventDefault();moved=0;return}
+  const zb=e.target.closest('[data-z]'),zm=e.target.closest('[data-zm]');
+  if(zb){const{W,H}=zDims();const v=zb.dataset.z;if(v==='0'){Z.k=1;zApply()}else zAt(Z.k*(v==='+'?1.5:1/1.5),W/2,H/2);return}
+  if(zm){zMonth(+zm.dataset.zm)}
+ },true);
+ c.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=c.getBoundingClientRect();zAt(Z.k*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ c.addEventListener('pointerdown',e=>{if(e.target.closest('button,textarea,input'))return;pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:Z.k}}if(Z.k>1||pts.size===2){c.setPointerCapture(e.pointerId);c.classList.add('drag')}});
+ c.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2&&pinch){const[a,b]=[...pts.values()],r=c.getBoundingClientRect();zAt(pinch.k*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);moved=99;return}
+  if(Z.k>1&&last){const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);Z.x+=dx;Z.y+=dy;zApply()}last=[e.clientX,e.clientY]});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){c.classList.remove('drag');last=null}};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ addEventListener('resize',()=>zApply());
+})();
+/* zoom de mes y semana */
+const ZZ={cal:1,week:1};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zg]');if(!b)return;const[t,v]=b.dataset.zg.split(':');ZZ[t]=v==='0'?1:Math.max(.7,Math.min(1.8,+(ZZ[t]*(v==='+'?1.2:1/1.2)).toFixed(2)));$(t).style.setProperty('--z',ZZ[t]);b.parentElement.querySelector('output').textContent=Math.round(ZZ[t]*100)+'%'});
 function drawCst(ps,r){
  const C=500,R=400,RMIN=205,RMAX=385,N=dd(YS,YE)+1;
  const ang=d=>(-90+Math.max(0,Math.min(N,dd(YS,d)+.5))/N*360)*Math.PI/180;
@@ -608,7 +642,7 @@ function drawCst(ps,r){
  g+=st.map(o=>{const big=o.s==='cur'||o.s==='risk'||o.s==='late';return`${big?`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="22" fill="none" stroke="${o.s==='late'?'#ff8a73':'#E8B45A'}" stroke-opacity=".45"/>`:''}<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${big?12:9}" fill="${o.s==='late'?'#ff8a73':'#E8B45A'}" fill-opacity="${o.s==='done'?.35:1}"/>`}).join('');
  if(isNow()){const[x,y]=pt(ang(t0),R);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fff"/>`}
  $('links').innerHTML=g;
- $('mLbl').innerHTML=M.map((m,i)=>{const[x,y]=pt(ang(mStart(i+1))+ (Math.PI/12),448);return`<span style="left:${x/10}%;top:${y/10}%">${m}</span>`}).join('')+(isNow()?(()=>{const[x,y]=pt(ang(t0),448);return`<span class="hoy" style="left:${x/10}%;top:${y/10}%">hoy</span>`})():'');
+ $('mLbl').innerHTML=M.map((m,i)=>{const[x,y]=pt(ang(mStart(i+1))+ (Math.PI/12),448);return`<button data-zm="${i}" style="left:${x/10}%;top:${y/10}%" aria-label="Acercar ${ML[i]}">${m}</button>`}).join('')+(isNow()?(()=>{const[x,y]=pt(ang(t0),448);return`<span class="hoy" style="left:${x/10}%;top:${y/10}%">hoy</span>`})():'');
  const lab=o=>`<b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small>`;
  $('cList').innerHTML=st.map((o,i)=>`<button class="st-${o.s}" data-p="${o.p.id}"><i>${i+1}</i><span>${lab(o)}</span></button>`).join('');
  $('stars').innerHTML=st.length?st.map((o,i)=>{const L=o.x<C;return`<button class="star st-${o.s}${L?' l':''}" style="left:${o.x/10}%;top:${o.y/10}%" data-p="${o.p.id}"><i class="nmb">${i+1}</i><b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small></button>`}).join(''):'<p class="cEmpty">Sumá tu primer proyecto del año y va a aparecer acá como una estrella.</p>';
@@ -849,6 +883,7 @@ document.addEventListener('click',e=>{
  if(b.id==='addZ'){S.ciclos.push({id:rid(),n:'',ini:'',fin:'',foco:''});changed();renderDw();return}
  if(b.id==='sOut'){SB.auth.signOut().then(()=>location.reload());return}
  if(b.id==='loadExt'){S.ramas=AREAS.map((n,i)=>({id:'a'+rid(),n,c:COL[i],subs:[]}));selA=S.ramas[0].id;changed();return}
+ if(b.id==='tourFab'){startTour(view,true);return}
  if(b.id==='sTour'){DB.tour={};closeDw();save();startTour(view,true);return}
  if(b.id==='sEj'){DB.years[Y]=ejemplo();S=DB.years[Y];closeDw();render();save();return}
  if(b.id==='sZero'){$('sAsk').style.display='inline';return}
@@ -1000,7 +1035,23 @@ button{background:rgba(255,255,255,.04)}
 /* constelación */
 #wStars{margin:4px 0 14px}#wStars svg{display:block;width:100%;height:auto;max-height:170px}#wStars p{margin:0;font-size:12px;color:var(--mut);text-align:center}
 #mapBox{margin-top:22px}
-.cst{position:relative;width:min(100%,800px);aspect-ratio:1;margin:0 auto}
+.cst{--S:max(300px,min(700px,calc(100svh - 200px),calc(100vw - 40px)));position:relative;height:var(--S);overflow:hidden;border-radius:20px;touch-action:pan-y}
+.cst.zoomed{touch-action:none;cursor:grab;background:rgba(0,0,0,.12)}.cst.drag{cursor:grabbing}
+.cstIn{position:absolute;inset:0;transform-origin:0 0;transition:transform .35s ease}.cst.drag .cstIn{transition:none}
+.sq{position:absolute;top:0;left:50%;width:var(--S);height:var(--S);margin-left:calc(var(--S) / -2)}
+.zm{position:absolute;right:8px;top:8px;z-index:3;display:flex;gap:4px;background:rgba(42,15,26,.85);border:1px solid rgba(232,180,90,.3);border-radius:999px;padding:3px}
+.zm button,.zbar button{min-height:34px;min-width:34px;padding:0 10px;border:0;background:none;color:var(--gold);font-size:15px}
+.zm button:hover,.zbar button:hover{background:rgba(232,180,90,.15)}
+#mLbl button{position:absolute;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.08em;color:var(--mut);border:0;background:none;min-height:30px;min-width:40px;padding:0 6px;border-radius:999px}
+#mLbl{position:relative;z-index:2}#mLbl button{z-index:2}
+#mLbl button:hover{color:var(--gold);background:rgba(232,180,90,.12)}
+#cal .cell{font-size:calc(12px * var(--z,1))}#cal .dw{font-size:calc(12px * var(--z,1))}#week .tb{font-size:calc(14px * var(--z,1))}#week .dh{font-size:calc(15px * var(--z,1))}#week .qa{font-size:calc(14px * var(--z,1))}
+.zbar{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:0 0 8px;font-size:12px;color:var(--mut)}
+.zbar output{min-width:44px;text-align:center;color:var(--ink)}
+#tourFab{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border-radius:999px;border:1px solid rgba(232,180,90,.5);background:#3b1424;color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px}
+#tourFab b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#2a0f1a}
+body:has(#tour:not([hidden])) #tourFab{display:none}
+@media(max-width:640px){#tourFab span{display:none}#tourFab{padding:0 6px}}
 #links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mLbl span{position:absolute;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.08em;color:var(--mut)}
 #mLbl .hoy{color:#fff;font-weight:700}
@@ -1019,7 +1070,7 @@ button{background:rgba(255,255,255,.04)}
 .cstF{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}
 .cstF .addP{background:var(--grad);color:#2a0f1a;border:0;font-weight:700}
 .nmb{display:none}#cList{display:none}
-@media(max-width:640px){.star b,.star small{display:none}.star,.star.l{transform:translate(-50%,-50%);padding:0;min-height:0}.nmb{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a0f1a;font-size:12px;font-weight:700}.star.st-late .nmb{background:var(--red)}#cList{display:grid;gap:6px;margin-top:10px}#cList button{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:auto}#cList i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2a0f1a;font-size:12px;font-weight:700}#cList span{display:grid}#cList b{font-size:14px}#cList small{font-size:12px;color:var(--mut)}.cst .center{width:36%;padding:4%}.cst .center small{font-size:9px}.cst .center textarea{font-size:11px;padding:0}#mLbl span{font-size:9px}}
+@media(max-width:640px){.star b,.star small{display:none}.star,.star.l{transform:translate(-50%,-50%);padding:0;min-height:0}.nmb{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a0f1a;font-size:12px;font-weight:700}.star.st-late .nmb{background:var(--red)}#cList{display:grid;gap:6px;margin-top:10px}#cList button{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:auto}#cList i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2a0f1a;font-size:12px;font-weight:700}#cList span{display:grid}#cList b{font-size:14px}#cList small{font-size:12px;color:var(--mut)}.cst .center{width:36%;padding:4%}#mLbl button{font-size:9px;min-width:30px}.cst .center small{font-size:9px}.cst .center textarea{font-size:11px;padding:0}#mLbl span{font-size:9px}}
 </style>
 </body>
 </html>
