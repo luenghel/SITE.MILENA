@@ -743,7 +743,8 @@ function closeDw(){dw=null;$('drawer').classList.remove('on');$('scrim').classLi
 const tgl=(f,v,opts)=>`<div class="tg" role="group">${opts.map(([k,l])=>`<button data-tg="${f}" data-val="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`;
 const linked=ids=>{const ts=tasksOf(ids).sort((x,y)=>(x.f||'9')<(y.f||'9')?-1:1);return ts.map(t=>`<div style="display:flex;align-items:flex-start;gap:6px">${tk(t)}${t.f?`<button class="mv" data-gd="${t.f}">${dmy(tsOf(t.f))}</button>`:`<button class="mv" data-gw="${t.w}">semana ${t.w}</button>`}</div>`).join('')||'<p class="mut" style="font-size:14px;margin:4px 0">Todavía no tiene tareas.</p>'};
 const refOpts=sel=>`<option value="">— Ninguno —</option><optgroup label="Proyectos del año">${S.pro.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.n)}</option>`+p.hitos.map(h=>`<option value="${h.id}"${h.id===sel?' selected':''}>   ↳ ${esc(h.t)}</option>`).join('')).join('')}</optgroup><optgroup label="Bases de la marca">${S.acc.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${esc(a.t)}</option>`).join('')}</optgroup>`;
-function renderDw(){
+function renderDw(){const a=document.activeElement;if(a&&a.type==='date'&&$('drawer').contains(a)){if(!a._wait){a._wait=1;a.addEventListener('blur',()=>{a._wait=0;setTimeout(_renderDw,0)},{once:true})}return}_renderDw()}
+function _renderDw(){
  if(!dw)return;const B=$('dwB');
  if(dw.kind==='pro'){const p=proOf(dw.id);if(!p)return closeDw();const pr=progP(p),s=stP(p);
   $('dwKind').textContent='Proyecto del año';
