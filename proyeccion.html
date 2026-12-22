@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prediciendo el año · Milena Machado</title>
-<meta name="theme-color" content="#5b1830">
+<meta name="theme-color" content="#2a0f1a">
 <link rel="icon" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121011);--ink:light-dark(#231a1e,#f2ecee);--mut:light-dark(#8a7a80,#a89ba0);--line:light-dark(#efe8ea,#2c2427);--soft:light-dark(#faf7f8,#1a1617);--wine:#5b1830;--acc:light-dark(#5b1830,#e7b7c4);--gold:#c9a24a;--ok:#2e8a57;--red:#d9573f;--amb:#e0a93a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#2a0f1a;--ink:#f6e9ec;--mut:#c9a1ad;--line:rgba(232,180,90,.2);--soft:rgba(255,255,255,.06);--wine:#5b1830;--acc:#E8B45A;--gold:#E8B45A;--ok:#5cc18a;--red:#ff8a73;--amb:#f0b84a;--grad:linear-gradient(90deg,#EFB85C,#DDA63F)}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.08;margin:0;font-weight:700}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.08;margin:0;font-weight:400}
+em,i,cite{font-style:normal}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .scroll{overflow-x:auto}
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
@@ -33,7 +34,7 @@ button{cursor:pointer;min-height:44px;border-radius:999px;padding:0 16px;border:
 <style>
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.logo{font-family:"Playfair Display",Georgia,serif;font-size:24px;color:var(--acc);margin-right:auto}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:24px;color:var(--acc);margin-right:auto}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
 .seg button{border:0;background:none;min-height:38px;padding:0 16px;color:var(--mut);font-weight:500}
 .seg button[aria-pressed=true]{background:var(--wine);color:#fff}
@@ -77,7 +78,7 @@ main{padding:34px 0 60px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kp{background:var(--soft);border-radius:14px;padding:12px 14px}
-.kp b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.05}
+.kp b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.05}
 .kp small{font-size:12px;color:var(--mut)}
 .kp.red b{color:var(--red)}.kp.ok b{color:var(--ok)}
 .lateBox{margin:10px 0 0;font-size:14px}
@@ -90,7 +91,7 @@ main{padding:34px 0 60px}
 .side{display:grid;gap:22px}
 .center{background:var(--wine);color:#fff;border-radius:24px;padding:20px;display:grid;gap:10px}
 .center small{display:block;color:#e6c9d1;font-size:12px;text-align:center}
-.center textarea{background:transparent;border:0;color:#fff;text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:21px;line-height:1.25;min-height:130px;resize:none;padding:4px}
+.center textarea{background:transparent;border:0;color:#fff;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.25;min-height:130px;resize:none;padding:4px}
 .center textarea::placeholder{color:#e6c9d1}
 .center .addP{background:rgba(255,255,255,.14);color:#fff;border:0;font-size:14px;min-height:38px;justify-self:center}
 .br{display:flex;gap:12px;align-items:flex-start}
@@ -160,7 +161,7 @@ main{padding:34px 0 60px}
 .ai[aria-current=true]{background:var(--soft)}
 .ai.newA{color:var(--acc);font-size:14px;grid-template-columns:1fr;border:1px dashed var(--line)}
 .aHead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border-bottom:3px solid var(--c);padding-bottom:12px}
-.aHead input.an{flex:1 1 260px;border:0;padding:0;font-family:"Playfair Display",Georgia,serif;font-size:clamp(24px,3.5vw,32px);color:var(--c);min-height:44px}
+.aHead input.an{flex:1 1 260px;border:0;padding:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,3.5vw,32px);color:var(--c);min-height:44px}
 .aHead .delA{border:0;background:none;color:var(--mut);font-size:13px}
 .aHead .delA.sure{color:#c0392b;font-weight:700}
 .aStats{font-size:14px;color:var(--mut);margin:10px 0 18px}
@@ -189,12 +190,14 @@ main{padding:34px 0 60px}
  <div class="macro"><div><span class="sec">Panorama del año · macro</span><h2 class="mh" id="yH">Lo que vas a construir en el año</h2></div><div class="kpis" id="kpis"></div></div>
  <div id="lateY"></div>
  <div id="mapBox">
-  <svg id="links" aria-hidden="true"></svg>
-  <div class="mm">
-   <div class="center"><small id="vH">Mi visión</small><textarea id="vision" aria-label="Tu visión para el año" placeholder="¿Cómo querés que sea tu marca al terminar el 2027?"></textarea><button class="addP" data-newp="1">+ Proyecto del año</button></div>
-   <div class="side l" id="sideL"></div>
-   <div class="side r" id="sideR"></div>
+  <div class="cst" id="cst">
+   <svg id="links" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+   <div id="mLbl" aria-hidden="true"></div>
+   <div class="center"><small id="vH">Mi visión</small><textarea id="vision" aria-label="Tu visión para el año" placeholder="¿Cómo querés que sea tu marca al terminar el año?"></textarea></div>
+   <div id="stars"></div>
   </div>
+  <div id="cList"></div>
+  <div class="cstF"><span>El lugar en el círculo es el mes. Cuanto más cerca del centro, más cerca está de empezar.</span><button class="addP" data-newp="1">+ Proyecto del año</button></div>
  </div>
  <div class="block">
   <div class="bH"><div><b>Cómo se reparte tu año</b><span>Tus proyectos y sus hitos en cada etapa. Un proyecto que cruza dos etapas aparece en las dos.</span></div><div class="tg" role="group" aria-label="Dividir el año por" id="perTg"></div></div>
@@ -244,7 +247,7 @@ main{padding:34px 0 60px}
 <style>
 .focus{display:flex;gap:10px;align-items:center;margin:-4px 0 18px}
 .focus label{font-size:13px;color:var(--mut);flex:none}
-.focus input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 2px;font-family:"Playfair Display",Georgia,serif;font-size:19px}
+.focus input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 2px;font-family:Georgia,"Times New Roman",serif;font-size:19px}
 .week{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:720px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dcol{display:flex;flex-direction:column;gap:2px;min-height:110px}
@@ -266,6 +269,7 @@ main{padding:34px 0 60px}
  <div class="pnav"><h2 id="wTit"></h2><button class="ar" id="wPrev" aria-label="Semana anterior">‹</button><button class="ar" id="wNext" aria-label="Semana siguiente">›</button><span class="ctx" id="wCtx"></span></div>
  <div class="focus"><label for="wFoco">Foco</label><input id="wFoco" placeholder="Si esta semana sale una sola cosa, que sea…"></div>
  <div class="radar" id="rSem"></div>
+ <div id="wStars" aria-hidden="true"></div>
  <div class="week" id="week"></div>
 </section>
 
@@ -320,8 +324,8 @@ main{padding:34px 0 60px}
 <style>
 .cmpH{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:16px}
 .yc{background:var(--soft);border-radius:16px;padding:16px;display:grid;gap:8px}
-.yc h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:28px;color:var(--acc)}
-.yc .vis{font-size:14px;font-style:italic;color:var(--mut)}
+.yc h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:28px;color:var(--acc)}
+.yc .vis{font-size:14px;color:var(--mut)}
 .yc dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:14px}
 .yc dt{color:var(--mut)}.yc dd{margin:0;font-weight:700;text-align:right}
 .gb{display:grid;gap:12px}
@@ -368,7 +372,7 @@ main{padding:34px 0 60px}
 .dwH{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
 .dwH .x{margin-left:auto;border:0;background:none;font-size:24px;padding:0 8px;color:var(--mut)}
 .dwB{padding:18px 20px 40px;overflow:auto;display:grid;gap:14px;align-content:start}
-.ttl{border:0;padding:0;font-family:"Playfair Display",Georgia,serif;font-size:26px;line-height:1.2;min-height:70px;resize:none}
+.ttl{border:0;padding:0;font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.2;min-height:70px;resize:none}
 .dwB label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
 .two{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .dwB label.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);margin:0}
@@ -419,7 +423,7 @@ main{padding:34px 0 60px}
 #tour[hidden]{display:none}
 #tHl{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,8,12,.62);border:2px solid var(--gold);transition:all .25s;pointer-events:none}
 #tPop{position:fixed;background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.35);display:grid;gap:8px}
-#tPop b{font-family:"Playfair Display",Georgia,serif;font-size:19px;color:var(--acc)}
+#tPop b{font-family:Georgia,"Times New Roman",serif;font-size:19px;color:var(--acc)}
 #tPop p{margin:0;font-size:15px;line-height:1.5}
 .tTop{display:flex;justify-content:space-between;align-items:center}
 .tAct{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}
@@ -565,12 +569,9 @@ function renderAno(){
  const bh=S.acc.filter(doneB).length,bp=S.acc.length?Math.round(bh/S.acc.length*100):0;
  $('kpis').innerHTML=`<div class="kp"><b>${S.pro.length}</b><small>proyectos del año</small></div><div class="kp"><b>${enCurso}</b><small>en curso</small></div><div class="kp${lateH.length+lateB.length?' red':''}"><b>${lateH.length+lateB.length}</b><small>atrasados</small></div><div class="kp ok"><b>${bp}%</b><small>bases de la marca hechas</small></div>`;
  $('lateY').innerHTML=lateH.length+lateB.length?`<details class="lateBox rDet"${radOpen?' open':''}><summary>Ver lo atrasado, mirando desde ${when} (${lateH.length+lateB.length})</summary><div class="rList">${lateH.map(x=>`<div class="it" style="--k:var(--red)"><i></i><button data-p="${x.p.id}">${esc(x.h.t)} · ${esc(x.p.n)}</button><em>cerró el ${dmy(tsOf(x.h.fin))} · ${dd(x.h.fin,r)} días</em></div>`).join('')}${lateB.map(a=>`<div class="it" style="--k:var(--red)"><i></i><button data-a="${a.id}">${esc(a.t)}</button><em>base de la marca · cerró el ${dmy(tsOf(a.fin))}</em></div>`).join('')}</div></details>`:'';
- /* mapa de proyectos */
- const ps=S.pro.slice().sort((a,b)=>(a.ini||'9')<(b.ini||'9')?-1:1),half=Math.ceil(ps.length/2);
- const br=p=>{const s=stP(p),pr=progP(p);return`<div class="br" style="--c:${p.c}" data-br><button class="pj st-${s}" data-p="${p.id}"><b>${esc(p.n||'Proyecto sin nombre')}</b><small>${rng(p)}${s==='late'?' · atrasado':''}</small><span class="pb"><i style="width:${pr.n?pr.h/pr.n*100:0}%"></i></span></button><div class="lv">${p.hitos.slice().sort((a,b)=>(a.ini||'9')<(b.ini||'9')?-1:1).map(h=>`<button class="lf st-${stH(h)}" data-p="${p.id}"><span class="mk"></span><span class="t">${esc(h.t||'Hito')}<span class="pg">${rng(h)}</span></span></button>`).join('')}<button class="add" data-newh="${p.id}">+ hito</button></div></div>`};
- $('sideR').innerHTML=ps.length?ps.slice(0,half).map(br).join(''):'<div class="empty">Sumá tu primer proyecto del año desde el centro del mapa.</div>';
- $('sideL').innerHTML=ps.slice(half).map(br).join('');
- requestAnimationFrame(links);
+ /* mapa de proyectos: constelación */
+ const ps=S.pro.slice().sort((a,b)=>(a.ini||'9')<(b.ini||'9')?-1:1);
+ drawCst(ps,r);
  /* reparto */
  const PER={2:'Bimestre',3:'Trimestre',4:'Cuatrimestre',6:'Semestre'};
  $('perTg').innerHTML=[['2','Bimestre'],['3','Trimestre'],['4','Cuatrimestre'],['6','Semestre'],['c','Mis ciclos']].map(([k,l])=>`<button data-per="${k}" aria-pressed="${String(per)===k}">${l}</button>`).join('');
@@ -586,10 +587,31 @@ function renderAno(){
  const pm=M.map((m,i)=>S.tareas.filter(t=>t.f&&t.f.startsWith(String(Y))&&+t.f.slice(5,7)===i+1)),mx=Math.max(1,...pm.map(x=>x.length));
  $('ritmo').innerHTML=`<div class="rt">${pm.map((x,i)=>`<div title="${ML[i]}: ${x.filter(t=>t.h).length} de ${x.length} tareas hechas"><i style="height:${x.length/mx*100}%"></i><i class="h" style="height:${x.filter(t=>t.h).length/mx*100}%"></i></div>`).join('')}</div><div class="rtM">${M.map(m=>`<span>${m}</span>`).join('')}</div><div class="lg"><span style="--k:var(--line)"><i></i>Planificadas</span><span style="--k:var(--ok)"><i></i>Hechas</span></div>`;
 }
-function links(){
- const svg=$('links');if(innerWidth<980||view!=='ano'){svg.innerHTML='';return}
- const box=$('mapBox').getBoundingClientRect(),c=document.querySelector('.center').getBoundingClientRect(),cy=c.top+c.height/2-box.top;
- svg.innerHTML=[...document.querySelectorAll('#mapBox [data-br]')].map(b=>{const n=b.querySelector('.pj').getBoundingClientRect(),left=b.closest('.side').classList.contains('l'),y=n.top+n.height/2-box.top,x1=(left?c.left:c.right)-box.left,x2=(left?n.right:n.left)-box.left,mx=(x1+x2)/2;return`<path d="M${x1},${cy} C${mx},${cy} ${mx},${y} ${x2},${y}" fill="none" stroke="${b.style.getPropertyValue('--c')}" stroke-width="3" opacity=".5"/>`}).join('');
+function links(){}
+function drawCst(ps,r){
+ const C=500,R=400,RMIN=205,RMAX=385,N=dd(YS,YE)+1;
+ const ang=d=>(-90+Math.max(0,Math.min(N,dd(YS,d)+.5))/N*360)*Math.PI/180;
+ const pt=(a,rr)=>[C+rr*Math.cos(a),C+rr*Math.sin(a)];
+ const arc=(d1,d2,rr)=>{const a1=ang(d1),a2=ang(d2),[x1,y1]=pt(a1,rr),[x2,y2]=pt(a2,rr);return`M${x1.toFixed(1)} ${y1.toFixed(1)} A${rr} ${rr} 0 ${a2-a1>Math.PI?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+ const placed=[];
+ const st=ps.map(p=>{const s=stP(p),pr=progP(p),d=p.ini||p.fin||YS;let rr;
+  if(s==='done')rr=RMAX;else if(!p.ini)rr=RMAX;else{const g=dd(r,p.ini);rr=g<=0?RMIN:RMIN+(RMAX-RMIN)*Math.min(g,365)/365}
+  const a=ang(d);let [x,y]=pt(a,rr),k=0;
+  while(k<6&&placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<80)){k++;rr=rr+(rr+60>RMAX+10?-60*k:60);[x,y]=pt(a,Math.max(RMIN,Math.min(RMAX+10,rr)))}
+  placed.push([x,y]);return{p,s,pr,x,y}});
+ let per1=null;
+ if(per!=='c'){const q=Math.floor((+r.slice(5,7)-1)/per);per1=[mStart(q*per+1),mEnd(q*per+per)]}else{const c=cycOf(r);if(c)per1=[c.ini,c.fin]}
+ let g=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#E8B45A" stroke-opacity=".25"/><circle cx="${C}" cy="${C}" r="290" fill="none" stroke="#E8B45A" stroke-opacity=".12" stroke-dasharray="4 8"/><circle cx="${C}" cy="${C}" r="${RMIN+5}" fill="none" stroke="#E8B45A" stroke-opacity=".1" stroke-dasharray="4 8"/>`;
+ if(per1)g+=`<path d="${arc(per1[0]<YS?YS:per1[0],per1[1]>YE?YE:per1[1],R)}" fill="none" stroke="#E8B45A" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+ g+=st.map(o=>`<line x1="${C}" y1="${C}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}" stroke="${o.s==='late'?'#ff8a73':'#E8B45A'}" stroke-opacity="${o.s==='done'?.2:.5}" stroke-width="1.6"${o.s==='fut'&&!o.p.ini?' stroke-dasharray="5 6"':''}/>`).join('');
+ g+=`<circle cx="${C}" cy="${C}" r="170" fill="#3b1424" stroke="#E8B45A" stroke-opacity=".55"/>`;
+ g+=st.map(o=>{const big=o.s==='cur'||o.s==='risk'||o.s==='late';return`${big?`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="22" fill="none" stroke="${o.s==='late'?'#ff8a73':'#E8B45A'}" stroke-opacity=".45"/>`:''}<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${big?12:9}" fill="${o.s==='late'?'#ff8a73':'#E8B45A'}" fill-opacity="${o.s==='done'?.35:1}"/>`}).join('');
+ if(isNow()){const[x,y]=pt(ang(t0),R);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fff"/>`}
+ $('links').innerHTML=g;
+ $('mLbl').innerHTML=M.map((m,i)=>{const[x,y]=pt(ang(mStart(i+1))+ (Math.PI/12),448);return`<span style="left:${x/10}%;top:${y/10}%">${m}</span>`}).join('')+(isNow()?(()=>{const[x,y]=pt(ang(t0),448);return`<span class="hoy" style="left:${x/10}%;top:${y/10}%">hoy</span>`})():'');
+ const lab=o=>`<b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small>`;
+ $('cList').innerHTML=st.map((o,i)=>`<button class="st-${o.s}" data-p="${o.p.id}"><i>${i+1}</i><span>${lab(o)}</span></button>`).join('');
+ $('stars').innerHTML=st.length?st.map((o,i)=>{const L=o.x<C;return`<button class="star st-${o.s}${L?' l':''}" style="left:${o.x/10}%;top:${o.y/10}%" data-p="${o.p.id}"><i class="nmb">${i+1}</i><b>${esc(o.p.n||'Proyecto sin nombre')}</b><small>${rng(o.p)}${o.pr.n?` · ${o.pr.h} de ${o.pr.n} hitos`:''}${o.s==='late'?' · atrasado':o.s==='done'?' · hecho':''}</small></button>`}).join(''):'<p class="cEmpty">Sumá tu primer proyecto del año y va a aparecer acá como una estrella.</p>';
 }
 
 /* micro: contexto de proyectos */
@@ -623,6 +645,8 @@ function renderSemana(){
  if(document.activeElement!==$('wFoco'))$('wFoco').value=S.focos[wk]||'';
  radarT('rSem',days[0],days[6],'en la semana '+wk);
  const sd=S.tareas.filter(t=>t.w===wk&&!t.f);
+ const cn=days.map(d=>S.tareas.filter(t=>t.f===d).length);
+ $('wStars').innerHTML=`<svg viewBox="0 0 1000 135"><path d="M70 90 Q500 -10 930 90" fill="none" stroke="#E8B45A" stroke-opacity=".3"/>${days.map((d,i)=>{const x=70+i*143.3,y=90-(1-Math.pow((x-500)/430,2))*50,r=cn[i]?5+Math.min(cn[i],6)*2:3;return`${d===t0?`<circle cx="${x}" cy="${y}" r="${r+9}" fill="none" stroke="#E8B45A" stroke-opacity=".45"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="#E8B45A" fill-opacity="${cn[i]?1:.35}"/><text x="${x}" y="${y+r+22}" text-anchor="middle" font-size="15" fill="#c9a1ad">${cap(DL[i]).slice(0,3)} ${+d.slice(8)}</text>`}).join('')}</svg><p>El tamaño de cada estrella es cuánto tenés ese día.</p>`;
  $('week').innerHTML=days.map((d,i)=>{const ts=S.tareas.filter(t=>t.f===d);return`<div class="dcol${d===t0?' today':''}${d<YS||d>YE?' out':''}"><button class="dh" data-gd="${d}">${cap(DL[i]).slice(0,3)} ${+d.slice(8)}<small>${ts.length?ts.filter(t=>t.h).length+'/'+ts.length:''}</small></button>${hitoMarks(d)}${ts.map(tk).join('')}<input class="qa" data-qa="${d}" placeholder="+ tarea" aria-label="Sumar tarea el ${longD(d)}"></div>`}).join('')+`<div class="dcol"><div class="dh">Sin día<small>${sd.length||''}</small></div>${sd.map(tk).join('')}<input class="qa" data-qa="w${wk}" placeholder="+ tarea" aria-label="Sumar tarea sin día"></div>`;
 }
 function renderDia(){
@@ -849,7 +873,7 @@ const TOURS={
   ['#ySel','El año que estás proyectando','Acá elegís el año. Cuando termine, creás el siguiente y comparás cómo creciste.'],
   ['header .seg','Cuatro escalas para tu año','Año es lo macro. Mes y Semana son lo micro, y Día es lo micro de lo micro. En Áreas ordenás la estructura de tu marca y en Comparar ves tu evolución año a año.'],
   ['.center','Empezá por tu visión','Escribí cómo querés que esté tu marca al terminar el año. Todo lo demás sale de acá.'],
-  ['.center .addP','Tus proyectos del año','Sumá lo que vas a hacer en el año: un curso, un evento, un servicio nuevo. Cada proyecto tiene inicio, cierre y sus hitos, y aparece como una rama del mapa.'],
+  ['.cstF .addP','Tus proyectos del año','Sumá lo que vas a hacer en el año: un curso, un evento, un servicio nuevo. Cada proyecto aparece como una estrella: el lugar en el círculo es el mes y la distancia al centro es cuánto falta para que empiece.'],
   ['#kpis','Tu panorama en números','Cuántos proyectos tenés, cuántos están en curso, qué está atrasado y cuánto avanzaste en las bases de tu marca.'],
   ['#perTg','Cómo se reparte tu año','Mirá tus proyectos y sus hitos por bimestre, trimestre, cuatrimestre, semestre o por tus propios ciclos.'],
   ['#addMet','Números del año','Cargá las métricas que querés seguir, con lo que predecís y lo que pasó de verdad.'],
@@ -949,5 +973,53 @@ render();
 SB.auth.getSession().then(({data})=>{if(data.session)boot(data.session);else{$('lEmail').focus()}});
 }
 </script>
+
+<style>
+body{background:#2a0f1a radial-gradient(ellipse 90% 60% at 50% 0%,#4a1a2c 0%,#2a0f1a 70%) no-repeat fixed}
+header{border-bottom-color:rgba(232,180,90,.22)}
+.logo{color:var(--gold)}
+#ySel option{background:#2a0f1a;color:#f6e9ec}
+.seg{background:rgba(255,255,255,.06)}
+.seg button{color:#e6c9d1}
+.seg button[aria-pressed=true]{background:var(--grad);color:#2a0f1a;font-weight:700}
+.gear{border:1px solid rgba(232,180,90,.4);color:var(--gold);min-height:38px}
+.kp{background:none;border:1px solid rgba(232,180,90,.25)}
+.kp:first-child b{color:var(--gold)}
+.tg button[aria-pressed=true]{background:rgba(232,180,90,.18);color:var(--gold);box-shadow:none}
+.cell.today .n b,.strip button[aria-current=true]{background:var(--grad);color:#2a0f1a}
+.strip button[aria-current=true] b{color:#2a0f1a}.strip button[aria-current=true] .dd i{background:#2a0f1a}
+.col.now{box-shadow:inset 0 3px 0 var(--gold)}
+.dcol.today .dh{border-color:var(--gold);color:var(--gold)}
+.tAct #tNext,#login .ok{background:var(--grad);color:#2a0f1a}
+#tPop{background:#3b1424;border:1px solid rgba(232,180,90,.35)}
+#login{background:#2a0f1a radial-gradient(ellipse at 50% 30%,#4a1a2c,#2a0f1a 70%)}
+input,select,textarea{background:rgba(255,255,255,.04)}
+button{background:rgba(255,255,255,.04)}
+.box{background:transparent}
+.cal .dw{background:#341522}.cell.out{background:#24101a}.hm{color:var(--gold)}.pill i{background:var(--gold)}
+/* constelación */
+#wStars{margin:4px 0 14px}#wStars svg{display:block;width:100%;height:auto;max-height:170px}#wStars p{margin:0;font-size:12px;color:var(--mut);text-align:center}
+#mapBox{margin-top:22px}
+.cst{position:relative;width:min(100%,800px);aspect-ratio:1;margin:0 auto}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mLbl span{position:absolute;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.08em;color:var(--mut)}
+#mLbl .hoy{color:#fff;font-weight:700}
+.cst .center{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:none;padding:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cst .center small{color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.cst .center textarea{font-size:clamp(13px,1.9vw,17px);min-height:0;height:70%;color:#f6e9ec}
+.star{position:absolute;transform:translate(22px,-50%);border:0;background:none;min-height:auto;padding:4px 6px;border-radius:8px;text-align:left;display:grid;gap:1px;max-width:min(190px,24vw);line-height:1.25}
+.star.l{transform:translate(calc(-100% - 22px),-50%);text-align:right}
+.star b{font-size:14px;color:#f6e9ec}
+.star small{font-size:12px;color:var(--mut)}
+.star.st-cur small,.star.st-risk small{color:var(--gold)}
+.star.st-late small{color:var(--red);font-weight:700}
+.star.st-done b{color:var(--mut)}
+.star:hover{background:rgba(232,180,90,.1)}
+.cEmpty{position:absolute;left:50%;top:74%;transform:translateX(-50%);width:50%;text-align:center;color:var(--mut);font-size:14px;margin:0}
+.cstF{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}
+.cstF .addP{background:var(--grad);color:#2a0f1a;border:0;font-weight:700}
+.nmb{display:none}#cList{display:none}
+@media(max-width:640px){.star b,.star small{display:none}.star,.star.l{transform:translate(-50%,-50%);padding:0;min-height:0}.nmb{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a0f1a;font-size:12px;font-weight:700}.star.st-late .nmb{background:var(--red)}#cList{display:grid;gap:6px;margin-top:10px}#cList button{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:auto}#cList i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2a0f1a;font-size:12px;font-weight:700}#cList span{display:grid}#cList b{font-size:14px}#cList small{font-size:12px;color:var(--mut)}.cst .center{width:36%;padding:4%}.cst .center small{font-size:9px}.cst .center textarea{font-size:11px;padding:0}#mLbl span{font-size:9px}}
+</style>
 </body>
 </html>
