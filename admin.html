@@ -4093,7 +4093,7 @@ body{visibility:hidden}
             <button data-f="gmail" class="on" onclick="envFormato('gmail')">📨 Desde Gmail · cae en Principal</button>
             <button data-f="diseno" onclick="envFormato('diseno')">🎨 Con diseño · suele ir a Promociones</button>
           </div>
-          <div class="form-help" id="envFormatoAyuda">Sale de verdad desde la cuenta de Gmail de envíos, como un email de persona a persona: es lo que más cae en Principal y notifica. Hasta ~500 por día; se manda de a poco (unos 20 por minuto), dejá esta pantalla abierta hasta que termine.</div>
+          <div class="form-help" id="envFormatoAyuda">Sale de verdad desde la cuenta de Gmail de envíos, como un email de persona a persona: es lo que más cae en Principal y notifica. Diseño leve con botón. Hasta ~500 por día; sale de a poco (unos 6 por minuto, 250 personas ≈ 40 min): dejá esta pantalla abierta hasta que termine. Usá {{nombre}} en el asunto y el texto para que cada email sea distinto.</div>
         </div>
         <div class="env-prev"><div class="card" id="envPrevia"></div></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -8414,7 +8414,7 @@ body{visibility:hidden}
     document.getElementById('envFormatoAyuda').textContent = f === 'personal'
       ? 'Parece un email escrito a mano, pero sale por un servicio de envíos: Gmail igual puede mandarlo a Promociones.'
       : f === 'gmail'
-      ? 'Sale de verdad desde la cuenta de Gmail de envíos, como un email de persona a persona: es lo que más cae en Principal y notifica. Hasta ~500 por día; se manda de a poco (unos 20 por minuto), dejá esta pantalla abierta hasta que termine.'
+      ? 'Sale de verdad desde la cuenta de Gmail de envíos, como un email de persona a persona: es lo que más cae en Principal y notifica. Diseño leve con botón. Hasta ~500 por día; sale de a poco (unos 6 por minuto, 250 personas ≈ 40 min): dejá esta pantalla abierta hasta que termine. Usá {{nombre}} en el asunto y el texto para que cada email sea distinto.'
       : 'Con la plantilla de la marca y botón dorado. Queda lindo, pero Gmail casi siempre lo manda a Promociones y no avisa.';
     envPrevia();
   }
