@@ -4089,11 +4089,11 @@ body{visibility:hidden}
         </div>
         <div class="form-field" style="margin-top:4px"><label class="form-label">Formato</label>
           <div class="env-aud" id="envFormato" style="margin-bottom:4px">
-            <button data-f="personal" class="on" onclick="envFormato('personal')">📩 Personal · para ir a Principal</button>
-            <button data-f="gmail" onclick="envFormato('gmail')">📨 Desde Gmail · cae en Principal</button>
+            <button data-f="personal" onclick="envFormato('personal')">📩 Simple · por servicio de envíos (100/día)</button>
+            <button data-f="gmail" class="on" onclick="envFormato('gmail')">📨 Desde Gmail · cae en Principal</button>
             <button data-f="diseno" onclick="envFormato('diseno')">🎨 Con diseño · suele ir a Promociones</button>
           </div>
-          <div class="form-help" id="envFormatoAyuda">Parece un email escrito a mano (sin diseño ni botón grande): así Gmail lo trata como un email normal y lo pone en Principal, con notificación. La decisión final es de Gmail.</div>
+          <div class="form-help" id="envFormatoAyuda">Sale de verdad desde la cuenta de Gmail de envíos, como un email de persona a persona: es lo que más cae en Principal y notifica. Hasta ~500 por día; se manda de a poco (unos 20 por minuto), dejá esta pantalla abierta hasta que termine.</div>
         </div>
         <div class="env-prev"><div class="card" id="envPrevia"></div></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -8407,7 +8407,7 @@ body{visibility:hidden}
 
 
   // ═══ ENVÍOS DE EMAIL ═══
-  let envAud = 'todas', envGente = [], envElegidos = new Set(), envBorrador = null, envListo = false, envFmt = 'personal';
+  let envAud = 'todas', envGente = [], envElegidos = new Set(), envBorrador = null, envListo = false, envFmt = 'gmail';
   function envFormato(f){
     envFmt = f;
     document.querySelectorAll('#envFormato button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
