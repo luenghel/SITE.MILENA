@@ -240,9 +240,11 @@ function pintarRegistro(){
   app.innerHTML =
     '<div class="etiqueta">MOVIMIENTO DIRECTO · CLASE GRATUITA</div>' +
     '<h1>Tu clase gratuita para <span class="oro" id="hPara">' + limpiar(para()) + '</span></h1>' +
-    '<p class="lead">Registrate en la plataforma y accedé a la clase gratuita. <b>Se libera el ' + dia(liberaEn()) + '</b>, y el <b>' +
+    '<p class="lead">' + (yaSalio()
+      ? 'Tu clase <b>ya está disponible</b>. Registrate en la plataforma (o entrá con tu cuenta) y mirala ahora mismo. El <b>'
+      : 'Registrate en la plataforma y accedé a la clase gratuita. <b>Se libera el ' + dia(liberaEn()) + '</b>, y el <b>') +
       dia(vivoEn()) + ' a las ' + hora(vivoEn()) + '</b> te espero en vivo.</p>' +
-    '<div class="chips"><span class="chip">🎁 Clase gratuita · se libera el ' + dia(liberaEn()) + '</span>' + chipVivo() + '</div>' +
+    '<div class="chips"><span class="chip">🎁 Clase gratuita · ' + (yaSalio() ? 'ya disponible' : 'se libera el ' + dia(liberaEn())) + '</span>' + chipVivo() + '</div>' +
     '<div class="foto"><img src="/img/captura/milena-retrato.webp" alt="Milena Machado" width="58" height="58">' +
       '<div><b>Milena Machado</b>Estrategia y posicionamiento para profesionales y empresas</div></div>' +
     '<div class="tarjeta">' +
@@ -476,6 +478,10 @@ async function reenviarCodigo(){
   setTimeout(() => { b.textContent = 'reenviá el código'; }, 60000);
 }
 // ¿Tiene la sesión de la comunidad abierta en este celular? (el email que sea)
+function yaSalio(){
+  if(INFO && typeof INFO.liberada === 'boolean') return INFO.liberada;
+  return Date.now() >= new Date(liberaEn()).getTime();
+}
 async function sesionEmail(){
   if(!(await esperarSb())) return '';
   try{
@@ -686,6 +692,10 @@ function pintarClase(){
   if(g && g.email){
     YO = g;
     if(!RUBRO) RUBRO = rubroDe(g.rubro || '');
+  } else {
+    // Ya tiene la cuenta abierta en la comunidad: no le pedimos que se registre de nuevo
+    const e = await sesionEmail();
+    if(e){ YO = { email: e, nombre: '', cuenta: 'lista', rubro: RUBRO }; guardar(YO); }
   }
   if(RUBRO) await consultar();
 
