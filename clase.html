@@ -797,7 +797,9 @@ function mostrarFinDeMuestra(){
   if(curso.clases_count) items.push(curso.clases_count + ' clases en video');
   if(curso.duracion_horas) items.push(curso.duracion_horas + ' horas de contenido');
 
-  if(curso.tipo_acceso === 'dias' && curso.dias_acceso){
+  if(curso.tipo_acceso === 'fecha' && curso.acceso_hasta_fecha){
+    items.push('Acceso hasta el ' + new Date(curso.acceso_hasta_fecha).toLocaleDateString('es-PY', { day: 'numeric', month: 'long' }));
+  } else if(curso.tipo_acceso === 'dias' && curso.dias_acceso){
     const meses = Math.round(curso.dias_acceso / 30);
     items.push(meses >= 12
       ? (Math.round(curso.dias_acceso / 365)) + ' año(s) de acceso'

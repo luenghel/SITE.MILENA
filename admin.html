@@ -2630,6 +2630,16 @@ body{visibility:hidden}
                 <span class="lib-op-tit">♾️ Para siempre</span>
                 <span class="lib-op-sub">Lo compra una vez y es suyo</span>
               </button>
+              <button type="button" class="lib-op" data-a="fecha" onclick="elegirAcceso(this)">
+                <span class="lib-op-tit">📅 Hasta una fecha</span>
+                <span class="lib-op-sub">Todas pierden el acceso el mismo día</span>
+              </button>
+            </div>
+
+            <div id="cajaFechaAcceso" style="margin-top:11px;display:none">
+              <label class="form-label">ACCESO HASTA (fecha y hora)</label>
+              <input type="datetime-local" class="form-input" id="cursoAccesoFecha">
+              <div class="form-help">Todas las que tienen este curso lo pueden ver hasta ese momento, sin importar cuándo entraron.</div>
             </div>
 
             <div id="cajaDiasAcceso" style="margin-top:11px">
@@ -9809,6 +9819,7 @@ body{visibility:hidden}
       tipoAcceso = c.tipo_acceso || 'dias';
       document.getElementById('cursoTipoAcceso').value = tipoAcceso;
       document.getElementById('cursoDiasAcceso').value = c.dias_acceso || 365;
+      document.getElementById('cursoAccesoFecha').value = c.acceso_hasta_fecha ? fechaParaInput(c.acceso_hasta_fecha) : '';
       document.getElementById('cursoPrecioPremium').value = c.precio_premium_gs
         ? c.precio_premium_gs.toLocaleString('es-PY').replace(/,/g,'.') : '';
       document.getElementById('cursoEtiqueta').value = c.etiqueta || '';
@@ -9859,6 +9870,7 @@ body{visibility:hidden}
       tipoAcceso = 'dias';
       document.getElementById('cursoTipoAcceso').value = 'dias';
       document.getElementById('cursoDiasAcceso').value = 365;
+      document.getElementById('cursoAccesoFecha').value = '';
       document.getElementById('cursoProximamente').classList.remove('on');
       document.getElementById('cursoTextoProximo').value = '';
       document.getElementById('cursoQueIncluye').value = '';
@@ -9954,7 +9966,9 @@ body{visibility:hidden}
       slogan: document.getElementById('cursoSlogan').value.trim(),
       precio_gs: limpiarPrecio(document.getElementById('cursoPrecio').value),
       precio_premium_gs: limpiarPrecio(document.getElementById('cursoPrecioPremium').value) || null,
-      tipo_acceso: tipoAcceso,
+      tipo_acceso: (tipoAcceso === 'fecha' && !document.getElementById('cursoAccesoFecha').value) ? 'permanente' : tipoAcceso,
+      acceso_hasta_fecha: (tipoAcceso === 'fecha' && document.getElementById('cursoAccesoFecha').value)
+        ? new Date(document.getElementById('cursoAccesoFecha').value).toISOString() : null,
       dias_acceso: (tipoAcceso === 'dias')
         ? (parseInt(document.getElementById('cursoDiasAcceso').value) || 365) : null,
       precio_anterior_gs: limpiarPrecio(document.getElementById('cursoPrecioAnterior').value),
@@ -12698,6 +12712,8 @@ body{visibility:hidden}
     if(!caja) return;
 
     caja.style.display = (tipoAcceso === 'dias') ? '' : 'none';
+    const cf = document.getElementById('cajaFechaAcceso');
+    if(cf) cf.style.display = (tipoAcceso === 'fecha') ? '' : 'none';
     if(tipoAcceso !== 'dias'){ return; }
 
     const d = parseInt(document.getElementById('cursoDiasAcceso').value) || 0;
@@ -14306,7 +14322,7 @@ body{visibility:hidden}
               '<div class="inv-curso-nom">' + esc(x.titulo) + '</div>' +
               '<div class="inv-curso-sub">' +
                 (x.precio_gs ? 'Gs ' + x.precio_gs.toLocaleString('es-PY') : 'Gratis') +
-                (x.tipo_acceso === 'dias' && x.dias_acceso ? ' · ' + x.dias_acceso + ' días de acceso' : ' · acceso permanente') +
+                (x.tipo_acceso === 'fecha' && x.acceso_hasta_fecha ? ' · acceso hasta el ' + new Date(x.acceso_hasta_fecha).toLocaleDateString('es-PY') : (x.tipo_acceso === 'dias' && x.dias_acceso ? ' · ' + x.dias_acceso + ' días de acceso' : ' · acceso permanente')) +
               '</div>' +
             '</div>' +
           '</div>'
