@@ -2231,6 +2231,11 @@ body{visibility:hidden}
       Páginas de captura
       <span class="sidebar-badge dim" id="capturaCount">0</span>
     </a>
+    <a href="#" onclick="cambiarTab('clases')" class="sidebar-item" id="nav-clases">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+      Clases gratuitas (videos)
+      <span class="sidebar-badge dim" id="clasesCount">0</span>
+    </a>
     <a href="#" onclick="cambiarTab('faltan')" class="sidebar-item" id="nav-faltan">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Sin terminar
@@ -4108,6 +4113,16 @@ body{visibility:hidden}
       <h4>Enviados</h4>
       <div class="sub">Los últimos envíos y a cuántas personas llegaron.</div>
       <div id="envHistorial"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="content-clases">
+    <div class="pm-seccion">
+      <div class="pm-cab"><div>
+        <h3 class="chart-title" style="margin-bottom:2px">🎬 Clases gratuitas por profesión</h3>
+        <p class="chart-subtitle">Pegá el enlace del video de cada clase (YouTube <b>no listado</b>, Vimeo, Google Drive o .mp4) y tocá <b>Guardar</b>. El video aparece dentro de la página de la clase (milenacmm.com/aula/…), sin cambiar el enlace, desde la fecha y hora de "Se libera".</p>
+      </div></div>
+      <div id="clasesAulas"></div>
     </div>
   </div>
 
@@ -8833,20 +8848,28 @@ body{visibility:hidden}
   }
 
   // ═══ CLASES POR RUBRO (página "aula") ═══
-  let aulasDatos = [];
-  async function cargarAulas(){
-    const cont = document.getElementById('capAulas');
+  let aulasDatos = [], aulasCont = 'capAulas';
+  async function cargarAulas(contId){
+    if(contId) aulasCont = contId;
+    const cont = document.getElementById(aulasCont);
+    if(!cont) return;
     cont.innerHTML = '<div class="met-vacio">Cargando…</div>';
     const { data, error } = await sb.from('aulas_rubro').select('*').order('nombre');
     if(error){ cont.innerHTML = '<div class="met-vacio">Falta correr el SQL de las clases por rubro (SQL-AULAS-RUBRO.sql).</div>'; return; }
     aulasDatos = data || [];
+    const faltan = aulasDatos.filter(r => !r.video_url).length;
+    const badge = document.getElementById('clasesCount');
+    if(badge){ badge.textContent = faltan ? faltan + ' sin video' : '✓'; badge.classList.toggle('dim', !faltan); }
     const fechaLocal = d => { const x = new Date(d); const p = n => String(n).padStart(2, '0');
       return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + 'T' + p(x.getHours()) + ':' + p(x.getMinutes()); };
     cont.innerHTML = aulasDatos.map((r, i) =>
       '<div class="pm-seccion" style="padding:14px;margin-bottom:10px">' +
         '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap">' +
           '<b>' + esc(r.nombre) + '</b>' +
-          '<span style="font-size:12px;color:' + (r.video_url ? '#5DCAA5' : '#FAC775') + '">' + (r.video_url ? '✓ con video' : '⚠ falta el video') + '</span>' +
+          '<span style="display:flex;gap:10px;align-items:center;font-size:12px">' +
+            '<a href="/aula/' + encodeURIComponent(r.rubro) + '" target="_blank" rel="noopener" style="color:#E8B8C4">Ver página ↗</a>' +
+            '<span style="color:' + (r.video_url ? '#5DCAA5' : '#FAC775') + '">' + (r.video_url ? '✓ con video' : '⚠ falta el video') + '</span>' +
+          '</span>' +
         '</div>' +
         '<input class="form-input" style="margin-bottom:8px" id="aulaTit' + i + '" placeholder="Título" value="' + esc(r.titulo || '') + '">' +
         '<input class="form-input" style="margin-bottom:8px" id="aulaVid' + i + '" placeholder="https://youtu.be/… · https://vimeo.com/…" value="' + esc(r.video_url || '') + '">' +
@@ -8955,7 +8978,7 @@ body{visibility:hidden}
     }
 
     document.getElementById('capAulasZona').style.display = p.slug === 'aula' ? '' : 'none';
-    if(p.slug === 'aula') cargarAulas();
+    if(p.slug === 'aula') cargarAulas('capAulas');
     document.getElementById('capMdZona').style.display = /^md-/.test(p.slug) ? '' : 'none';
     if(/^md-/.test(p.slug)) cargarMd(p.slug.slice(3));
 
@@ -9230,6 +9253,7 @@ body{visibility:hidden}
     if(tab === 'seguimiento') cargarSeguimiento();
     if(tab === 'captura') cargarCaptura();
     if(tab === 'faltan') cargarFaltan();
+    if(tab === 'clases') cargarAulas('clasesAulas');
     if(tab === 'envios') cargarEnviosEmail();
   }
 
