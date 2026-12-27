@@ -818,7 +818,8 @@ function mostrarFinDeMuestra(){
   ).join('');
 
   const btn = document.getElementById('fmComprar');
-  btn.setAttribute('href', '/checkout?curso=' + encodeURIComponent(cursoSlug));
+  const esGratisFM = curso && (curso.acceso === 'gratis' || !curso.precio_gs);
+  btn.setAttribute('href', esGratisFM ? '/curso-detalle?id=' + encodeURIComponent(cursoSlug) : '/checkout?curso=' + encodeURIComponent(cursoSlug));
   document.getElementById('fmBtnTxt').textContent =
     precio ? 'QUIERO EL CURSO · ' + precio : 'QUIERO EL CURSO COMPLETO';
 

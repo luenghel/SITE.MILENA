@@ -364,6 +364,7 @@
     .tem-comprar-btn{text-align:center}
   }
 
+  @media (max-width:768px){ #comentariosCurso{padding:0 16px !important} }
 </style>
 <!-- Meta Pixel (BM 1 - Luenyo) -->
 <script>
@@ -463,6 +464,8 @@ fbq('track', 'PageView');
   </div>
 
 </div>
+
+<section id="comentariosCurso" style="display:none;max-width:1100px;margin:0 auto 28px;padding:0 32px"></section>
 
 <footer class="main-footer">
   Hecho con <span class="heart">♥</span> por Milena Machado · Paraguay 2026<br><a href="/privacidad" style="color:rgba(255,245,240,0.45);font-size:11.5px">Política de privacidad</a>
@@ -653,6 +656,9 @@ async function mostrarTemario(curso, user, compraDeEsta){
 
   // ¿Tiene el curso?
   const esMio = !!(user && compraDeEsta);
+
+  // Si ya lo tiene, la lista de clases ya está arriba (columna de la derecha): no la repetimos abajo
+  if(esMio && modulos.length && clases.length) return;
 
   // Sin contenido cargado todavía
   if(modulos.length === 0 || clases.length === 0){
@@ -851,7 +857,7 @@ async function anotarseGratis(){
 
   const { data: { user } } = await sb.auth.getUser();
   if(!user){
-    window.location.href = '/login?curso=' + encodeURIComponent(cursoGratisActual.slug);
+    window.location.href = '/login?registro=1&curso=' + encodeURIComponent(cursoGratisActual.slug);
     return;
   }
 
@@ -903,6 +909,7 @@ function pintarContadorAcceso(curso, compra){
   const hasta = new Date(compra.acceso_hasta);
   const faltan = Math.ceil((hasta.getTime() - Date.now()) / 86400000);
   const venció = faltan <= 0;
+  const esGratisC = curso.acceso === 'gratis' || !curso.precio_gs;
 
   zona.style.display = '';
 
@@ -914,9 +921,9 @@ function pintarContadorAcceso(curso, compra){
         '<div class="acceso-tit">Tu acceso venció</div>' +
         '<div class="acceso-sub">Terminó el ' +
           hasta.toLocaleDateString('es-PY', { day:'numeric', month:'long', year:'numeric' }) +
-          '. Renovalo para seguir viendo las clases.</div>' +
+          (esGratisC ? '.' : '. Renovalo para seguir viendo las clases.') + '</div>' +
       '</div>' +
-      '<a href="/checkout?curso=' + encodeURIComponent(curso.slug) + '&renovar=1" class="acceso-btn">RENOVAR</a>';
+      (esGratisC ? '' : '<a href="/checkout?curso=' + encodeURIComponent(curso.slug) + '&renovar=1" class="acceso-btn">RENOVAR</a>');
     return;
   }
 
@@ -937,7 +944,7 @@ function pintarContadorAcceso(curso, compra){
       '<div class="acceso-sub">Hasta el ' +
         hasta.toLocaleDateString('es-PY', { day:'numeric', month:'long', year:'numeric' }) + '</div>' +
     '</div>' +
-    (cerca ? '<a href="/checkout?curso=' + encodeURIComponent(curso.slug) + '&renovar=1" class="acceso-btn">RENOVAR</a>' : '');
+    (cerca && !esGratisC ? '<a href="/checkout?curso=' + encodeURIComponent(curso.slug) + '&renovar=1" class="acceso-btn">RENOVAR</a>' : '');
 }
 
 // ─── Curso que viene pronto ───
@@ -1171,11 +1178,12 @@ function mostrarModal(logueada) {
         window.location.href = '/checkout?curso=' + cursoId;
       } else {
         // Curso gratis - si está logueada va al curso, si no a registro
-        if (logueada) {
-          // Aquí podría ir a la primera clase del curso
-          window.location.href = '/checkout?curso=' + cursoId;
+        // Gratis: sin checkout. Con cuenta queda anotada al toque; sin cuenta, la crea y vuelve acá
+        if (logueada && cursoActual) {
+          cursoGratisActual = cursoActual;
+          anotarseGratis();
         } else {
-          window.location.href = '/login?curso=' + cursoId;
+          window.location.href = '/login?registro=1&curso=' + encodeURIComponent(cursoId);
         }
       }
     };
@@ -1265,7 +1273,9 @@ const checkAccess = setInterval(async () => {
     if (!compra) {
       // Gratis pero sin anotarse: le mostramos el botón para sumarse
       if (accesoCurso === 'gratis') {
+        // Curso gratis: con la cuenta alcanza. La anotamos sola, sin pasar por ningún pago
         mostrarModalGratis(curso);
+        anotarseGratis();
         return;
       }
       // Con muestras, puede ver el temario y probar las clases libres
@@ -1487,7 +1497,45 @@ async function pintarCursoReal(){
   }
 
   // Con acceso: la clase se ve ahí mismo, sin tener que entrar a otra página
-  try { pintarVideoDirecto(slug, siguiente, compra); } catch(e){}
+  // (Sin video incrustado: se entra por el botón de arriba o por la lista de clases)
+  try { pintarComentariosCurso(curso); } catch(e){}
+}
+
+// ─── Al pie: 3 comentarios de las alumnas sobre las clases de este curso ───
+async function pintarComentariosCurso(curso){
+  const zona = document.getElementById('comentariosCurso');
+  if(!zona || !curso) return;
+  const { data } = await sb.from('comentarios_clase')
+    .select('id, texto, usuario_id, creado_en')
+    .eq('curso_id', curso.id).eq('oculto', false).is('responde_a', null)
+    .order('creado_en', { ascending: false }).limit(3);
+  const coms = (data || []).filter(c => (c.texto || '').trim());
+  if(!coms.length) return;
+  let perf = {};
+  try{
+    const ids = [...new Set(coms.map(c => c.usuario_id))];
+    const { data: p } = await traerPerfilesPublicos(ids, 'id, nombre, avatar_url');
+    (p || []).forEach(x => { perf[x.id] = x; });
+  }catch(e){}
+  const esc3 = t => String(t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  zona.innerHTML =
+    '<div style="font-size:11px;letter-spacing:.18em;color:rgba(255,245,240,.5);margin:0 0 12px">LO QUE DICEN LAS ALUMNAS</div>' +
+    '<div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">' +
+    coms.map(c => {
+      const p = perf[c.usuario_id] || {};
+      const nom = (p.nombre || 'Alumna').split(' ')[0];
+      const ini = nom.charAt(0).toUpperCase();
+      const foto = p.avatar_url
+        ? '<img src="' + esc3(p.avatar_url) + '" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">'
+        : '<div style="width:32px;height:32px;border-radius:50%;background:rgba(232,184,196,.18);display:flex;align-items:center;justify-content:center;font-size:13px;color:#E8B8C4">' + esc3(ini) + '</div>';
+      const txt = c.texto.length > 220 ? c.texto.slice(0, 217) + '…' : c.texto;
+      return '<div style="background:rgba(255,245,240,.04);border:.5px solid rgba(255,245,240,.12);border-radius:14px;padding:14px 16px">' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' + foto +
+          '<b style="font-size:13.5px">' + esc3(nom) + '</b></div>' +
+        '<div style="font-size:13.5px;line-height:1.5;color:rgba(255,245,240,.82)">' + esc3(txt) + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  zona.style.display = '';
 }
 
 function embedVideo(url){

@@ -255,6 +255,12 @@ fbq('track', 'PageView');
       }
       cursoActual = curso;
 
+      // Curso gratis: no pasa por el checkout. En la página del curso queda anotada sola (o crea la cuenta y vuelve)
+      if(curso.precio_gs === 0 || curso.acceso === 'gratis'){
+        window.location.replace('/curso-detalle?id=' + encodeURIComponent(curso.slug));
+        return;
+      }
+
       // Bonos que están corriendo para este curso
       try { pintarBonos(curso.id, 'bonoCaja', true); } catch(e){}
 

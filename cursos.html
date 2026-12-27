@@ -404,7 +404,7 @@ fbq('track', 'PageView');
     // A dónde lleva
     let link;
     if(esExterno) link = curso.enlace_externo;
-    else if(!user && bloqueado) link = '/login?curso=' + esc(curso.slug);
+    else if(!user && bloqueado) link = (esGratis ? '/login?registro=1&curso=' : '/login?curso=') + esc(curso.slug);
     else link = '/curso-detalle?id=' + esc(curso.slug);
 
     const target = esExterno ? ' target="_blank" rel="noopener"' : '';

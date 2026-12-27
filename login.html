@@ -517,7 +517,7 @@ async function hacerLogin(){
       const reintento = await sb.auth.signInWithPassword({ email: email, password: pass });
       if(!reintento.error){
         await refrescarCacheSesion();
-        window.location.href = '/index';
+        window.location.href = destinoLogin();
         return;
       }
       return mostrarAlerta((envio.datos && envio.datos.error) || 'No pudimos enviarte el código');
@@ -529,7 +529,7 @@ async function hacerLogin(){
 
   await refrescarCacheSesion();
   mostrarAlerta('✓ Entrando...', 'success');
-  window.location.href = '/index';
+  window.location.href = destinoLogin();
 }
 
 
@@ -725,7 +725,7 @@ async function verificar2Pasos(){
   await refrescarCacheSesion();
   pass2P = '';
   mostrarAlerta('✓ Entrando...', 'success');
-  window.location.href = '/index';
+  window.location.href = destinoLogin();
 }
 
 async function reenviar2Pasos(){
@@ -741,6 +741,23 @@ async function reenviar2Pasos(){
   if(!r.ok || r.datos.error) return mostrarAlerta(r.datos.error || 'No pudimos reenviar el código');
   limpiarCodigo2P();
   mostrarAlerta('✓ Te mandamos un código nuevo', 'success');
+}
+
+// ─── A dónde vuelve después de entrar o crear la cuenta ───
+// Si vino de un curso (?curso=slug) vuelve a ese curso: si es gratis, queda anotada sola.
+(function(){
+  try{
+    const q = new URLSearchParams(window.location.search);
+    const c = (q.get('curso') || '').trim();
+    if(c && /^[\w-]{1,80}$/.test(c)) sessionStorage.setItem('cmm_volver_curso', c);
+  }catch(e){}
+})();
+function destinoLogin(){
+  try{
+    const c = sessionStorage.getItem('cmm_volver_curso');
+    if(c){ sessionStorage.removeItem('cmm_volver_curso'); return '/curso-detalle?id=' + encodeURIComponent(c); }
+  }catch(e){}
+  return '/index';
 }
 
 // ─── REGISTRO ──────────────────────────────────────────────────────
@@ -778,7 +795,7 @@ async function mostrarGrupo(){
   // Quien se registró normal no ve esta pantalla: va derecho al sitio
   if(!vinoDePesquisa){
     mostrarAlerta('✓ Cuenta creada. Entrando...', 'success');
-    setTimeout(() => { window.location.href = '/index'; }, 600);
+    setTimeout(() => { window.location.href = destinoLogin(); }, 600);
     return;
   }
 
@@ -808,7 +825,7 @@ async function mostrarGrupo(){
   // Sin grupo cargado, derecho al sitio
   if(!enlace){
     mostrarAlerta('✓ Cuenta creada. Entrando...', 'success');
-    setTimeout(() => { window.location.href = '/index'; }, 600);
+    setTimeout(() => { window.location.href = destinoLogin(); }, 600);
     return;
   }
 
@@ -823,12 +840,12 @@ async function mostrarGrupo(){
 function entroAlGrupo(){
   try{ anotarEvento('clic_whatsapp', { detalle: 'grupo al registrarse' }); }catch(e){}
   try{ sessionStorage.removeItem('cmm_desde'); }catch(e){}
-  setTimeout(() => { window.location.href = '/index'; }, 1200);
+  setTimeout(() => { window.location.href = destinoLogin(); }, 1200);
 }
 
 function irAlSitio(){
   try{ sessionStorage.removeItem('cmm_desde'); }catch(e){}
-  window.location.href = '/index';
+  window.location.href = destinoLogin();
 }
 
 async function hacerRegistro(){
@@ -1156,7 +1173,7 @@ const waitSupaLogin = setInterval(async () => {
     const { data: { user }, error } = await sb.auth.getUser();
     if(user && !yaRedirigi){
       yaRedirigi = true;
-      window.location.replace('/index');
+      window.location.replace(destinoLogin());
     }
   } catch(e){
     // Si la sesión guardada está rota, la limpiamos y dejamos entrar de nuevo
