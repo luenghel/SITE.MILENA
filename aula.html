@@ -245,6 +245,13 @@ function pintarRegistro(){
       : 'Registrate en la plataforma y accedé a la clase gratuita. <b>Se libera el ' + dia(liberaEn()) + '</b>, y el <b>') +
       dia(vivoEn()) + ' a las ' + hora(vivoEn()) + '</b> te espero en vivo.</p>' +
     '<div class="chips"><span class="chip">🎁 Clase gratuita · ' + (yaSalio() ? 'ya disponible' : 'se libera el ' + dia(liberaEn())) + '</span>' + chipVivo() + '</div>' +
+    (yaSalio()
+      ? '<div class="tarjeta" style="margin-bottom:16px;text-align:center">' +
+          '<p style="margin:0 0 12px;font-weight:600">¿Ya te registraste o ya tenés cuenta en la comunidad?</p>' +
+          '<button type="button" class="boton" style="width:100%" onclick="pintarEntrar()">YA ME REGISTRÉ · ENTRAR A MI CLASE</button>' +
+          '<p style="margin:12px 0 0;font-size:13px;opacity:.7">Si es tu primera vez, completá el registro de abajo 👇</p>' +
+        '</div>'
+      : '') +
     '<div class="foto"><img src="/img/captura/milena-retrato.webp" alt="Milena Machado" width="58" height="58">' +
       '<div><b>Milena Machado</b>Estrategia y posicionamiento para profesionales y empresas</div></div>' +
     '<div class="tarjeta">' +
