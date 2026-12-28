@@ -13,8 +13,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const API = 'https://graph.instagram.com/v25.0'
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
-const CORS = {
-  'Access-Control-Allow-Origin': 'https://milenacmm.com',
+// El sitio abre con y sin www: se permiten los dos
+const CORS: Record<string, string> = {
+  'Access-Control-Allow-Origin': 'https://www.milenacmm.com',
+  'Vary': 'Origin',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -217,6 +219,12 @@ async function accion(req: Request, b: any) {
 }
 
 Deno.serve(async (req) => {
+  const res = await manejar(req)
+  if (req.headers.get('origin') === 'https://milenacmm.com') res.headers.set('Access-Control-Allow-Origin', 'https://milenacmm.com')
+  return res
+})
+
+async function manejar(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   const url = new URL(req.url)
 
@@ -247,4 +255,4 @@ Deno.serve(async (req) => {
   // deno-lint-ignore no-explicit-any
   ;(globalThis as any).EdgeRuntime.waitUntil(procesar(cuerpo).catch(e => console.error('procesar', e.message)))
   return new Response('EVENT_RECEIVED')
-})
+}
