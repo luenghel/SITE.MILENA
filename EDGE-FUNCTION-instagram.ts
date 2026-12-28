@@ -27,7 +27,7 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 
 // ── Palabras: sin tildes, sin mayúsculas, sin signos ni emojis
 const limpiar = (t: string) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-type Regla = { id: string; nombre: string; palabras: string[]; mensaje: string; respuestas_publicas: string[]; media_id: string | null }
+type Regla = { id: string; nombre: string; palabras: string[]; mensaje: string; respuestas_publicas: string[]; media_id: string | null; boton_texto: string | null; boton_url: string | null }
 
 function elegirRegla(reglas: Regla[], texto: string, media?: string | null): Regla | null {
   const t = ` ${limpiar(texto)} `
@@ -36,7 +36,7 @@ function elegirRegla(reglas: Regla[], texto: string, media?: string | null): Reg
   return reglas.find(r => r.media_id && r.media_id === media && sirve(r)) || reglas.find(r => !r.media_id && sirve(r)) || null
 }
 const traerReglas = async () => {
-  const { data, error } = await db.from('ig_reglas').select('id,nombre,palabras,mensaje,respuestas_publicas,media_id').eq('activa', true).order('orden')
+  const { data, error } = await db.from('ig_reglas').select('id,nombre,palabras,mensaje,respuestas_publicas,media_id,boton_texto,boton_url').eq('activa', true).order('orden')
   if (error) throw error
   return (data || []) as Regla[]
 }
@@ -54,7 +54,7 @@ async function graph(metodo: string, ruta: string, token: string, cuerpo?: unkno
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   })
   const d = await r.json().catch(() => ({}))
-  if (!r.ok || d.error) throw new Error(`${d.error?.message || 'Error de Meta'} (código ${d.error?.code ?? r.status}${d.error?.error_subcode ? '/' + d.error.error_subcode : ''})`)
+  if (!r.ok || d.error) throw Object.assign(new Error(`${d.error?.message || 'Error de Meta'} (código ${d.error?.code ?? r.status}${d.error?.error_subcode ? '/' + d.error.error_subcode : ''})`), { codigo: d.error?.code })
   return d
 }
 
@@ -66,13 +66,31 @@ async function firmaValida(crudo: string, cabecera: string | null, clave: string
   return crypto.subtle.verify('HMAC', k, Uint8Array.from(hex.match(/../g)!.map(x => parseInt(x, 16))), new TextEncoder().encode(crudo))
 }
 
+// ── Mensaje con botón (hasta 640 letras). Si Meta rechaza el formato, va como texto con el link
+async function mandar(igId: string, token: string, recipient: unknown, r: Regla) {
+  const ruta = `/${igId}/messages`
+  const texto = r.boton_url ? `${r.mensaje}\n\n${r.boton_url}` : r.mensaje
+  if (r.boton_url && r.boton_texto && r.mensaje.length <= 640) {
+    try {
+      return await graph('POST', ruta, token, { recipient, message: { attachment: { type: 'template', payload: {
+        template_type: 'button', text: r.mensaje, buttons: [{ type: 'web_url', url: r.boton_url, title: r.boton_texto }],
+      } } } })
+    } catch (e) {
+      // 100 = formato no aceptado: no salió nada, se puede mandar como texto sin duplicar
+      if ((e as { codigo?: number }).codigo !== 100) throw e
+      console.warn('botón rechazado', (e as Error).message)
+    }
+  }
+  return await graph('POST', ruta, token, { recipient, message: { text: texto } })
+}
+
 // ── Manda la respuesta de un evento ya guardado
 async function responder(ev: any, regla: Regla, igId: string) {
   const token = await secreto('ig_token')
   const destinatario = ev.origen === 'comentario' ? { comment_id: ev.origen_id } : { id: ev.autor_id }
   try {
     if (!token) throw new Error('Falta conectar el Instagram')
-    await graph('POST', `/${igId}/messages`, token, { recipient: destinatario, message: { text: regla.mensaje } })
+    await mandar(igId, token, destinatario, regla)
   } catch (e) {
     await db.from('ig_eventos').update({ estado: 'error', error: String((e as Error).message).slice(0, 500), regla_id: regla.id, regla_nombre: regla.nombre, intentos: ev.intentos + 1 }).eq('id', ev.id)
     return false
@@ -215,7 +233,7 @@ async function accion(req: Request, b: any) {
 
   if (b.accion === 'simular') {
     const r = elegirRegla(await traerReglas(), String(b.texto || ''))
-    return json({ regla: r && { nombre: r.nombre, mensaje: r.mensaje, publica: r.respuestas_publicas?.[0] || null } })
+    return json({ regla: r && { nombre: r.nombre, mensaje: r.mensaje, boton: r.boton_url ? (r.boton_texto || r.boton_url) : null, publica: r.respuestas_publicas?.[0] || null } })
   }
 
   if (b.accion === 'reintentar') {

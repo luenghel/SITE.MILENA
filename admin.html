@@ -4268,7 +4268,9 @@ body{visibility:hidden}
           <label class="frm-campo ancho"><span class="form-label">NOMBRE (SOLO PARA VOS)</span><input class="form-input" id="igEdNombre"></label>
           <label class="frm-campo ancho"><span class="form-label">PALABRAS QUE LO ACTIVAN</span><input class="form-input" id="igEdPalabras" placeholder="NUTRI, NUTRICIONISTA">
             <span class="frm-nota">Separadas por coma. Cuenta la palabra entera: "CONTA" no se activa con "contame".</span></label>
-          <label class="frm-campo ancho"><span class="form-label">MENSAJE PRIVADO</span><textarea class="form-input" id="igEdMensaje" rows="8" maxlength="1000"></textarea></label>
+          <label class="frm-campo ancho"><span class="form-label">MENSAJE PRIVADO</span><textarea class="form-input" id="igEdMensaje" rows="6" maxlength="640"></textarea></label>
+          <label class="frm-campo"><span class="form-label">TEXTO DEL BOTÓN</span><input class="form-input" id="igEdBoton" maxlength="20" placeholder="VER MI CLASE"><span class="frm-nota">Hasta 20 letras.</span></label>
+          <label class="frm-campo"><span class="form-label">LINK DEL BOTÓN</span><input class="form-input" id="igEdUrl" type="url" placeholder="https://www.milenacmm.com/..."></label>
           <label class="frm-campo ancho"><span class="form-label">RESPUESTA EN EL COMENTARIO · UNA POR RENGLÓN</span><textarea class="form-input" id="igEdPublicas" rows="3"></textarea>
             <span class="frm-nota">Se elige una al azar cada vez. Vacío = no responde en público.</span></label>
         </div>
@@ -8960,7 +8962,7 @@ body{visibility:hidden}
       '<div class="frm-card" role="button" tabindex="0" onclick="editarReglaIG(\'' + r.id + '\')" onkeydown="if(event.key===\'Enter\')this.click()">' +
         '<div class="frm-card-cab"><div class="frm-card-nom">' + esc(r.nombre) + '</div><span class="frm-estado ' + (r.activa ? 'on">ACTIVA' : 'off">APAGADA') + '</span></div>' +
         '<div class="frm-card-link">' + r.palabras.map(esc).join(' · ') + '</div>' +
-        '<div class="frm-card-num">' + esc((r.mensaje.match(/https?:\/\/\S+/) || ['Sin link'])[0].replace('https://','')) + '</div>' +
+        '<div class="frm-card-num">' + esc((r.boton_url || (r.mensaje.match(/https?:\/\/\S+/) || ['Sin link'])[0]).replace(/^https:\/\/(www\.)?/,'')) + '</div>' +
       '</div>').join('') : '<div class="met-vacio">Todavía no hay palabras. Tocá <strong>+ Nueva palabra</strong> para crear la primera.</div>';
   }
 
@@ -8989,7 +8991,7 @@ body{visibility:hidden}
     if(!t) return;
     const d = await llamarIG({ accion: 'simular', texto: t });
     c.innerHTML = d.error ? '<div class="frm-nota">' + esc(d.error) + '</div>' : !d.regla ? '<div class="frm-nota">Con ese comentario no respondería nada.</div>'
-      : '<div class="chart-card" style="padding:16px 18px"><div class="frm-nota" style="margin-bottom:8px">Responde con: ' + esc(d.regla.nombre) + '</div><div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(d.regla.mensaje) + '</div>' + (d.regla.publica ? '<div class="frm-nota" style="margin-top:10px">Y en el comentario: ' + esc(d.regla.publica) + '</div>' : '') + '</div>';
+      : '<div class="chart-card" style="padding:16px 18px"><div class="frm-nota" style="margin-bottom:8px">Responde con: ' + esc(d.regla.nombre) + '</div><div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(d.regla.mensaje) + '</div>' + (d.regla.boton ? '<div style="margin-top:10px;padding:9px 14px;border-radius:9px;background:rgba(255,245,240,0.08);text-align:center;font-size:13px;font-weight:600">' + esc(d.regla.boton) + '</div>' : '') + (d.regla.publica ? '<div class="frm-nota" style="margin-top:10px">Y en el comentario: ' + esc(d.regla.publica) + '</div>' : '') + '</div>';
   }
 
   async function secretoIG(accion, campo, b){
@@ -9019,6 +9021,8 @@ body{visibility:hidden}
     document.getElementById('igEdNombre').value = r ? r.nombre : '';
     document.getElementById('igEdPalabras').value = r ? r.palabras.join(', ') : '';
     document.getElementById('igEdMensaje').value = r ? r.mensaje : '';
+    document.getElementById('igEdBoton').value = (r && r.boton_texto) || '';
+    document.getElementById('igEdUrl').value = (r && r.boton_url) || '';
     document.getElementById('igEdPublicas').value = r ? r.respuestas_publicas.join('\n') : '';
     document.getElementById('igEdActiva').classList.toggle('on', r ? r.activa : true);
     document.getElementById('igEdBorrar').style.visibility = r ? 'visible' : 'hidden';
@@ -9029,13 +9033,15 @@ body{visibility:hidden}
   async function guardarReglaIG(b){
     const v = id => document.getElementById(id).value.trim();
     const fila = {
-      nombre: v('igEdNombre'), mensaje: v('igEdMensaje'),
+      nombre: v('igEdNombre'), mensaje: v('igEdMensaje'), boton_texto: v('igEdBoton') || null, boton_url: v('igEdUrl') || null,
       palabras: v('igEdPalabras').split(',').map(p => p.trim().toUpperCase()).filter(Boolean),
       respuestas_publicas: v('igEdPublicas').split('\n').map(p => p.trim()).filter(Boolean),
       activa: document.getElementById('igEdActiva').classList.contains('on'),
       actualizado_en: new Date().toISOString()
     };
     if(!fila.nombre || !fila.palabras.length || !fila.mensaje) return mostrarToast('Completá nombre, palabras y mensaje', true);
+    if(!!fila.boton_texto !== !!fila.boton_url) return mostrarToast('El botón necesita texto y link', true);
+    if(fila.boton_url && !/^https:\/\/\S+$/.test(fila.boton_url)) return mostrarToast('El link tiene que empezar con https://', true);
     b.disabled = true;
     const { error } = igEditando ? await sb.from('ig_reglas').update(fila).eq('id', igEditando) : await sb.from('ig_reglas').insert(fila);
     b.disabled = false;

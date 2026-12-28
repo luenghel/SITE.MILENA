@@ -123,3 +123,8 @@ select 'Clase en vivo 4/01', array['VIVO','ENVIVO'],
 where not exists (select 1 from public.ig_reglas where nombre = 'Clase en vivo 4/01');
 
 select nombre, palabras, activa from public.ig_reglas order by orden;
+
+-- Botón en el mensaje (como ManyChat)
+alter table public.ig_reglas
+  add column if not exists boton_texto text check (char_length(boton_texto) <= 20),
+  add column if not exists boton_url text check (boton_url ~ '^https://');
