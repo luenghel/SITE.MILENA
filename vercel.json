@@ -136,6 +136,11 @@
   ],
   "redirects": [
     {
+      "source": "/venta",
+      "destination": "/cmm",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {

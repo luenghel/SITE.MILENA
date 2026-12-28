@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Creando Mentes Millonarias · Milena Machado</title>
+<meta name="description" content="El curso online de Milena Machado para ordenar tu marca, tus contenidos y tus ventas. 9 módulos y 53 clases.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF3F1">
+<meta property="og:title" content="Creando Mentes Millonarias · Milena Machado">
+<meta property="og:description" content="Ordená tu marca, tus contenidos y tus ventas. 9 módulos y 53 clases online.">
+<meta property="og:image" content="https://www.milenacmm.com/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* PÁGINA DE VENTA DEL CMM · milenacmm.com/cmm
+     Fechas, precio y enlaces: al final, en "LO QUE SE CAMBIA" */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{--papel:#FBF3F1;--rosa:#F3DDDB;--vino:#3B0F1C;--rojo:#B8063F;--suave:#6E4A52;--linea:#E3C6C6;
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.6;color:var(--vino);background:var(--papel);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;letter-spacing:-.01em}
+  h2{font-size:clamp(34px,5vw,54px);margin-bottom:18px}
+  img{display:block;max-width:100%;height:auto}
+  [hidden]{display:none !important}
+  .w{max-width:1120px;margin:0 auto;padding:0 24px}
+  section{padding:84px 0}
+  .lead{color:var(--suave);max-width:60ch}
+  a:focus-visible,summary:focus-visible{outline:3px solid var(--rojo);outline-offset:3px;border-radius:6px}
+
+  .boton{display:inline-block;padding:18px 30px;border-radius:999px;background:var(--rojo);color:#fff;text-decoration:none;font-weight:700;font-size:17px;line-height:1.25;text-align:center;transition:background .2s}
+  .boton:hover{background:#93042F}
+  .bajo{display:block;font-size:14.5px;color:var(--suave);margin-top:12px}
+
+  header{padding:22px 0}
+  header .w{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .marca{font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:600;color:var(--vino);text-decoration:none}
+  header .entrar{font-size:15px;color:var(--vino)}
+
+  .hero{padding:22px 0 0;background:linear-gradient(var(--papel),var(--rosa))}
+  .hero .w{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end}
+  .hero-txt{padding:36px 0 84px}
+  .hero h1{font-size:clamp(42px,6.3vw,76px);margin-bottom:22px}
+  .hero h1 em{color:var(--rojo)}
+  .hero .lead{font-size:19px;margin-bottom:28px}
+  .hero-foto{align-self:end;height:620px;overflow:hidden;border-radius:300px 300px 0 0}
+  .hero-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+  .estado{display:inline-block;margin-bottom:20px;font-weight:600;font-size:15.5px;color:var(--rojo)}
+
+  .pasa .w{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+  .pasa ul{list-style:none}
+  .pasa li{padding:20px 0;border-top:1px solid var(--linea);font-size:19px;line-height:1.45}
+  .pasa li:last-child{border-bottom:1px solid var(--linea)}
+
+  .temario{background:#fff}
+  .temario .lead{margin-bottom:34px}
+  details{border-top:1px solid var(--linea)}
+  details:last-of-type{border-bottom:1px solid var(--linea)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0}
+  summary::-webkit-details-marker{display:none}
+  .mt b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:600;line-height:1.12}
+  .mt small{display:block;font-size:16px;color:var(--suave);margin-top:4px}
+  .mc{flex-shrink:0;font-size:15px;color:var(--rojo);font-weight:600;white-space:nowrap}
+  .mc::after{content:'+';display:inline-block;width:22px;text-align:right;font-size:20px}
+  details[open] .mc::after{content:'–'}
+  details ul{columns:2;column-gap:44px;padding:0 0 26px 20px;color:var(--suave);font-size:16px}
+  details li{break-inside:avoid;margin-bottom:8px}
+  details li::marker{color:var(--rojo)}
+
+  .dicen{background:var(--vino);color:#FFF3F0}
+  .dicen .w > p{color:rgba(255,243,240,.75);max-width:56ch;margin-bottom:36px}
+  .prints{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:22px;align-items:start}
+  .prints img{width:100%;border-radius:14px}
+
+  .quien .w:first-child{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+  .quien .retrato{border-radius:22px;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 10%}
+  .quien p{color:var(--suave);margin-bottom:16px;max-width:58ch}
+  .fotos{display:grid;grid-template-columns:1.5fr 1fr 1.5fr;gap:14px;margin-top:64px}
+  .fotos img{width:100%;height:270px;object-fit:cover;border-radius:14px}
+
+  .precio{background:var(--rosa)}
+  .precio .w{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .precio ul{list-style:none;margin-top:8px}
+  .precio li{padding:11px 0 11px 32px;position:relative;font-size:17.5px}
+  .precio li::before{content:'';position:absolute;left:2px;top:19px;width:15px;height:8px;border-left:2.5px solid var(--rojo);border-bottom:2.5px solid var(--rojo);transform:rotate(-45deg)}
+  .caja{background:#fff;border-radius:26px;padding:44px 38px;text-align:center}
+  .caja h3{font-size:32px;margin-bottom:12px}
+  .monto{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(46px,6vw,64px);line-height:1;color:var(--rojo);margin:8px 0 22px;font-variant-numeric:lining-nums}
+  .caja p{color:var(--suave);margin-bottom:22px}
+  .caja .boton{width:100%}
+  .reloj{display:flex;justify-content:center;gap:22px;margin-bottom:24px;font-variant-numeric:lining-nums tabular-nums}
+  .reloj b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;line-height:1}
+  .reloj span{font-size:14px;color:var(--suave)}
+
+  .dudas .w{max-width:820px}
+  .dudas summary b{font-size:19px;font-weight:600;line-height:1.35}
+  .dudas summary::after{content:'+';font-size:24px;color:var(--rojo);flex-shrink:0}
+  .dudas details[open] summary::after{content:'–'}
+  .dudas details p{padding:0 40px 24px 0;color:var(--suave)}
+
+  .cierre{background:var(--rojo);color:#fff;text-align:center}
+  .cierre h2{max-width:17ch;margin:0 auto 28px}
+  .cierre .boton{background:#fff;color:var(--rojo)}
+  .cierre .boton:hover{background:var(--rosa)}
+  .cierre .bajo{color:rgba(255,255,255,.88)}
+  footer{padding:30px 0 110px;text-align:center;font-size:14.5px;color:var(--suave)}
+  footer a{color:inherit}
+  .barra{display:none}
+
+  @media (max-width:860px){
+    section{padding:60px 0}
+    .w{padding:0 20px}
+    .hero .w,.pasa .w,.quien .w:first-child,.precio .w{grid-template-columns:1fr;gap:28px}
+    .hero-txt{padding:14px 0 10px}
+    .hero .lead{font-size:18px}
+    .hero-foto{height:410px;width:min(330px,88%);margin:0 auto}
+    details ul{columns:1}
+    .mt b{font-size:24px}
+    .prints{grid-template-columns:1fr}
+    .fotos{grid-template-columns:1fr 1fr;margin-top:36px}
+    .fotos img{height:180px}
+    .fotos img:first-child{grid-column:1/-1;height:220px}
+    .caja{padding:34px 22px}
+    .barra{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(251,243,241,.96);border-top:1px solid var(--linea);transform:translateY(110%);transition:transform .25s}
+    .barra.ver{transform:none}
+    .barra .boton{display:block;padding:16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}html{scroll-behavior:auto}}
+</style>
+<!-- Meta Pixel (BM 1 - Luenyo) -->
+<script>
+window.__cmmPx='1036765590609432';
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1036765590609432');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1036765590609432&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
+</head>
+<body>
+<header><div class="w"><a class="marca" href="/">Milena Machado</a><a class="entrar" href="/login">Ya soy alumna</a></div></header>
+
+<main>
+<section class="hero"><div class="w">
+  <div class="hero-txt">
+    <span class="estado" data-estado></span>
+    <h1>Dejá de publicar por publicar. <em>Armá una marca que venda.</em></h1>
+    <p class="lead">Creando Mentes Millonarias es el curso online donde ordenás tu marca, tus contenidos y tus ventas, en 53 clases y a tu ritmo.</p>
+    <a class="boton" data-cta="Inicio" href="/md/cmm">Quiero entrar al CMM</a>
+    <span class="bajo" data-bajo></span>
+  </div>
+  <div class="hero-foto"><img src="/img/captura/milena-portada-clara.webp" alt="Milena Machado" width="900" height="1312" fetchpriority="high"></div>
+</div></section>
+
+<section class="pasa"><div class="w">
+  <h2>¿Te suena alguna?</h2>
+  <ul>
+    <li>Publicás seguido y casi nadie te escribe para comprar.</li>
+    <li>Te piden precio, se lo pasás y desaparecen.</li>
+    <li>Terminás haciendo descuentos para no perder la venta.</li>
+    <li>Sabés que tu trabajo es bueno, pero tu perfil no lo muestra.</li>
+  </ul>
+</div></section>
+
+<section class="temario" id="temario"><div class="w">
+  <h2>Qué vas a ver en el curso</h2>
+  <p class="lead">9 módulos y 53 clases. Tocá cada uno para ver qué trae.</p>
+      <details>
+        <summary><span class="mt"><b>Inicia aquí</b><small>Cómo seguir el curso y por dónde empezar.</small></span><span class="mc">3 clases</span></summary>
+        <ul><li>Por qué este curso es diferente y qué tipo de alumna vas a ser</li><li>Alineando expectativas</li><li>El mapa de los 10 extremos: por dónde empezar</li></ul>
+      </details>
+      <details open>
+        <summary><span class="mt"><b>Posicionamiento, crecimiento y autoridad</b><small>Validás tu rubro, tu cliente y la imagen de tu marca.</small></span><span class="mc">7 clases</span></summary>
+        <ul><li>Validando tu rubro</li><li>Validando tu Buyer</li><li>Analizando tu posicionamiento</li><li>Identidad Visual</li><li>Identidad Imagética</li><li>Posicionamiento estratégico</li><li>Poniendo en práctica</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Producto o servicio</b><small>Precio, percepción y método para dejar de vivir de descuentos.</small></span><span class="mc">3 clases</span></summary>
+        <ul><li>Vivir o no con descuentos</li><li>Anclaje de precio y percepción</li><li>Método, necesitas tener uno</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Redes Sociales y sus objetivos para tu marca</b><small>Qué te da cada red y cuál te conviene.</small></span><span class="mc">9 clases</span></summary>
+        <ul><li>Instagram - La red social que más monetiza</li><li>Cómo aumentar seguidores de forma orgánica</li><li>Cómo aumentar seguidores de forma paga</li><li>Facebook y su herramienta con ventas funcionales</li><li>TikTok, la herramienta incógnita para marcas</li><li>YouTube, te guía en monetizar con tus contenidos</li><li>LinkedIn, ideal para marcas personales</li><li>Behance, la creatividad y su monetización</li><li>Pinterest, el espacio de inspiración</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Estructura de tu perfil del Instagram</b><small>Tu perfil ordenado: foto, biografía, destacados y fijadas.</small></span><span class="mc">5 clases</span></summary>
+        <ul><li>Foto del perfil</li><li>Biografía</li><li>Destacados</li><li>Publicaciones fijadas</li><li>¿Debo iniciar un perfil nuevo?</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Estrategias: método y pesquisa</b><small>Contenidos con objetivo, embudo y gestión.</small></span><span class="mc">10 clases</span></summary>
+        <ul><li>La finalidad de cada herramienta en el Instagram</li><li>Qué es marketing de contenido y qué hace por ti</li><li>Algoritmo y su finalidad</li><li>Los 4 Pilares más importantes</li><li>Embudo de los contenidos</li><li>Gestión para crear tus contenidos</li><li>Reciclando contenidos</li><li>Cómo vender bien en temporadas bajas</li><li>Comunidad UGC</li><li>Estrategias - La verdad</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Persuasión: neurolingüística y tiempo</b><small>Reels, carruseles y descripciones con una estructura clara.</small></span><span class="mc">8 clases</span></summary>
+        <ul><li>Los 3 segundos más importantes</li><li>4 puntos de un buen contenido</li><li>Estructura correcta para descripciones</li><li>Estructura correcta para carrusel</li><li>Estructura correcta para reel</li><li>Disparadores mentales para un buen contenido</li><li>Narrativa. El secreto de los mejores resultados</li><li>Cómo tener más reconocimiento con case</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Comunicación: WhatsApp y directo</b><small>Vender por WhatsApp y en tus vivos.</small></span><span class="mc">3 clases</span></summary>
+        <ul><li>Problemas en tus ventas</li><li>Conversión por WhatsApp</li><li>Live en tu mejor versión</li></ul>
+      </details>
+      <details>
+        <summary><span class="mt"><b>Más ventas: fidelización e indicación</b><small>Que quien ya te compró vuelva y te recomiende.</small></span><span class="mc">5 clases</span></summary>
+        <ul><li>QI - el más poderoso en ventas</li><li>Experiencia, la novedad más deseada desde la existencia humana</li><li>Fideliza y deja de perder clientes</li><li>Aumentando las ventas con clientes fidelizados</li><li>Si ya tienes toda una buena estructura y buena base de ventas</li></ul>
+      </details>
+</div></section>
+
+<section class="dicen"><div class="w">
+  <h2>Lo que escriben las alumnas</h2>
+  <p>Mensajes de alumnas mientras hacían el curso.</p>
+  <div class="prints">
+    <img src="/img/captura/testimonio-curso-3.webp" alt="Mensaje de una alumna: voy anotando todo y realmente es un curso bastante completo, cada vez que avanzo siento que es el curso que necesitaba" width="1212" height="909" loading="lazy">
+    <img src="/img/captura/testimonio-curso-1.webp" alt="Mensaje de una alumna: asistí a los primeros 4, me encantó, ya voy anotando todo para poder avanzar" width="1119" height="990" loading="lazy">
+    <img src="/img/captura/testimonio-curso-2.webp" alt="Mensaje de una alumna: estoy demasiado feliz, en el vivo vi que era el curso que estaba buscando, con fotos de sus apuntes" width="1311" height="1230" loading="lazy">
+  </div>
+</div></section>
+
+<section class="quien"><div class="w">
+  <img class="retrato" src="/img/captura/milena-portada-oscura.webp" alt="Milena Machado con una taza de café" width="900" height="1150" loading="lazy">
+  <div>
+    <h2>Soy Milena Machado</h2>
+    <p>Trabajo en estrategia y posicionamiento para profesionales y empresas desde 2018. Acompaño a dueñas de empresa y profesionales de todo el Paraguay a posicionar su marca, ordenar sus procesos y manejar sus redes con estrategia.</p>
+    <p>En este curso puse ese camino en orden, para que sepas qué hacer primero y qué dejar para después.</p>
+  </div>
+</div>
+<div class="w"><div class="fotos">
+  <img src="/img/captura/evento-sala-llena.webp" alt="Milena dando una charla con la sala llena" width="1400" height="933" loading="lazy">
+  <img src="/img/captura/evento-con-alumna-1.webp" alt="Milena con una asistente en un evento" width="900" height="966" loading="lazy">
+  <img src="/img/captura/evento-escenario.webp" alt="Milena en el escenario" width="1400" height="933" loading="lazy">
+</div></div></section>
+
+<section class="precio" id="inscripcion"><div class="w">
+  <div>
+    <h2>Todo lo que incluye</h2>
+    <ul>
+      <li>9 módulos con 53 clases en video</li>
+      <li>Módulos que se van liberando por etapas, para que avances sin saturarte</li>
+      <li>Espacio para dejar tus preguntas en cada clase</li>
+      <li>Cuaderno para guardar tus apuntes dentro de la plataforma</li>
+      <li>Acceso a la comunidad de alumnas</li>
+      <li>Lo ves desde el celular o la computadora</li>
+    </ul>
+  </div>
+  <div class="caja" data-caja></div>
+</div></section>
+
+<section class="dudas"><div class="w">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary><b>¿Es para mí si recién empiezo?</b></summary><p>Sí. El curso arranca por validar tu rubro, tu cliente y tu imagen antes de hablar de contenidos y ventas.</p></details>
+  <details><summary><b>¿Sirve para mi profesión?</b></summary><p>Está pensado para profesionales, prestadoras de servicio y empresas. Lo que se trabaja (posicionamiento, contenidos, WhatsApp y fidelización) lo adaptás a tu rubro.</p></details>
+  <details><summary><b>¿Las clases son en vivo?</b></summary><p>Son clases grabadas: las mirás cuando podés y las pausás para ir aplicando.</p></details>
+  <details><summary><b>¿Dónde veo el curso?</b></summary><p>En milenacmm.com, con tu email y tu contraseña. Funciona en el celular y en la computadora.</p></details>
+  <details><summary><b>¿Hasta cuándo puedo inscribirme?</b></summary><p>Las inscripciones abren el jueves 7 de enero y cierran el domingo 10 de enero de 2027 a las 23:59, hora de Paraguay.</p></details>
+  <details><summary><b>Tengo otra duda, ¿a quién le escribo?</b></summary><p>Escribinos por Instagram a <a href="https://www.instagram.com/milenamachado_cmm" target="_blank" rel="noopener">@milenamachado_cmm</a>.</p></details>
+</div></section>
+
+<section class="cierre"><div class="w">
+  <h2 data-cierre>Empezá el año con tu marca en orden</h2>
+  <a class="boton" data-cta="Cierre" href="/md/cmm">Quiero entrar al CMM</a>
+  <span class="bajo" data-bajo></span>
+</div></section>
+</main>
+
+<footer><div class="w">Creando Mentes Millonarias · <a href="/privacidad">Privacidad</a></div></footer>
+<div class="barra" id="barra"><a class="boton" data-cta="Barra" href="/md/cmm">Quiero entrar al CMM</a></div>
+
+<script>
+// ═══ LO QUE SE CAMBIA ══════════════════════════════════════════════
+const ABRE   = '2027-01-07T00:00:00-03:00';
+const CIERRA = '2027-01-10T23:59:59-03:00';
+const PRECIO = 2500000;
+const COMPRAR = '/checkout?curso=cmm';           // cuando está abierta
+const AVISAME = '/md/cmm?origen=VENTA';          // antes y después
+// Para mirar cómo queda en cada momento: /cmm?ver=antes · ?ver=abierta · ?ver=cerrada
+// ═══════════════════════════════════════════════════════════════════
+const VER = new URLSearchParams(location.search).get('ver');
+const etapa = () => ['antes', 'abierta', 'cerrada'].includes(VER) ? VER
+  : Date.now() < new Date(ABRE) ? 'antes' : Date.now() <= new Date(CIERRA) ? 'abierta' : 'cerrada';
+const TXT = {
+  antes:   { estado: 'Las inscripciones abren el jueves 7 de enero', boton: 'Avisame cuando abra', bajo: 'Dejás tus datos y entrás por ahí mismo el 7 de enero.' },
+  abierta: { estado: 'Inscripciones abiertas hasta el domingo 10 de enero', boton: 'Quiero entrar al CMM', bajo: 'Cierran el domingo 10 de enero a las 23:59.' },
+  cerrada: { estado: 'Las inscripciones de enero ya cerraron', boton: 'Avisame de la próxima', bajo: 'Te escribimos cuando vuelvan a abrir.' }
+};
+let reloj = null, ultima = '';
+const todos = (s, f) => document.querySelectorAll(s).forEach(f);
+function cajaReloj(hasta){
+  clearInterval(reloj);
+  const fin = new Date(hasta).getTime();
+  const el = document.querySelector('.reloj');
+  const tic = () => {
+    if(etapa() !== ultima) return pintar();
+    const s = Math.max(0, Math.floor((fin - Date.now()) / 1000));
+    const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    el.querySelectorAll('b').forEach((b, i) => { b.textContent = i ? String(v[i]).padStart(2, '0') : v[i]; });
+  };
+  tic(); reloj = setInterval(tic, 1000);
+}
+function pintar(){
+  const e = ultima = etapa(), t = TXT[e], href = e === 'abierta' ? COMPRAR : AVISAME;
+  todos('[data-estado]', x => { x.textContent = t.estado; });
+  todos('[data-bajo]', x => { x.textContent = t.bajo; });
+  const R = '<div class="reloj" role="timer">' + ['días', 'horas', 'min', 'seg'].map(x => '<div><b>0</b><span>' + x + '</span></div>').join('') + '</div>';
+  document.querySelector('[data-caja]').innerHTML =
+    (e === 'antes' ? '<h3>Abre el jueves 7 de enero</h3><p>Ese día vas a ver acá el precio y las formas de pago.</p>' + R
+    : e === 'abierta' ? '<h3>Creando Mentes Millonarias</h3><div class="monto">Gs. ' + PRECIO.toLocaleString('es-PY') + '</div>' + R
+    : '<h3>Inscripciones cerradas</h3><p>Dejanos tus datos y te avisamos cuando abra la próxima.</p>') +
+    '<a class="boton" data-cta="Precio" href="' + href + '">' + t.boton + '</a>';
+  todos('[data-cta]', a => { a.href = href; a.textContent = t.boton; });
+  clearInterval(reloj);
+  if(e !== 'cerrada') cajaReloj(e === 'antes' ? ABRE : CIERRA);
+}
+pintar();
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-cta]'); if(!a) return;
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Página de venta CMM: ' + a.dataset.cta }); }catch(e){}
+  try{ if(typeof fbq === 'function') fbq(ultima === 'abierta' ? 'track' : 'trackCustom', ultima === 'abierta' ? 'InitiateCheckout' : 'AvisameCMM', { content_name: 'cmm' }); }catch(e){}
+});
+try{ if(typeof fbq === 'function') fbq('track', 'ViewContent', { content_name: 'cmm', content_category: 'pagina-de-venta' }); }catch(e){}
+// En el celular, el botón fijo aparece al pasar la portada y se esconde sobre la caja de inscripción
+const barra = document.getElementById('barra');
+const vis = {};
+const ob = new IntersectionObserver(es => { es.forEach(e => { vis[e.target.className || 'x'] = e.isIntersecting; }); barra.classList.toggle('ver', !vis.hero && !vis.precio && !vis.cierre); });
+todos('.hero,.precio,.cierre', s => ob.observe(s));
+</script>
+<script src="/supabase-config.js" defer></script>
+</body>
+</html>
