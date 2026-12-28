@@ -772,7 +772,7 @@ function pintarClase(){
   }
   if(window.cmmVivo) cmmVivo.cuadrito(document.querySelector('header'));
   // Enlace general (palabra CLASE): primero elige su profesión
-  if(!RUBRO){ return pintarElegir(); }
+  if(!RUBRO_URL){ RUBRO = ''; return pintarElegir(); }
   await entrarAlRubro();
 })();
 
