@@ -34,7 +34,17 @@
 
   .ancho{max-width:560px;margin:0 auto;padding:0 20px}
   header.ancho{padding-top:22px;padding-bottom:6px}
+  header.ancho{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .marca{display:flex;align-items:center;gap:11px}
+  /* Elegir la profesión */
+  .opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opcion{padding:17px 14px;border-radius:14px;border:1px solid var(--linea);background:var(--caja);color:var(--tinta);
+    font-size:15px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+  .opcion:hover,.opcion.on{border-color:var(--oro2);background:rgba(212,163,86,.12)}
+  .opcion:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+  .opcion.otro{grid-column:1/-1;text-align:center;border-style:dashed}
+  .opcion:disabled{opacity:.6;cursor:wait}
+  .cual{margin-top:16px}
   .marca-m{width:38px;height:38px;border-radius:10px;border:1px solid var(--oro2);display:flex;align-items:center;justify-content:center;
     font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;color:var(--oro)}
   .marca-t{font-size:10.5px;letter-spacing:.24em;font-weight:600;line-height:1.5;color:var(--suave)}
@@ -143,6 +153,7 @@ fbq('track', 'PageView');
 
 <footer class="ancho">Creando Mentes Millonarias · <a href="/privacidad">Privacidad</a></footer>
 
+<script src="/vivo-aviso.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════════
 const CAP_URL = 'https://pdwooahpyustbqlrvlxz.supabase.co';
@@ -157,11 +168,10 @@ const RUBROS = {
   'abogada':          { nombre: 'Abogada',                     para: 'abogadas',                     palabras: ['abogado', 'abogadas'] },
   'psicologa':        { nombre: 'Psicóloga',                   para: 'psicólogas',                   palabras: ['psico', 'psicologo', 'psicologas'] },
   'arquitecta':       { nombre: 'Arquitecta',                  para: 'arquitectas',                  palabras: ['arqui', 'arquitecto', 'arquitectas'] },
-  'personal-trainer': { nombre: 'Personal trainer',            para: 'personal trainers',            palabras: ['trainer', 'personal', 'personaltrainer'] },
   'estetica':         { nombre: 'Estética',                    para: 'profesionales de estética',    palabras: ['esteticista'] },
   'contadora':        { nombre: 'Contadora',                   para: 'contadoras',                   palabras: ['conta', 'contador', 'contadoras'] },
   'empresas':         { nombre: 'Dueña de empresa con equipo', para: 'dueñas de empresa con equipo', palabras: ['empresa', 'empresaria'] },
-  'servicios':        { nombre: 'Prestadora de servicios',     para: 'prestadoras de servicio',      palabras: ['servicio', 'prestadora', 'prestadoras', 'ingeniera', 'ingenieras', 'ingeniero', 'inge', 'estudiantes', 'estudiante'] }
+  'servicios':        { nombre: 'Prestadora de servicios',     para: 'prestadoras de servicio',      palabras: ['servicio', 'prestadora', 'prestadoras', 'ingeniera', 'ingenieras', 'ingeniero', 'inge', 'estudiantes', 'estudiante', 'trainer', 'personal', 'personaltrainer', 'personal-trainer'] }
 };
 const quitarTildes = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 function rubroDe(t){
@@ -174,15 +184,20 @@ function rubroDe(t){
 
 const PARAMS = new URLSearchParams(location.search);
 // /aula/nutricionista · /aula?rubro=NUTRI · /aula?origen=NUTRI
-const RUBRO_URL = (function(){
+let RUBRO_URL = (function(){
   const m = location.pathname.match(/\/aula\/([^/?#]+)/i);
   return rubroDe(decodeURIComponent(m ? m[1] : '') || PARAMS.get('rubro') || PARAMS.get('r') || '') || rubroDe(PARAMS.get('origen') || '');
 })();
 const ORIGEN = String(PARAMS.get('origen') || PARAMS.get('o') || '').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 30).toUpperCase();
 
 let RUBRO = RUBRO_URL;
-// Ingeniera y Estudiantes ya no tienen clase propia: van a la de servicios
-if(RUBRO === 'servicios' && /\/aula\/(inge|estudiante)/i.test(location.pathname)) history.replaceState(null, '', '/aula/servicios' + location.search);
+// Si elige "Otro", lo que escribe queda en su registro (otro-peluquera) y ve la clase de servicios
+let RUBRO_OTRO = '';
+const rubroParaGuardar = () => RUBRO === 'servicios' && RUBRO_OTRO
+  ? ('otro-' + quitarTildes(RUBRO_OTRO).toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 25)).replace(/-$/, '')
+  : RUBRO;
+// Ingeniera, Estudiantes y Personal trainer ya no tienen clase propia: van a la de servicios
+if(RUBRO === 'servicios' && /\/aula\/(inge|estudiante|personal|trainer)/i.test(location.pathname)) history.replaceState(null, '', '/aula/servicios' + location.search);
 let YO = null;            // { nombre, email, whatsapp, rubro }
 let INFO = null;          // lo que devuelve aula_rubro
 let enviando = false;
@@ -232,6 +247,54 @@ async function consultar(){
     if(r.ok && d && !d.error){ INFO = d; return d; }
   }catch(e){}
   return null;
+}
+
+// ═══ 0 · ELEGIR LA PROFESIÓN (enlace de la palabra CLASE) ══════════
+function pintarElegir(){
+  clearInterval(reloj);
+  app.innerHTML =
+    '<div class="etiqueta">MOVIMIENTO DIRECTO · CLASE GRATUITA</div>' +
+    '<h1>¿A qué te <span class="oro">dedicás</span>?</h1>' +
+    '<p class="lead">Tocá tu profesión y vas directo a la clase pensada para vos.</p>' +
+    '<div class="opciones">' +
+      Object.keys(RUBROS).map(k => '<button type="button" class="opcion" onclick="elegirClase(\'' + k + '\', this)">' + limpiar(RUBROS[k].nombre) + '</button>').join('') +
+      '<button type="button" class="opcion otro" id="opOtro" aria-expanded="false" onclick="abrirOtro(this)">Otra profesión</button>' +
+    '</div>' +
+    '<form class="cual tarjeta" id="cual" hidden onsubmit="return elegirOtro(event, this)" novalidate>' +
+      '<div class="error" role="alert"></div>' +
+      '<label class="campo"><span>¿CUÁL ES TU PROFESIÓN?</span><input name="otro" maxlength="40" placeholder="Ej.: peluquera, odontóloga, fotógrafa"></label>' +
+      '<button class="boton" type="submit"><span>IR A MI CLASE</span>' + FLECHA + '</button>' +
+    '</form>';
+  scrollTo(0, 0);
+}
+function abrirOtro(b){
+  b.classList.add('on'); b.setAttribute('aria-expanded', 'true');
+  const c = document.getElementById('cual');
+  c.hidden = false;
+  c.otro.focus();
+  c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function elegirOtro(ev, form){
+  ev.preventDefault();
+  const v = form.otro.value.trim();
+  const err = form.querySelector('.error');
+  if(quitarTildes(v).replace(/[^a-z]/gi, '').length < 3){ err.textContent = 'Contanos cuál es tu profesión'; err.classList.add('ver'); form.otro.focus(); return false; }
+  // Si lo que escribió ya tiene clase propia, va a esa. Si no, a la de servicios
+  const r = rubroDe(v);
+  RUBRO_OTRO = r ? '' : v;
+  elegirClase(r || 'servicios', form.querySelector('button'), true);
+  return false;
+}
+async function elegirClase(r, b, esOtro){
+  if(b) b.disabled = true;
+  if(!esOtro) RUBRO_OTRO = '';
+  RUBRO = RUBRO_URL = r;
+  INFO = null;
+  if(YO){ YO.rubro = r; YO.otro = RUBRO_OTRO; guardar(YO); }
+  try{ history.replaceState(null, '', '/aula/' + r + location.search); }catch(e){}
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Eligió su profesión: ' + (RUBRO_OTRO || r) }); }catch(e){}
+  await entrarAlRubro();
+  scrollTo(0, 0);
 }
 
 // ═══ 1 · EL REGISTRO ═══════════════════════════════════════════════
@@ -337,7 +400,7 @@ async function registrar(ev, form){
   try{
     const r = await fetch(CAP_URL + '/rest/v1/rpc/guardar_lead', {
       method: 'POST', headers: cabeceras(),
-      body: JSON.stringify({ p_datos: Object.assign({ pagina: PAGINA, nombre, email, whatsapp, rubro: RUBRO, origen: ORIGEN }, deDonde()) })
+      body: JSON.stringify({ p_datos: Object.assign({ pagina: PAGINA, nombre, email, whatsapp, rubro: rubroParaGuardar(), origen: ORIGEN }, deDonde()) })
     });
     const d = await r.json().catch(() => null);
     if(!r.ok || !d || !d.exito) throw new Error((d && d.error) || 'No pudimos guardar tu registro. Probá de nuevo.');
@@ -346,7 +409,7 @@ async function registrar(ev, form){
     try{ if(typeof pixel === 'function') pixel('Lead', { content_name: RUBRO, content_category: PAGINA, nicho: RUBRO, pieza: ORIGEN || '' }); }catch(e){}
     try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Se registró (clase por rubro)', referencia: '' }); }catch(e){}
 
-    YO = { nombre, email, whatsapp, rubro: RUBRO };
+    YO = { nombre, email, whatsapp, rubro: RUBRO, otro: RUBRO_OTRO };
     guardar(YO);
     // Que el enlace guardado ya sea el de su rubro
     try{ if(!RUBRO_URL) history.replaceState(null, '', '/aula/' + RUBRO + location.search); }catch(e){}
@@ -686,7 +749,9 @@ function pintarClase(){
     (INFO.grupo
       ? '<a class="boton wa" href="' + limpiar(INFO.grupo) + '" target="_blank" rel="noopener">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>'
       : '') +
-    bloqueCuenta();
+    bloqueCuenta() +
+    '<span class="mini">¿No es tu profesión? <button type="button" onclick="pintarElegir()">Elegir otra clase</button></span>';
+  if(window.cmmVivo) cmmVivo.aviso();
   try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Vio la clase por rubro: ' + RUBRO, referencia: '' }); }catch(e){}
 }
 
@@ -699,27 +764,33 @@ function pintarClase(){
   if(g && g.email){
     YO = g;
     if(!RUBRO) RUBRO = rubroDe(g.rubro || '');
+    if(RUBRO === 'servicios') RUBRO_OTRO = g.otro || '';
   } else {
     // Ya tiene la cuenta abierta en la comunidad: no le pedimos que se registre de nuevo
     const e = await sesionEmail();
     if(e){ YO = { email: e, nombre: '', cuenta: 'lista', rubro: RUBRO }; guardar(YO); }
   }
-  if(RUBRO) await consultar();
+  if(window.cmmVivo) cmmVivo.cuadrito(document.querySelector('header'));
+  // Enlace general (palabra CLASE): primero elige su profesión
+  if(!RUBRO){ return pintarElegir(); }
+  await entrarAlRubro();
+})();
 
+async function entrarAlRubro(){
+  await consultar();
   if(YO && RUBRO && INFO && INFO.registrado){
     // Si entró por el enlace de otro rubro, queda anotado también ese
     if(RUBRO_URL && YO.rubro !== RUBRO_URL){ YO.rubro = RUBRO_URL; guardar(YO); }
     // Anotamos que entró por este enlace (rubro y palabra de ManyChat), sin pedirle nada
     try{
       fetch(CAP_URL + '/rest/v1/rpc/guardar_lead', { method: 'POST', headers: cabeceras(),
-        body: JSON.stringify({ p_datos: Object.assign({ pagina: PAGINA, nombre: YO.nombre || '', email: YO.email, whatsapp: YO.whatsapp || '', rubro: RUBRO, origen: ORIGEN }, deDonde()) }) }).catch(() => {});
+        body: JSON.stringify({ p_datos: Object.assign({ pagina: PAGINA, nombre: YO.nombre || '', email: YO.email, whatsapp: YO.whatsapp || '', rubro: rubroParaGuardar(), origen: ORIGEN }, deDonde()) }) }).catch(() => {});
     }catch(e){}
     if(!RUBRO_URL){ try{ history.replaceState(null, '', '/aula/' + RUBRO + location.search); }catch(e){} }
     return seguir();
   }
-  if(!RUBRO_URL && !(YO && YO.rubro)) RUBRO = '';
   pintarRegistro();
-})();
+}
 </script>
 <script src="/supabase-config.js" defer></script>
 <script src="/password-fuerza.js" defer></script>

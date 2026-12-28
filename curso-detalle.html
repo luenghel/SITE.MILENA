@@ -1562,6 +1562,13 @@ function pintarVideoDirecto(slug, cl, compra){
       '<a href="' + enlaceClase(slug, cl) + '" style="font-size:13px;color:#E8B8C4">Abrir la clase completa →</a>' +
     '</div>';
   zona.style.display = '';
+  if(window.cmmVivo && cmmVivo.esCurso(slug)){
+    const fila = document.createElement('div');
+    fila.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:10px';
+    zona.prepend(fila);
+    cmmVivo.cuadrito(fila);
+    cmmVivo.aviso();
+  }
 }
 
 const esperarCurso = setInterval(function(){
@@ -1571,6 +1578,7 @@ const esperarCurso = setInterval(function(){
 }, 50);
 </script>
 
+<script src="/vivo-aviso.js" defer></script>
 <script src="app-instalar.js" defer></script>
 </body>
 </html>

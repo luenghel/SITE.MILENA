@@ -874,6 +874,13 @@ async function abrirClase(id, empujarHistorial){
 
   verPantalla('contenido');
 
+  // Clases del Movimiento Directo: cuadrito y aviso de la clase en vivo
+  if(window.cmmVivo && cmmVivo.esCurso(cursoSlug || curso?.slug)){
+    const barra = document.querySelector('.clase-top');
+    cmmVivo.cuadrito(barra, barra.querySelector('.btn-lista'));
+    cmmVivo.aviso();
+  }
+
   // Los comentarios y la opinión de esta clase
   cargarComentarios(cl.id);
   cargarOpinion(cl.id);
@@ -1749,5 +1756,6 @@ async function borrarComentario(id){
   </div>
 </div>
 
+<script src="/vivo-aviso.js" defer></script>
 </body>
 </html>
