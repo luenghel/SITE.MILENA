@@ -141,7 +141,7 @@ dialog li{padding:13px 0;border-top:2px solid var(--rosa2);font-weight:600;line-
 .sala h2{font-size:clamp(36px,4.6vw,58px)}
 /* oferta */
 .oferta{background:var(--oro);padding:110px 0}
-.oferta h2{max-width:12ch;margin-bottom:46px}
+.oferta h2{margin-bottom:46px}
 .pase{display:grid;grid-template-columns:1.25fr 1fr;border-radius:28px;overflow:hidden;background:#fff}
 .pase-l{padding:46px 44px}
 .pase-l ul{list-style:none}
@@ -223,6 +223,18 @@ footer a{color:inherit}
   .barra .boton{padding:17px}
 }
 
+/* bonos */
+.bonos{padding:110px 0;background:linear-gradient(180deg,#0E0509,#1A0A12)}
+.bonos h2{max-width:15ch;margin-bottom:50px}
+.bns{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 22px}
+.bn img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:.5px solid rgba(250,199,117,.4);margin-bottom:18px;background:#2D0A18}
+.bn h3{font-size:26px;line-height:1.1;margin-bottom:8px}
+.bn p{font-size:16.5px;color:var(--suave);margin-bottom:10px}
+.bn strong{font-size:15.5px;line-height:1.35;display:block;font-weight:600;color:var(--oro)}
+.prim{margin-top:48px;border:1px solid #D4A356;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(115deg,#7A1B2E,#2D0A18)}
+.prim p{padding:26px 30px;font-size:18.5px;line-height:1.4}.prim p+p{border-left:.5px solid rgba(250,199,117,.5)}
+.prim b{display:block;font:italic 500 30px/1.15 Georgia,serif;color:var(--oro)}
+.pase-r .sep{margin-bottom:0;font-size:17px}.sep s{white-space:nowrap;text-decoration-thickness:2px}
 /* ═══ IDENTIDAD DEL SITIO OFICIAL (mismos tonos, letra y botones que styles.css) ═══ */
 .gt{background:linear-gradient(95deg,#B8294A 0%,#E8B8C4 25%,#FAC775 50%,#D4A356 65%,#E8B8C4 85%,#B8294A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;padding-right:.08em}
 h2{font-size:clamp(36px,5.2vw,68px)}
@@ -322,6 +334,10 @@ footer{background:#0E0509;color:rgba(255,245,240,.6);border-top:.5px solid var(-
   .tapa .tt b{font-size:29px !important}
   .sala::before{background:linear-gradient(#0E0509,transparent 50px,transparent 120px,#0E0509 420px)}
   .pase-r{border-left:0;border-top:4px dotted #1A0A12}
+  .bonos{padding:74px 0}.bonos h2{margin-bottom:32px}
+  .bns{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 8px;gap:14px;scrollbar-width:none}.bns::-webkit-scrollbar{display:none}
+  .bn{flex:0 0 74%;scroll-snap-align:center}
+  .prim{grid-template-columns:1fr;margin-top:32px}.prim p{padding:22px 24px}.prim p+p{border-left:0;border-top:.5px solid rgba(250,199,117,.5)}
   .barra{background:rgba(14,5,9,.94);border-top:.5px solid rgba(250,199,117,.3);box-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}html{scroll-behavior:auto}}
@@ -427,15 +443,32 @@ fbq('track', 'PageView');
   <div><p>Trabaja en estrategia y posicionamiento desde 2018. Acompaña a dueñas de empresa y profesionales de todo el Paraguay a posicionar su marca, ordenar sus procesos y manejar sus redes con estrategia.</p><p>En el CMM puso ese camino en orden, para que sepas qué hacer primero.</p></div>
 </div></section>
 
+<section class="bonos"><div class="w">
+  <h2>Y no entrás solo al curso. <span class="gt">Entrás con todo esto.</span></h2>
+  <div class="bns">
+    <article class="bn"><img src="https://pdwooahpyustbqlrvlxz.supabase.co/storage/v1/object/public/imagenes/optim/cursos/1796234193316-thiehdphx.webp" alt="Clases en vivo" width="800" height="1200" loading="lazy"><h3>6 clases en vivo</h3><p>Una por semana con Milena, para implementar el curso en tu negocio.</p><strong>Incluidas</strong></article>
+    <article class="bn"><img src="https://pdwooahpyustbqlrvlxz.supabase.co/storage/v1/object/public/imagenes/optim/cursos/1796234220581-59syjtax0.webp" alt="Stories que Conectan y Venden" width="800" height="1200" loading="lazy"><h3>Stories que Conectan y Venden</h3><p>El curso para vender por historias sin cansar a tu audiencia.</p><strong>De bono. Por separado, Gs. 540.000</strong></article>
+    <article class="bn"><img src="https://pdwooahpyustbqlrvlxz.supabase.co/storage/v1/object/public/imagenes/optim/cursos/1796234105404-s4q3ba2oc.webp" alt="Presets Millonarios" width="800" height="1200" loading="lazy"><h3>Presets Millonarios</h3><p>Los 20 filtros de Milena para que tus fotos y videos se vean profesionales.</p><strong>De bono. Por separado, Gs. 250.000</strong></article>
+    <article class="bn" data-fin><img src="https://pdwooahpyustbqlrvlxz.supabase.co/storage/v1/object/public/imagenes/optim/cursos/1796234194804-n3v3gvuy6.webp" alt="LuenYo Financiero, ecosistema financiero" width="800" height="1200" loading="lazy"><h3>LuenYo Financiero</h3><p>El sistema para separar tu caja personal de la de tu negocio.</p><strong>De bono si entrás hasta el 7 de enero. Por separado, Gs. 1.000.000</strong></article>
+  </div>
+  <div class="prim" data-primeras>
+    <p><b>Las 10 primeras</b> se llevan un kit de grabación.</p>
+    <p><b>Las 5 primeras</b> se llevan el aparato que espeja el celular.</p>
+  </div>
+</div></section>
+
 <section class="oferta" id="inscripcion"><div class="w">
   <h2>Todo esto es tuyo <span class="gt">cuando entrás</span></h2>
   <div class="pase">
     <div class="pase-l"><ul data-lista>
       <li><b>9 módulos con 53 clases</b> grabadas, para verlas cuando puedas</li>
+      <li><b>6 clases en vivo con Milena</b>, una por semana, para implementar el curso</li>
+      <li><b>Stories que Conectan y Venden</b>, de bono</li>
+      <li><b>Presets Millonarios</b>, de bono</li>
+      <li data-fin><b>LuenYo Financiero</b>, de bono hasta el 7 de enero</li>
       <li><b>Acceso permanente</b>, para volver a cada clase cuando la necesites</li>
       <li><b>Módulos por etapas</b>, para aplicar antes de pasar al siguiente</li>
-      <li><b>Preguntas en cada clase</b>, en la misma página del video</li>
-      <li><b>Cuaderno propio</b> para guardar tus apuntes en la plataforma</li>
+      <li><b>Preguntas y cuaderno de apuntes</b> en cada clase</li>
       <li><b>Comunidad</b> para compartir con otras alumnas</li>
     </ul></div>
     <div class="pase-r" data-caja></div>
@@ -447,9 +480,9 @@ fbq('track', 'PageView');
   <div>
   <details><summary>¿Es para mí si recién empiezo?</summary><p>Sí. El curso arranca por validar tu rubro, tu cliente y tu imagen antes de hablar de contenidos y ventas.</p></details>
   <details><summary>¿Sirve para mi profesión?</summary><p>Está pensado para profesionales, prestadoras de servicio y empresas. Posicionamiento, contenidos, WhatsApp y fidelización se adaptan a tu rubro.</p></details>
-  <details><summary>¿Las clases son en vivo?</summary><p>Son clases grabadas: las mirás cuando podés y las pausás para ir aplicando.</p></details>
+  <details><summary>¿Las clases son en vivo?</summary><p>El curso está grabado, para verlo cuando podés. Además tenés 6 clases en vivo con Milena, una por semana, para aplicarlo en tu negocio.</p></details>
   <details><summary>¿Dónde veo el curso?</summary><p>En milenacmm.com, con tu email y tu contraseña. Funciona en el celular y en la computadora.</p></details>
-  <details><summary>¿Hasta cuándo puedo inscribirme?</summary><p>Las inscripciones abren el jueves 7 de enero y cierran el domingo 10 de enero de 2027 a las 23:59, hora de Paraguay.</p></details>
+  <details><summary>¿Hasta cuándo puedo inscribirme?</summary><p>Las inscripciones abren el lunes 4 de enero, en la clase en vivo de las 19:30, y cierran el domingo 10 de enero de 2027 a las 23:59, hora de Paraguay.</p></details>
   <details><summary>Tengo otra duda, ¿a quién le escribo?</summary><p>Escribinos por Instagram a <a href="https://www.instagram.com/milenamachado_cmm" target="_blank" rel="noopener">@milenamachado_cmm</a>.</p></details>
   </div>
 </div></section>
@@ -465,11 +498,12 @@ fbq('track', 'PageView');
 
 <script>
 // ═══ LO QUE SE CAMBIA ══════════════════════════════════════════════
-const ABRE   = '2027-01-07T00:00:00-03:00';
+const ABRE   = '2027-01-04T20:00:00-03:00';   // durante la clase en vivo de las 19:30
+const FIN_BONO = '2027-01-07T23:59:59-03:00'; // LuenYo Financiero
+const PRIMERAS = true;    // poner false cuando ya no queden el kit de grabación y el aparato
 const CIERRA = '2027-01-10T23:59:59-03:00';
 const PRECIO = 2500000;
 const CUOTAS   = '';      // ej: '5 cuotas de Gs. 550.000'
-const BONOS    = [];      // ej: ['<b>LuenYo Financiero</b>, para ordenar tus números']
 const GARANTIA = '';      // ej: 'Garantía de 7 días: si no te gusta, te devolvemos tu dinero.'
 const VIDEO    = '';      // ej: 'https://player.vimeo.com/video/123456'
 const COMPRAR = '/checkout?curso=cmm';           // cuando está abierta
@@ -480,7 +514,7 @@ const VER = new URLSearchParams(location.search).get('ver');
 const etapa = () => ['antes', 'abierta', 'cerrada'].includes(VER) ? VER
   : Date.now() < new Date(ABRE) ? 'antes' : Date.now() <= new Date(CIERRA) ? 'abierta' : 'cerrada';
 const TXT = {
-  antes:   { estado: 'Las inscripciones abren el jueves 7 de enero', boton: 'Avisame cuando abra', bajo: 'Dejás tus datos y entrás por ahí mismo el 7 de enero.' },
+  antes:   { estado: 'Las inscripciones abren el lunes 4 de enero', boton: 'Avisame cuando abra', bajo: 'Dejás tus datos y entrás por ahí mismo el 4 de enero.' },
   abierta: { estado: 'Inscripciones abiertas hasta el domingo 10 de enero', boton: 'Quiero entrar al CMM', bajo: 'Cierran el domingo 10 de enero a las 23:59.' },
   cerrada: { estado: 'Las inscripciones de enero ya cerraron', boton: 'Avisame de la próxima', bajo: 'Te escribimos cuando vuelvan a abrir.' }
 };
@@ -500,12 +534,16 @@ function cajaReloj(hasta){
 }
 function pintar(){
   const e = ultima = etapa(), t = TXT[e], href = e === 'abierta' ? COMPRAR : AVISAME;
+  const conFin = Date.now() <= new Date(FIN_BONO);
+  const suma = PRECIO + 540000 + 250000 + (conFin ? 1000000 : 0);   // CMM + Stories + Presets + LuenYo Financiero
+  todos('[data-fin]', x => { x.hidden = !conFin; });
+  todos('[data-primeras]', x => { x.hidden = !PRIMERAS || e === 'cerrada'; });
   todos('[data-estado]', x => { x.textContent = t.estado; });
   todos('[data-bajo]', x => { x.textContent = t.bajo; });
   const R = '<div class="reloj" role="timer">' + ['días', 'horas', 'min', 'seg'].map(x => '<div><b>0</b><span>' + x + '</span></div>').join('') + '</div>';
   document.querySelector('[data-caja]').innerHTML =
-    (e === 'antes' ? '<h3>Abre el jueves 7 de enero</h3><p>Dejá tus datos y te avisamos apenas abra. Ese día ves acá el precio y las formas de pago.</p>' + R
-    : e === 'abierta' ? '<h3>Tu lugar en el CMM</h3><div class="monto">Gs. ' + PRECIO.toLocaleString('es-PY') + '</div>' + (CUOTAS ? '<p>o ' + CUOTAS + '</p>' : '') + '<p>Cierra el domingo 10 de enero en</p>' + R
+    (e === 'antes' ? '<h3>Abre el lunes 4 de enero</h3><p>Milena abre las inscripciones en su clase en vivo gratuita, a las 19:30. Dejá tus datos para entrar por ahí mismo.</p>' + R
+    : e === 'abierta' ? '<h3>Tu lugar en el CMM</h3><p class="sep">Todo por separado: <s>Gs. ' + suma.toLocaleString('es-PY') + '</s></p><div class="monto">Gs. ' + PRECIO.toLocaleString('es-PY') + '</div>' + (CUOTAS ? '<p>o ' + CUOTAS + '</p>' : '') + '<p>Cierra el domingo 10 de enero en</p>' + R
     : '<h3>Inscripciones cerradas</h3><p>Dejanos tus datos y te avisamos cuando abra la próxima.</p>') +
     '<a class="boton oro" data-cta="Precio" href="' + href + '">' + t.boton + '</a>' +
     (GARANTIA && e === 'abierta' ? '<p class="garantia">' + GARANTIA + '</p>' : '');
@@ -515,7 +553,6 @@ function pintar(){
   if(e !== 'cerrada') cajaReloj(e === 'antes' ? ABRE : CIERRA);
 }
 pintar();
-BONOS.forEach(b => document.querySelector('[data-lista]').insertAdjacentHTML('beforeend', '<li class="bono">' + b + '</li>'));
 if(VIDEO){ const v = document.querySelector('[data-video]'); v.hidden = false; v.querySelector('.w > div').innerHTML = '<iframe src="' + VIDEO + '" title="Video de presentación" allow="autoplay; fullscreen" allowfullscreen></iframe>'; }
 // Clases de cada módulo
 const dlg = document.getElementById('dlg');

@@ -18,7 +18,7 @@
      MOVIMIENTO DIRECTO · enlaces de ManyChat
        /md/vivo    clase en vivo 04/01 19:30
        /md/parte2  video parte 2 · 05/01
-       /md/cmm     inscripción CMM · 07/01 al 10/01 23:59
+       /md/cmm     inscripción CMM · 04/01 (20:00) al 10/01 23:59
      1) se registra · 2) "Muy pronto" + cuenta regresiva · 3) se abre solo
      ═══════════════════════════════════════════════════════════════ */
   *{box-sizing:border-box;margin:0;padding:0}
@@ -168,7 +168,7 @@ const PIEZAS = {
   cmm: {
     etiqueta: 'CREANDO MENTES MILLONARIAS',
     registro: 'Registrate para acceder a la inscripción al CMM',
-    libera: '2027-01-07T00:00:00-03:00',
+    libera: '2027-01-04T20:00:00-03:00',
     cierra: '2027-01-10T23:59:59-03:00',
     prontoTit: 'Muy pronto: las inscripciones al CMM',
     prontoTxt: f => 'Las inscripciones abren el <b>' + f + '</b>, acá mismo. Faltan:',
@@ -388,7 +388,7 @@ function pintarAbierto(){
   app.innerHTML =
     '<div class="etiqueta">' + PIEZA.etiqueta + '</div>' +
     '<h1>' + limpiar(INFO.titulo || PIEZA.abiertoTit) + '</h1>' +
-    (INFO.bono ? '<div class="bono"><b>🎁 SOLO HOY</b>' + limpiar(INFO.bono) + '</div>' : '') +
+    (INFO.bono ? '<div class="bono"><b>🎁 BONO DE APERTURA</b>' + limpiar(INFO.bono) + '</div>' : '') +
     (v
       ? '<div class="video">' + (v.tipo === 'archivo'
           ? '<video src="' + limpiar(v.src) + '" controls playsinline preload="metadata"></video>'
