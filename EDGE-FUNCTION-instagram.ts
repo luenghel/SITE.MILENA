@@ -10,7 +10,10 @@
 // ═══════════════════════════════════════════════════════════════
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const API = 'https://graph.instagram.com/v25.0'
+// Apps nuevas (inicio de sesión unificado): token EAA… → graph.facebook.com
+// Apps con inicio de sesión de Instagram: token IG… → graph.instagram.com
+const esTokenIG = (t: string) => t.startsWith('IG')
+const api = (t: string) => esTokenIG(t) ? 'https://graph.instagram.com/v25.0' : 'https://graph.facebook.com/v26.0'
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
 // El sitio abre con y sin www: se permiten los dos
@@ -45,7 +48,7 @@ async function secreto(nombre: string): Promise<string> {
 }
 
 async function graph(metodo: string, ruta: string, token: string, cuerpo?: unknown) {
-  const r = await fetch(API + ruta, {
+  const r = await fetch(api(token) + ruta, {
     method: metodo,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: cuerpo ? JSON.stringify(cuerpo) : undefined,
@@ -150,6 +153,7 @@ async function renovarToken(cfg: any) {
   if (falta > 20 * 864e5 || falta < 0) return
   try {
     const t = await secreto('ig_token')
+    if (!esTokenIG(t)) return
     const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(t)}`)
     const d = await r.json()
     if (!d.access_token) throw new Error(d.error?.message || 'sin token')
@@ -187,14 +191,25 @@ async function accion(req: Request, b: any) {
     const token = String(b.valor || '').trim()
     if (token.length < 40) return json({ error: 'Ese token no parece completo' }, 400)
     try {
-      const yo = await graph('GET', '/me?fields=user_id,username,account_type', token)
-      const id = String(yo.user_id || yo.id)
+      let id = '', usuario = ''
+      if (esTokenIG(token)) {
+        const yo = await graph('GET', '/me?fields=user_id,username', token)
+        id = String(yo.user_id || yo.id); usuario = yo.username
+      } else {
+        const r = await graph('GET', '/me/assigned_instagram_accounts?fields=id,username&limit=50', token)
+        const cuentas = (r.data || []) as { id: string; username: string }[]
+        const pedido = String(b.usuario || '').replace('@', '').trim().toLowerCase()
+        const c = pedido ? cuentas.find(x => x.username?.toLowerCase() === pedido) : cuentas.length === 1 ? cuentas[0] : null
+        if (!cuentas.length) return json({ error: 'Ese token no tiene ninguna cuenta de Instagram asignada' }, 400)
+        if (!c) return json({ error: 'Ese token tiene varias cuentas: elegí cuál', cuentas: cuentas.map(x => x.username) }, 400)
+        id = String(c.id); usuario = c.username
+      }
       await graph('POST', `/${id}/subscribed_apps?subscribed_fields=comments,messages`, token)
       const { error } = await db.rpc('ig_guardar_secreto', { p_nombre: 'ig_token', p_valor: token })
       if (error) throw error
-      const { error: e2 } = await db.from('ig_config').update({ ig_id: id, usuario: yo.username, token_vence: new Date(Date.now() + 59 * 864e5).toISOString(), actualizado_en: new Date().toISOString() }).eq('id', 1)
+      const { error: e2 } = await db.from('ig_config').update({ ig_id: id, usuario, token_vence: esTokenIG(token) ? new Date(Date.now() + 59 * 864e5).toISOString() : null, actualizado_en: new Date().toISOString() }).eq('id', 1)
       if (e2) throw e2
-      return json({ ok: true, usuario: yo.username, tipo: yo.account_type })
+      return json({ ok: true, usuario })
     } catch (e) { return json({ error: (e as Error).message }, 400) }
   }
 

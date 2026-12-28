@@ -4245,7 +4245,7 @@ body{visibility:hidden}
           <div style="display:flex;gap:8px"><input class="form-input" id="igVerify" readonly aria-label="Verify token" style="flex:1;min-width:0"><button class="btn-secondary" onclick="copiarIG('igVerify')">Copiar</button></div>
         </div>
         <div class="frm-campo ancho">
-          <span class="form-label">3 · CLAVE SECRETA DE LA APP DE INSTAGRAM</span>
+          <span class="form-label">3 · CLAVE SECRETA DE LA APP (APP SECRET)</span>
           <div style="display:flex;gap:8px"><input class="form-input" id="igClave" type="password" autocomplete="off" aria-label="Clave secreta" style="flex:1;min-width:0"><button class="btn-secondary" onclick="secretoIG('guardar_clave','igClave',this)">Guardar</button></div>
         </div>
         <div class="frm-campo ancho">
@@ -8880,7 +8880,7 @@ body{visibility:hidden}
         body: JSON.stringify(cuerpo)
       });
       const d = await r.json().catch(() => ({}));
-      return r.ok ? d : { error: d.error || 'No respondió el servidor' };
+      return r.ok ? d : { ...d, error: d.error || 'No respondió el servidor' };
     }catch(e){ return { error: 'Sin conexión. Probá de nuevo.' }; }
   }
 
@@ -8907,7 +8907,7 @@ body{visibility:hidden}
     if(!igCfg.webhook_verificado_en) falta.push('verificar la URL en Meta');
     if(!est.tiene_token) falta.push('el token de la cuenta');
     let txt = est.error ? 'No se pudo revisar la conexión: ' + est.error : falta.length ? 'Falta para conectar: ' + falta.join(', ') + '. Los campos están al final de esta página.' : '';
-    if(!txt && igCfg.firma_mala_en && (!igCfg.ultimo_aviso_en || igCfg.firma_mala_en > igCfg.ultimo_aviso_en)) txt = 'Llegó un aviso de Meta que no coincide con la clave secreta. Revisá que sea la clave de la app de Instagram.';
+    if(!txt && igCfg.firma_mala_en && (!igCfg.ultimo_aviso_en || igCfg.firma_mala_en > igCfg.ultimo_aviso_en)) txt = 'Llegó un aviso de Meta que no coincide con la clave secreta. Revisá que sea la clave secreta de la app CMM Respuestas.';
     if(!txt && igCfg.token_vence && new Date(igCfg.token_vence) < new Date()) txt = 'El token venció. Generá uno nuevo en Meta y pegalo abajo.';
     aviso.style.display = txt ? 'block' : 'none';
     aviso.textContent = txt;
@@ -8996,7 +8996,11 @@ body{visibility:hidden}
     const el = document.getElementById(campo), v = el.value.trim();
     if(!v) return mostrarToast('Pegá el dato primero', true);
     b.disabled = true;
-    const d = await llamarIG({ accion, valor: v });
+    let d = await llamarIG({ accion, valor: v });
+    if(d.cuentas){
+      const u = prompt('Ese token tiene varias cuentas. Escribí cuál conectar:\n\n' + d.cuentas.join('\n'));
+      if(u) d = await llamarIG({ accion, valor: v, usuario: u });
+    }
     b.disabled = false;
     if(d.error) return mostrarToast(d.error, true);
     el.value = '';
