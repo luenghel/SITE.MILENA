@@ -2231,6 +2231,10 @@ body{visibility:hidden}
       Páginas de captura
       <span class="sidebar-badge dim" id="capturaCount">0</span>
     </a>
+    <a href="#" onclick="cambiarTab('instagram')" class="sidebar-item" id="nav-instagram">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.2" y1="6.8" x2="17.21" y2="6.8"/></svg>
+      Instagram
+    </a>
     <a href="#" onclick="cambiarTab('faltan')" class="sidebar-item" id="nav-faltan">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Sin terminar
@@ -4162,6 +4166,120 @@ body{visibility:hidden}
     </div>
     <div id="faltanResumen" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px"></div>
     <div id="faltanLista"><div style="padding:30px;text-align:center;color:rgba(255,245,240,0.5)">Cargando…</div></div>
+  </div>
+
+  <!-- ═══ INSTAGRAM: COMENTARIO → MENSAJE ═══ -->
+  <div class="tab-content" id="content-instagram">
+    <div class="pm-cab" style="margin-bottom:14px">
+      <div>
+        <h3 class="chart-title" style="margin-bottom:2px">Respuestas de Instagram</h3>
+        <p class="chart-subtitle">Alguien comenta una palabra y recibe el link por mensaje privado, solo.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-secondary" onclick="editarReglaIG()">+ Nueva palabra</button>
+        <button class="btn-secondary" onclick="cargarInstagram()">Actualizar</button>
+      </div>
+    </div>
+    <div id="igAviso" class="met-aviso" style="display:none"></div>
+
+    <div class="pm-seccion">
+      <div class="frm-pestanas" id="igModos" style="margin-bottom:10px">
+        <button class="frm-pestana" data-m="apagado" onclick="modoIG('apagado')">Apagado</button>
+        <button class="frm-pestana" data-m="prueba" onclick="modoIG('prueba')">Prueba</button>
+        <button class="frm-pestana" data-m="activo" onclick="modoIG('activo')">Activo para todos</button>
+      </div>
+      <p class="frm-ayuda" id="igModoTxt" style="margin-bottom:0"></p>
+      <div id="igPruebaCaja" style="display:none;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <input class="form-input" id="igUsuarios" aria-label="Usuarios de prueba" placeholder="@usuario1, @usuario2" style="flex:1;min-width:200px">
+        <button class="btn-secondary" onclick="guardarUsuariosIG()">Guardar usuarios</button>
+      </div>
+      <div class="toggle-row" style="margin:16px 0 0">
+        <div class="toggle-info">
+          <div class="toggle-label">Responder también a los mensajes privados</div>
+          <div class="toggle-help">Si alguien escribe la palabra por mensaje, recibe lo mismo. Solo funciona en "Activo para todos".</div>
+        </div>
+        <div class="toggle-switch" id="igDm" role="switch" tabindex="0" aria-label="Responder mensajes privados" onclick="dmIG()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dmIG()}"></div>
+      </div>
+    </div>
+
+    <div class="met-tarjetas" id="igNumeros"></div>
+
+    <div class="pm-seccion">
+      <div class="pm-cab"><div>
+        <h3 class="chart-title" style="margin-bottom:2px">Palabras y mensajes</h3>
+        <p class="chart-subtitle">Da igual si escriben con tilde, en mayúscula o con emojis. Tocá una para editarla.</p>
+      </div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <input class="form-input" id="igSimTexto" aria-label="Comentario para probar" placeholder="Escribí un comentario y mirá qué respondería" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')simularIG()">
+        <button class="btn-secondary" onclick="simularIG()">Probar</button>
+      </div>
+      <div id="igSimRes" style="margin-bottom:14px"></div>
+      <div class="frm-lista" id="igReglas"></div>
+    </div>
+
+    <div class="pm-seccion">
+      <div class="pm-cab">
+        <div>
+          <h3 class="chart-title" style="margin-bottom:2px">Historial</h3>
+          <p class="chart-subtitle">Los últimos 100 comentarios que llegaron.</p>
+        </div>
+        <select class="form-input" id="igFiltro" aria-label="Filtrar historial" style="width:auto;appearance:auto" onchange="pintarEventosIG()">
+          <option value="">Todos</option><option value="enviado">Enviados</option><option value="error">Con error</option><option value="sin_regla">Sin palabra</option>
+        </select>
+      </div>
+      <div id="igEventos"></div>
+    </div>
+
+    <div class="pm-seccion">
+      <div class="pm-cab"><div>
+        <h3 class="chart-title" style="margin-bottom:2px">Conexión con Meta</h3>
+        <p class="chart-subtitle" id="igConTxt"></p>
+      </div></div>
+      <div class="frm-campos">
+        <div class="frm-campo ancho">
+          <span class="form-label">1 · URL DE DEVOLUCIÓN DE LLAMADA (CALLBACK URL)</span>
+          <div style="display:flex;gap:8px"><input class="form-input" id="igUrl" readonly aria-label="Callback URL" style="flex:1;min-width:0"><button class="btn-secondary" onclick="copiarIG('igUrl')">Copiar</button></div>
+        </div>
+        <div class="frm-campo ancho">
+          <span class="form-label">2 · TOKEN DE VERIFICACIÓN (VERIFY TOKEN)</span>
+          <div style="display:flex;gap:8px"><input class="form-input" id="igVerify" readonly aria-label="Verify token" style="flex:1;min-width:0"><button class="btn-secondary" onclick="copiarIG('igVerify')">Copiar</button></div>
+        </div>
+        <div class="frm-campo ancho">
+          <span class="form-label">3 · CLAVE SECRETA DE LA APP DE INSTAGRAM</span>
+          <div style="display:flex;gap:8px"><input class="form-input" id="igClave" type="password" autocomplete="off" aria-label="Clave secreta" style="flex:1;min-width:0"><button class="btn-secondary" onclick="secretoIG('guardar_clave','igClave',this)">Guardar</button></div>
+        </div>
+        <div class="frm-campo ancho">
+          <span class="form-label">4 · TOKEN DE ACCESO DE LA CUENTA</span>
+          <div style="display:flex;gap:8px"><input class="form-input" id="igToken" type="password" autocomplete="off" aria-label="Token de acceso" style="flex:1;min-width:0"><button class="btn-secondary" onclick="secretoIG('conectar','igToken',this)">Conectar</button></div>
+          <span class="frm-nota">La clave y el token se guardan cifrados. Después de guardarlos ya no se pueden ver, solo reemplazar.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frm-fondo" id="igFondo" onclick="if(event.target===this)cerrarReglaIG()">
+    <div class="frm-modal chico">
+      <div class="frm-modal-cab">
+        <div><div class="frm-modal-sub">INSTAGRAM</div><div class="frm-modal-tit" id="igEdTit">Nueva palabra</div></div>
+        <button class="frm-x" onclick="cerrarReglaIG()" aria-label="Cerrar">×</button>
+      </div>
+      <div class="frm-modal-cuerpo">
+        <div class="frm-campos">
+          <label class="frm-campo ancho"><span class="form-label">NOMBRE (SOLO PARA VOS)</span><input class="form-input" id="igEdNombre"></label>
+          <label class="frm-campo ancho"><span class="form-label">PALABRAS QUE LO ACTIVAN</span><input class="form-input" id="igEdPalabras" placeholder="NUTRI, NUTRICIONISTA">
+            <span class="frm-nota">Separadas por coma. Cuenta la palabra entera: "CONTA" no se activa con "contame".</span></label>
+          <label class="frm-campo ancho"><span class="form-label">MENSAJE PRIVADO</span><textarea class="form-input" id="igEdMensaje" rows="8" maxlength="1000"></textarea></label>
+          <label class="frm-campo ancho"><span class="form-label">RESPUESTA EN EL COMENTARIO · UNA POR RENGLÓN</span><textarea class="form-input" id="igEdPublicas" rows="3"></textarea>
+            <span class="frm-nota">Se elige una al azar cada vez. Vacío = no responde en público.</span></label>
+        </div>
+        <div class="toggle-row"><div class="toggle-info"><div class="toggle-label">Activa</div></div>
+          <div class="toggle-switch on" id="igEdActiva" role="switch" tabindex="0" aria-label="Activa" onclick="this.classList.toggle('on')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"></div></div>
+        <div style="display:flex;gap:8px;justify-content:space-between">
+          <button class="btn-secondary" id="igEdBorrar" onclick="borrarReglaIG()">Borrar</button>
+          <button class="btn btn-gold btn-primary" onclick="guardarReglaIG(this)">Guardar</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="tab-content" id="content-captura">
@@ -8750,6 +8868,183 @@ body{visibility:hidden}
   }
 
 
+  // ═══ INSTAGRAM: comentario → mensaje ═══
+  let igCfg = null, igReglas = [], igEventos = [], igEditando = null;
+
+  async function llamarIG(cuerpo){
+    try{
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch(SUPABASE_URL + '/functions/v1/instagram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session ? session.access_token : ''), 'apikey': SUPABASE_ANON_KEY },
+        body: JSON.stringify(cuerpo)
+      });
+      const d = await r.json().catch(() => ({}));
+      return r.ok ? d : { error: d.error || 'No respondió el servidor' };
+    }catch(e){ return { error: 'Sin conexión. Probá de nuevo.' }; }
+  }
+
+  async function cargarInstagram(){
+    const aviso = document.getElementById('igAviso');
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    const contar = (estado, desde) => { let q = sb.from('ig_eventos').select('id', { count: 'exact', head: true }).eq('estado', estado); if(desde) q = q.gte('creado_en', desde); return q; };
+    const [c, r, e, est, nHoy, nTot, nErr] = await Promise.all([
+      sb.from('ig_config').select('*').eq('id', 1).single(),
+      sb.from('ig_reglas').select('*').order('orden').order('creado_en'),
+      sb.from('ig_eventos').select('*').order('creado_en', { ascending: false }).limit(100),
+      llamarIG({ accion: 'estado' }),
+      contar('enviado', hoy.toISOString()), contar('enviado'), contar('error')
+    ]);
+    if(c.error || r.error || e.error){
+      aviso.style.display = 'block';
+      aviso.textContent = 'No se pudo cargar: ' + (c.error || r.error || e.error).message;
+      return;
+    }
+    igCfg = c.data; igReglas = r.data; igEventos = e.data;
+
+    const falta = [];
+    if(!est.tiene_clave) falta.push('la clave secreta');
+    if(!igCfg.webhook_verificado_en) falta.push('verificar la URL en Meta');
+    if(!est.tiene_token) falta.push('el token de la cuenta');
+    let txt = est.error ? 'No se pudo revisar la conexión: ' + est.error : falta.length ? 'Falta para conectar: ' + falta.join(', ') + '. Los campos están al final de esta página.' : '';
+    if(!txt && igCfg.firma_mala_en && (!igCfg.ultimo_aviso_en || igCfg.firma_mala_en > igCfg.ultimo_aviso_en)) txt = 'Llegó un aviso de Meta que no coincide con la clave secreta. Revisá que sea la clave de la app de Instagram.';
+    if(!txt && igCfg.token_vence && new Date(igCfg.token_vence) < new Date()) txt = 'El token venció. Generá uno nuevo en Meta y pegalo abajo.';
+    aviso.style.display = txt ? 'block' : 'none';
+    aviso.textContent = txt;
+
+    document.getElementById('igConTxt').textContent = est.tiene_token
+      ? 'Conectado a @' + (igCfg.usuario || '') + (igCfg.ultimo_aviso_en ? ' · último aviso de Meta: ' + fechaIG(igCfg.ultimo_aviso_en) : ' · todavía no llegó ningún aviso de Meta')
+      : 'Todavía sin conectar.';
+    document.getElementById('igUrl').value = SUPABASE_URL + '/functions/v1/instagram';
+    document.getElementById('igVerify').value = igCfg.verify_token;
+    document.getElementById('igClave').placeholder = est.tiene_clave ? 'Guardada. Pegá otra para reemplazarla' : 'Pegá la clave acá';
+    document.getElementById('igToken').placeholder = est.tiene_token ? 'Guardado. Pegá otro para reemplazarlo' : 'Pegá el token acá';
+    document.getElementById('igUsuarios').value = (igCfg.usuarios_prueba || []).map(u => '@' + u.replace('@','')).join(', ');
+
+    const tarj = (n, t) => '<div class="chart-card" style="padding:16px 18px"><div style="font-size:26px;font-weight:600;font-variant-numeric:tabular-nums">' + (n == null ? '—' : n) + '</div><div class="frm-nota">' + t + '</div></div>';
+    document.getElementById('igNumeros').innerHTML = tarj(nHoy.count, 'Mensajes enviados hoy') + tarj(nTot.count, 'Enviados en total') + tarj(nErr.count, 'Con error');
+    pintarModoIG(); pintarReglasIG(); pintarEventosIG();
+  }
+
+  function fechaIG(f){ return new Date(f).toLocaleString('es-PY', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'America/Asuncion' }); }
+
+  function pintarModoIG(){
+    document.querySelectorAll('#igModos button').forEach(b => b.classList.toggle('on', b.dataset.m === igCfg.modo));
+    document.getElementById('igModoTxt').textContent = {
+      apagado: 'No responde a nadie. Los comentarios igual se anotan en el historial.',
+      prueba: 'Responde solo a los usuarios de esta lista. Sirve para probar con ManyChat todavía prendido.',
+      activo: 'Responde a cualquiera que comente una de las palabras. Apagá esas mismas palabras en ManyChat para que nadie reciba dos mensajes.'
+    }[igCfg.modo];
+    document.getElementById('igPruebaCaja').style.display = igCfg.modo === 'prueba' ? 'flex' : 'none';
+    const dm = document.getElementById('igDm');
+    dm.classList.toggle('on', igCfg.responder_dm); dm.setAttribute('aria-checked', igCfg.responder_dm);
+  }
+
+  async function cambiarIG(cambio, ok){
+    const { error } = await sb.from('ig_config').update({ ...cambio, actualizado_en: new Date().toISOString() }).eq('id', 1);
+    if(error) return mostrarToast('No se pudo guardar: ' + error.message, true);
+    Object.assign(igCfg, cambio); pintarModoIG(); mostrarToast(ok);
+  }
+  function modoIG(m){
+    if(!igCfg || m === igCfg.modo) return;
+    if(m === 'activo' && !confirm('¿Activar para todos? Desde ahora cualquiera que comente una de las palabras recibe el mensaje.')) return;
+    cambiarIG({ modo: m }, m === 'activo' ? 'Activado para todos' : m === 'prueba' ? 'En modo prueba' : 'Apagado');
+  }
+  function dmIG(){ if(igCfg) cambiarIG({ responder_dm: !igCfg.responder_dm }, 'Guardado'); }
+  function guardarUsuariosIG(){
+    cambiarIG({ usuarios_prueba: document.getElementById('igUsuarios').value.split(/[,\s]+/).map(u => u.replace('@','').trim().toLowerCase()).filter(Boolean) }, 'Usuarios de prueba guardados');
+  }
+
+  function pintarReglasIG(){
+    document.getElementById('igReglas').innerHTML = igReglas.length ? igReglas.map(r =>
+      '<div class="frm-card" role="button" tabindex="0" onclick="editarReglaIG(\'' + r.id + '\')" onkeydown="if(event.key===\'Enter\')this.click()">' +
+        '<div class="frm-card-cab"><div class="frm-card-nom">' + esc(r.nombre) + '</div><span class="frm-estado ' + (r.activa ? 'on">ACTIVA' : 'off">APAGADA') + '</span></div>' +
+        '<div class="frm-card-link">' + r.palabras.map(esc).join(' · ') + '</div>' +
+        '<div class="frm-card-num">' + esc((r.mensaje.match(/https?:\/\/\S+/) || ['Sin link'])[0].replace('https://','')) + '</div>' +
+      '</div>').join('') : '<div class="met-vacio">Todavía no hay palabras. Tocá <strong>+ Nueva palabra</strong> para crear la primera.</div>';
+  }
+
+  function pintarEventosIG(){
+    const f = document.getElementById('igFiltro').value;
+    const nom = { enviado:'Enviado', error:'Error', sin_regla:'Sin palabra', apagado:'No se envió (apagado)', repetido:'Repetido', recibido:'Enviando' };
+    const lista = igEventos.filter(e => !f || e.estado === f);
+    document.getElementById('igEventos').innerHTML = lista.length ? lista.map(e =>
+      '<div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:0.5px solid rgba(255,245,240,0.08)">' +
+        '<div style="min-width:0;overflow-wrap:anywhere"><div style="font-size:13px"><strong>' + (e.autor_usuario ? '@' + esc(e.autor_usuario) : 'Mensaje privado') + '</strong> ' + esc(e.texto) + '</div>' +
+        '<div class="frm-nota">' + fechaIG(e.creado_en) + (e.regla_nombre ? ' · ' + esc(e.regla_nombre) : '') + (e.error ? ' · ' + esc(e.error) : '') + '</div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-shrink:0"><span class="frm-estado ' + (e.estado === 'enviado' ? 'on' : 'off') + '"' + (e.estado === 'error' ? ' style="background:rgba(226,75,74,.18);color:#F7A8A8"' : '') + '>' + nom[e.estado].toUpperCase() + '</span>' +
+        (e.estado === 'error' ? '<button class="btn-secondary" style="padding:7px 11px" onclick="reintentarIG(' + e.id + ',this)">Reintentar</button>' : '') + '</div></div>'
+    ).join('') : '<div class="met-vacio">No hay comentarios para mostrar.</div>';
+  }
+
+  async function reintentarIG(id, b){
+    b.disabled = true;
+    const d = await llamarIG({ accion: 'reintentar', id });
+    mostrarToast(d.error || 'Mensaje enviado', !!d.error);
+    cargarInstagram();
+  }
+
+  async function simularIG(){
+    const t = document.getElementById('igSimTexto').value.trim(), c = document.getElementById('igSimRes');
+    if(!t) return;
+    const d = await llamarIG({ accion: 'simular', texto: t });
+    c.innerHTML = d.error ? '<div class="frm-nota">' + esc(d.error) + '</div>' : !d.regla ? '<div class="frm-nota">Con ese comentario no respondería nada.</div>'
+      : '<div class="chart-card" style="padding:16px 18px"><div class="frm-nota" style="margin-bottom:8px">Responde con: ' + esc(d.regla.nombre) + '</div><div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(d.regla.mensaje) + '</div>' + (d.regla.publica ? '<div class="frm-nota" style="margin-top:10px">Y en el comentario: ' + esc(d.regla.publica) + '</div>' : '') + '</div>';
+  }
+
+  async function secretoIG(accion, campo, b){
+    const el = document.getElementById(campo), v = el.value.trim();
+    if(!v) return mostrarToast('Pegá el dato primero', true);
+    b.disabled = true;
+    const d = await llamarIG({ accion, valor: v });
+    b.disabled = false;
+    if(d.error) return mostrarToast(d.error, true);
+    el.value = '';
+    mostrarToast(d.usuario ? 'Conectado a @' + d.usuario : 'Clave guardada');
+    cargarInstagram();
+  }
+  async function copiarIG(id){
+    try{ await navigator.clipboard.writeText(document.getElementById(id).value); mostrarToast('Copiado'); }
+    catch(e){ document.getElementById(id).select(); mostrarToast('Apretá Ctrl+C para copiar', true); }
+  }
+
+  function editarReglaIG(id){
+    const r = igReglas.find(x => x.id === id);
+    igEditando = r ? r.id : null;
+    document.getElementById('igEdTit').textContent = r ? r.nombre : 'Nueva palabra';
+    document.getElementById('igEdNombre').value = r ? r.nombre : '';
+    document.getElementById('igEdPalabras').value = r ? r.palabras.join(', ') : '';
+    document.getElementById('igEdMensaje').value = r ? r.mensaje : '';
+    document.getElementById('igEdPublicas').value = r ? r.respuestas_publicas.join('\n') : '';
+    document.getElementById('igEdActiva').classList.toggle('on', r ? r.activa : true);
+    document.getElementById('igEdBorrar').style.visibility = r ? 'visible' : 'hidden';
+    document.getElementById('igFondo').classList.add('show');
+  }
+  function cerrarReglaIG(){ document.getElementById('igFondo').classList.remove('show'); }
+
+  async function guardarReglaIG(b){
+    const v = id => document.getElementById(id).value.trim();
+    const fila = {
+      nombre: v('igEdNombre'), mensaje: v('igEdMensaje'),
+      palabras: v('igEdPalabras').split(',').map(p => p.trim().toUpperCase()).filter(Boolean),
+      respuestas_publicas: v('igEdPublicas').split('\n').map(p => p.trim()).filter(Boolean),
+      activa: document.getElementById('igEdActiva').classList.contains('on'),
+      actualizado_en: new Date().toISOString()
+    };
+    if(!fila.nombre || !fila.palabras.length || !fila.mensaje) return mostrarToast('Completá nombre, palabras y mensaje', true);
+    b.disabled = true;
+    const { error } = igEditando ? await sb.from('ig_reglas').update(fila).eq('id', igEditando) : await sb.from('ig_reglas').insert(fila);
+    b.disabled = false;
+    if(error) return mostrarToast('No se pudo guardar: ' + error.message, true);
+    cerrarReglaIG(); mostrarToast('Guardado'); cargarInstagram();
+  }
+  async function borrarReglaIG(){
+    if(!igEditando || !confirm('¿Borrar esta palabra y su mensaje? No se puede deshacer.')) return;
+    const { error } = await sb.from('ig_reglas').delete().eq('id', igEditando);
+    if(error) return mostrarToast('No se pudo borrar: ' + error.message, true);
+    cerrarReglaIG(); mostrarToast('Borrado'); cargarInstagram();
+  }
+
   async function cargarCaptura(){
     const falta = document.getElementById('capFalta');
     if(!falta) return;
@@ -9257,6 +9552,7 @@ body{visibility:hidden}
     if(tab === 'pesquisa') cargarPesquisa();
     if(tab === 'seguimiento') cargarSeguimiento();
     if(tab === 'captura') cargarCaptura();
+    if(tab === 'instagram') cargarInstagram();
     if(tab === 'faltan') cargarFaltan();
     if(tab === 'clases') cargarAulas('clasesAulas');
     if(tab === 'envios') cargarEnviosEmail();
