@@ -160,10 +160,8 @@ const RUBROS = {
   'personal-trainer': { nombre: 'Personal trainer',            para: 'personal trainers',            palabras: ['trainer', 'personal', 'personaltrainer'] },
   'estetica':         { nombre: 'Estética',                    para: 'profesionales de estética',    palabras: ['esteticista'] },
   'contadora':        { nombre: 'Contadora',                   para: 'contadoras',                   palabras: ['conta', 'contador', 'contadoras'] },
-  'ingeniera':        { nombre: 'Ingeniera',                   para: 'ingenieras',                   palabras: ['inge', 'ingeniero', 'ingenieras'] },
   'empresas':         { nombre: 'Dueña de empresa con equipo', para: 'dueñas de empresa con equipo', palabras: ['empresa', 'empresaria'] },
-  'estudiantes':      { nombre: 'Estudiante de último año',    para: 'estudiantes de último año',    palabras: ['estudiante'] },
-  'servicios':        { nombre: 'Prestadora de servicios',     para: 'prestadoras de servicio',      palabras: ['servicio', 'prestadora', 'prestadoras'] }
+  'servicios':        { nombre: 'Prestadora de servicios',     para: 'prestadoras de servicio',      palabras: ['servicio', 'prestadora', 'prestadoras', 'ingeniera', 'ingenieras', 'ingeniero', 'inge', 'estudiantes', 'estudiante'] }
 };
 const quitarTildes = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 function rubroDe(t){
@@ -183,6 +181,8 @@ const RUBRO_URL = (function(){
 const ORIGEN = String(PARAMS.get('origen') || PARAMS.get('o') || '').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 30).toUpperCase();
 
 let RUBRO = RUBRO_URL;
+// Ingeniera y Estudiantes ya no tienen clase propia: van a la de servicios
+if(RUBRO === 'servicios' && /\/aula\/(inge|estudiante)/i.test(location.pathname)) history.replaceState(null, '', '/aula/servicios' + location.search);
 let YO = null;            // { nombre, email, whatsapp, rubro }
 let INFO = null;          // lo que devuelve aula_rubro
 let enviando = false;
