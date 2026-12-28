@@ -55,32 +55,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .video div div{aspect-ratio:16/9;border-radius:20px;overflow:hidden;max-width:940px;margin:0 auto;background:#000}
 .video iframe{width:100%;height:100%;border:0}
 
-/* antes y después */
-.cambio{padding:110px 0 100px;background:#fff}
-.cambio h2{max-width:13ch}
-.cambio .w>p{font-size:20px;max-width:34em;margin:22px 0 54px}
-.tels{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:44px;align-items:center}
-.tel{border-radius:38px;padding:24px 20px 0;overflow:hidden;background:#fff;border:9px solid var(--vino);height:560px;font-size:14.5px;line-height:1.38}
-.tel.hoy{filter:saturate(.25);opacity:.85;height:480px;border-color:#9A8A8E}
-.tel.ya{box-shadow:0 34px 70px rgba(209,0,63,.28);border-color:var(--rojo)}
-.ph{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.av{width:68px;height:68px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:850;font-size:25px;background:#DDD0D3;color:#fff}
-.ya .av{background:var(--rojo)}
-.ph b{font-size:17px;display:block;line-height:1.2}
-.dst{display:flex;gap:12px;margin:16px 0;font-size:12.5px;text-align:center}
-.dst span{flex:1}.dst span::before{content:'';display:block;width:50px;height:50px;border-radius:50%;margin:0 auto 5px;background:var(--rosa2);border:3px solid var(--rojo)}
-.bt{display:block;background:var(--rojo);color:#fff;border-radius:9px;padding:9px;text-align:center;font-weight:750}
-.hoy .bt{background:#EEE6E8;color:#6b5a5e}
-.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px -20px 0}
-.gr i{aspect-ratio:4/5;font-style:normal;font-weight:850;font-size:14px;line-height:1.08;padding:9px;display:flex;align-items:flex-end;background:var(--rosa);color:var(--vino)}
-.gr i:nth-child(3n+2){background:var(--rojo);color:#fff}.gr i:nth-child(3n){background:var(--vino);color:#fff}
-.hoy .gr i{background:#E4DADC;color:#85757A;font-weight:500;font-size:12px;align-items:center;justify-content:center;text-align:center}
-.hoy .gr i:nth-child(even){background:#CDBFC3}
-.apr h3{font-size:27px;margin-bottom:6px;letter-spacing:-.015em}
-.apr div{padding:17px 0}.apr div+div{border-top:3px solid var(--rosa)}
-.apr p{font-size:17px}
-.ej{font-size:14.5px;color:#7A5C65;margin-top:26px}
-
 /* tapas de módulos */
 .modulos{background:var(--vino);color:#fff;padding:110px 0}
 .modulos h2{max-width:14ch}
@@ -99,8 +73,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tt b{display:block;font-weight:850;font-size:31px;line-height:.98;letter-spacing:-.02em;margin-bottom:8px}
 .tt span{display:block;font-size:16.5px;line-height:1.3}
 .tt em{display:inline-block;font-style:normal;font-weight:750;font-size:15px;margin-top:13px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.t1{background:var(--rosa);color:var(--vino)}
-.t1::after{content:'';position:absolute;inset:auto 0 0;height:215px;background:linear-gradient(transparent,var(--rosa) 34%);z-index:-1}
 .t3{background:var(--oro);color:var(--vino)}
 .desc{position:absolute;top:22px;left:22px;font-weight:900;letter-spacing:-.03em;line-height:1.02;font-size:62px}
 .desc s{display:block;text-decoration-thickness:7px;text-decoration-color:var(--rojo)}
@@ -255,23 +227,6 @@ h2{font-size:clamp(36px,5.2vw,68px)}
 .hero p{color:rgba(255,245,240,.86);font-weight:400}
 .hero .nota,.cierre .nota{color:var(--oro);font-weight:500}
 
-.cambio{background:linear-gradient(180deg,#0E0509,#1A0A12)}
-.cambio .w>p,.modulos .w>p{color:var(--suave)}
-.tel{background:#160810;border-color:#3a2430;color:var(--crema)}
-.tel.hoy{filter:saturate(.2);opacity:.62;border-color:#4a3c42}
-.tel.ya{border-color:#D4A356;background:linear-gradient(180deg,#2D0A18,#1A0A12);box-shadow:0 30px 90px rgba(184,41,74,.5)}
-.av,.ph b{font-weight:650}.av{background:#5b4a51}
-.ya .av{background:linear-gradient(135deg,#EFB85C,#C08F32);color:#3D1208;font-family:Georgia,serif;font-style:italic}
-.dst span::before{background:rgba(232,184,196,.14);border:2px solid #D4A356}
-.bt{background:linear-gradient(135deg,#EFB85C,#C08F32);color:#3D1208}
-.hoy .bt{background:#3a2c32;color:#b9a9af}
-.gr i{font-family:Georgia,serif;font-weight:500;font-size:15.5px;background:#7A1B2E;color:var(--crema)}
-.gr i:nth-child(3n+2){background:linear-gradient(135deg,#EFB85C,#C08F32);color:#3D1208}.gr i:nth-child(3n){background:#4A0F1E;color:var(--rosa)}
-.hoy .gr i{background:#2f2328;color:#a3949a;font-family:inherit;font-weight:400}.hoy .gr i:nth-child(even){background:#3c2f34}
-.apr div+div{border-top:.5px solid rgba(250,199,117,.35)}
-.apr h3{color:var(--oro);font-size:29px}.apr p{color:var(--suave)}
-.ej{color:rgba(255,245,240,.6)}
-
 .modulos{background:radial-gradient(800px 600px at 100% 0%,rgba(184,41,74,.34),transparent 70%),linear-gradient(180deg,#1A0A12,#0E0509)}
 .tapa{border:.5px solid rgba(250,199,117,.32);background:linear-gradient(160deg,#4A0F1E,#1A0509);color:var(--crema)}
 .tapa:hover{border-color:var(--oro)}
@@ -280,15 +235,6 @@ h2{font-size:clamp(36px,5.2vw,68px)}
 .tt span{color:rgba(255,245,240,.84)}
 .tt em{color:var(--oro);font-weight:600;text-decoration-thickness:1px}
 .t6 .tt b,.t7 .tt b,.t8 .tt b,.t9 .tt b{font-size:28px}
-.t1{background:radial-gradient(330px 330px at 72% 34%,rgba(232,184,196,.5),transparent 72%),linear-gradient(160deg,#7A1B2E,#2D0A18);color:var(--crema)}
-.t1::after{background:linear-gradient(transparent,#2D0A18 42%)}
-.t3{background:linear-gradient(145deg,#EFB85C 0%,#DDA63F 50%,#B9862B 100%);color:#3D1208}
-.t3 .tt span,.t3 .tt em{color:#3D1208}
-.desc{font-family:Georgia,serif;font-weight:500;letter-spacing:-.03em}.desc s{text-decoration-color:#7A1B2E;text-decoration-thickness:5px}.desc s:last-child{text-decoration-thickness:3px}
-.redes{font-family:Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.02em;font-size:38px;color:rgba(232,184,196,.5)}
-.t4{background:radial-gradient(520px 380px at 100% 0%,rgba(184,41,74,.75),transparent 72%),linear-gradient(160deg,#4A0F1E,#1A0509)}
-.t8{background:radial-gradient(300px 300px at 20% 10%,rgba(212,163,86,.35),transparent 72%),linear-gradient(160deg,#4A0F1E,#1A0509)}
-.chat i{background:rgba(255,245,240,.94);color:#2D0A18}.chat .yo{background:linear-gradient(135deg,#EFB85C,#DDA63F);color:#3D1208}
 dialog{background:linear-gradient(180deg,#2D0A18,#14070D);color:var(--crema);border:.5px solid rgba(250,199,117,.45)}
 dialog::backdrop{background:rgba(8,2,5,.8)}
 dialog li{border-top:.5px solid var(--linea);font-weight:450}
@@ -340,6 +286,77 @@ footer{background:#0E0509;color:rgba(255,245,240,.6);border-top:.5px solid var(-
   .prim{grid-template-columns:1fr;margin-top:32px}.prim p{padding:22px 24px}.prim p+p{border-left:0;border-top:.5px solid rgba(250,199,117,.5)}
   .barra{background:rgba(14,5,9,.94);border-top:.5px solid rgba(250,199,117,.3);box-shadow:none}
 }
+
+/* ═══ FOTOS REALES ═══ */
+.fondo,.fondo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero{background:#0E0509}
+.hero .w{display:flex;min-height:min(820px,calc(100vh - 46px))}
+.hero .fondo{left:auto;right:0;width:74%}
+.hero .fondo img{object-position:34% 30%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%);mask-image:linear-gradient(90deg,transparent,#000 46%)}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0E0509 14%,rgba(14,5,9,.62) 40%,transparent 62%),linear-gradient(180deg,rgba(14,5,9,.55),transparent 22%,transparent 66%,#0E0509)}
+.hero-t{max-width:570px}
+.cifras{background:#0E0509;padding:26px 0 74px}
+.cifras .w{display:grid;grid-template-columns:repeat(4,1fr)}
+.cifras .w div{padding:4px 26px}.cifras .w div+div{border-left:.5px solid rgba(250,199,117,.4)}.cifras .w div:first-child{padding-left:0}
+.cifras b{display:block;font:500 clamp(44px,5.2vw,70px)/1 Georgia,serif;letter-spacing:-.03em;color:var(--oro);font-variant-numeric:lining-nums}
+.cifras span{display:block;margin-top:8px;font-size:16.5px;line-height:1.3;color:var(--suave)}
+.gente{position:relative;padding:0;background:#0E0509}
+.gente img{width:100%;min-height:420px;max-height:640px;object-fit:cover}
+.gente::after{content:'';position:absolute;inset:0;background:linear-gradient(#0E0509,transparent 18%,transparent 48%,#0E0509 96%)}
+.gente .w{position:absolute;left:0;right:0;bottom:0;z-index:1}
+.gente h2{max-width:none}
+.perfil{padding:110px 0;background:radial-gradient(760px 620px at 18% 55%,rgba(184,41,74,.42),transparent 70%),#0E0509}
+.perfil .w{display:grid;grid-template-columns:1.02fr .98fr;gap:66px;align-items:center}
+.perfil figure{border-radius:30px;overflow:hidden;border:1px solid #D4A356;box-shadow:0 34px 90px rgba(0,0,0,.6)}
+.perfil figure img{width:100%}
+.perfil h2{font-size:clamp(36px,4.6vw,60px);margin-bottom:20px}
+.perfil p{color:var(--suave)}
+.perfil ul{list-style:none;margin:22px 0 28px}
+.perfil li{padding:15px 0;border-top:.5px solid rgba(250,199,117,.35);color:var(--suave)}
+.perfil li b{font:italic 500 23px/1.2 Georgia,serif;color:var(--oro);display:block}
+.ver{color:var(--crema);font-weight:600;text-underline-offset:5px}
+.tapa .alta{object-position:50% 12%}.tapa .med{object-position:50% 30%}.tapa .der{object-position:82% 20%}.tapa .ig{object-position:50% 0}
+.t1 .fot{object-position:50% 0}.t3 .der{object-position:62% 0}
+.tapa .chatr{height:66%;object-position:0 0}
+.voz h2{margin-bottom:46px}
+.citas{display:grid;grid-template-columns:1.35fr 1fr;gap:54px;margin-bottom:64px}
+.voz blockquote{font:italic 500 clamp(30px,3.7vw,50px)/1.14 Georgia,serif;letter-spacing:-.015em;margin:0;padding:0 0 0 26px;border-left:3px solid var(--oro)}
+.voz cite{display:block;font:500 16.5px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:0;color:var(--suave);margin-top:16px}
+.cap{grid-template-columns:repeat(6,1fr)}
+.cap figure{grid-column:span 2}.cap .largo{grid-column:span 3}.cap .largo:nth-child(4){transform:rotate(1deg)}.cap .largo:nth-child(5){transform:rotate(-1deg)}
+.cap img{height:100%;object-fit:cover}
+.vida{padding:0 0 10px;background:#0E0509;overflow-x:auto;scrollbar-width:none}.vida::-webkit-scrollbar{display:none}
+.tira{display:flex;gap:12px;width:max-content;padding:0 12px}
+.tira img{height:400px;width:auto;max-width:none;border-radius:16px}
+.quien{padding:110px 0;background:radial-gradient(760px 600px at 90% 40%,rgba(184,41,74,.34),transparent 70%),#0E0509}
+.quien .w{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:center}
+.quien img{width:100%;border-radius:26px;border:.5px solid rgba(250,199,117,.45)}
+.quien h2{margin-bottom:22px}.quien p{color:rgba(255,245,240,.84);font-size:19px}.quien p+p{margin-top:16px}
+.cierre{position:relative}
+.cierre .fondo{object-position:50% 40%}
+.cierre::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0E0509 10%,rgba(14,5,9,.72) 48%,rgba(14,5,9,.1)),linear-gradient(#0E0509,transparent 24%,transparent 76%,#0E0509)}
+.cierre .w{display:block;position:relative;z-index:2;padding-top:150px;padding-bottom:150px}
+.cierre h2{max-width:11ch;margin-left:0}
+.cierre img.fondo{width:100%;max-width:none;max-height:none;margin:0}
+@media (max-width:860px){
+  .hero .w{display:block;padding-top:min(104vw,430px)}
+  .hero .fondo{left:0;width:100%;height:min(122vw,510px);bottom:auto}
+  .hero .fondo img{object-position:50% 0;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+  .hero::after{background:linear-gradient(rgba(14,5,9,.72),transparent 90px)}
+  .hero-t{padding-top:0}
+  .cifras{padding:6px 0 50px}
+  .cifras .w{grid-template-columns:1fr 1fr;gap:26px 0}
+  .cifras .w div,.cifras .w div:first-child{padding:0 16px}.cifras .w div:nth-child(odd){border-left:0;padding-left:0}
+  .gente img{min-height:330px;object-position:50% 50%}
+  .perfil,.quien{padding:74px 0}
+  .perfil .w,.quien .w,.citas{grid-template-columns:1fr;gap:34px}
+  .perfil figure{border-radius:22px;margin:0 -6px}
+  .cap figure,.cap .largo{grid-column:1/-1}
+  .tira img{height:270px}
+  .cierre .fondo{object-position:44% 40%}
+  .cierre::before{background:linear-gradient(#0E0509,rgba(14,5,9,.25) 24%,rgba(14,5,9,.55) 50%,#0E0509 92%)}
+  .cierre .w{padding-top:330px;padding-bottom:70px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}html{scroll-behavior:auto}}
 </style>
 <!-- Meta Pixel (BM 1 - Luenyo) -->
@@ -359,9 +376,10 @@ fbq('track', 'PageView');
 <body>
 <div class="cinta" aria-hidden="true"><div data-cinta></div></div>
 <main>
-<section class="hero"><div class="w">
+<section class="hero">
+  <picture class="fondo"><source media="(max-width:860px)" srcset="/img/venta/palco-publico-cel.webp"><img src="/img/venta/palco-publico.webp" alt="Milena Machado hablando con el micrófono en medio del público, en un evento presencial" width="2000" height="1333" fetchpriority="high"></picture>
+  <div class="w">
   <div class="marca"><a class="logo" href="/" aria-label="Milena Machado, inicio"><i>M</i><span>MILENA<br>MACHADO</span></a><a href="/login">YA SOY ALUMNA</a></div>
-  <div class="hero-f" id="hf"><img src="/img/venta/milena-hero.webp" alt="Milena Machado" width="614" height="1235" fetchpriority="high"></div>
   <div class="hero-t" id="ht">
     <h1>Que te elijan <span class="gt">sin pedirte descuento.</span></h1>
     <p>Creando Mentes Millonarias: 53 clases para armar una marca que se entiende en segundos, contenido con objetivo y un WhatsApp que cierra ventas.</p>
@@ -372,46 +390,44 @@ fbq('track', 'PageView');
 
 <section class="video" data-video hidden><div class="w"><div></div></div></section>
 
-<section class="cambio"><div class="w">
-  <h2>La misma profesional. <span class="gt">Otro perfil.</span></h2>
-  <p>Quien llega a tu perfil decide rápido si te escribe o sigue de largo. En el curso lo armás pieza por pieza.</p>
-  <div class="tels">
-    <div class="tel hoy">
-      <div class="ph"><span class="av">?</span><div><b>lau_benitez.90</b>Amo lo que hago</div></div>
-      <p>Contadora<br>Mamá de dos<br>Consultas por DM</p>
-      <span class="bt" style="margin-top:14px">Mensaje</span>
-      <div class="gr"><i>Feliz lunes</i><i>Frase</i><i>Feliz día del padre</i><i>Sorteo</i><i>Frase</i><i>Promo –30%</i></div>
-    </div>
-    <div class="tel ya">
-      <div class="ph"><span class="av">LB</span><div><b>Laura Benítez, contadora</b>Para comercios y emprendedoras</div></div>
-      <p>Tus impuestos al día, explicados en palabras simples.<br>Escribime y vemos tu caso.</p>
-      <div class="dst"><span>Servicios</span><span>Clientes</span><span>Dudas</span><span>Sobre mí</span></div>
-      <span class="bt">Agendar consulta</span>
-      <div class="gr"><i>Empezá por acá</i><i>Cómo trabajo</i><i>Lo que dicen mis clientes</i><i>3 errores al facturar</i><i>¿RUC sí o no?</i><i>Antes de abrir tu local</i></div>
-    </div>
-    <div class="apr">
-      <div><h3>Foto</h3><p>Que te reconozcan y confíen.</p></div>
-      <div><h3>Biografía</h3><p>A quién ayudás y cómo, en una línea.</p></div>
-      <div><h3>Destacados</h3><p>Las respuestas que hoy das una por una.</p></div>
-      <div><h3>Publicaciones fijadas</h3><p>Lo primero que tiene que ver quien te busca.</p></div>
-    </div>
+<section class="cifras"><div class="w">
+  <div><b>+500</b><span>alumnas</span></div>
+  <div><b>178</b><span>consultorías</span></div>
+  <div><b>3</b><span>ediciones de eventos presenciales</span></div>
+  <div><b>2018</b><span>en el mercado desde ese año</span></div>
+</div></section>
+
+<section class="gente"><img src="/img/venta/grupo.webp" alt="Más de cincuenta asistentes posando juntas al final de un evento presencial de Milena" width="1280" height="348" loading="lazy">
+  <div class="w"><h2>Acá nadie <span class="gt">crece sola.</span></h2></div></section>
+
+<section class="perfil"><div class="w">
+  <figure><img src="/img/venta/instagram-real.webp" alt="Perfil real de Instagram de Milena Machado, con 10,6 mil seguidores y 714 publicaciones" width="730" height="782" loading="lazy"></figure>
+  <div>
+    <h2>Lo que vas a aprender <span class="gt">es lo que ella usa.</span></h2>
+    <p>Este es el perfil real de Milena, con 10,6 mil seguidores. Así se ve en la práctica lo que enseña en el curso:</p>
+    <ul>
+      <li><b>Foto</b> que se reconoce en chiquito</li>
+      <li><b>Biografía</b> que dice a quién ayuda y qué hacer</li>
+      <li><b>Destacados</b> que responden antes de que pregunten</li>
+      <li><b>Publicaciones fijadas</b> para quien llega por primera vez</li>
+    </ul>
+    <a class="ver" href="https://www.instagram.com/milenamachado_cmm" target="_blank" rel="noopener">Ver el perfil en Instagram</a>
   </div>
-  <p class="ej" style="margin:34px 0 0;font-size:15px">Perfil de ejemplo, creado para mostrar el antes y el después.</p>
 </div></section>
 
 <section class="modulos" id="temario"><div class="w">
   <h2>9 módulos para armar tu marca <span class="gt">de punta a punta</span></h2>
   <p>Tocá cada uno y mirá las clases que trae.</p>
   <div class="tapas">
-<button type="button" class="tapa t1" data-mod="0"><img class="fig" src="/img/venta/milena-credencial.webp" alt="" loading="lazy"><span class="tt"><b>Inicia aquí</b><span>Cómo seguir el curso y por dónde empezar</span><em>Ver las 3 clases</em></span></button>
-<button type="button" class="tapa t2" data-mod="1"><img class="fot" src="/img/captura/milena-portada-oscura.webp" alt="" loading="lazy"><span class="tt"><b>Posicionamiento y autoridad</b><span>Tu rubro, tu cliente y la imagen de tu marca</span><em>Ver las 7 clases</em></span></button>
-<button type="button" class="tapa t3" data-mod="2"><span class="desc" aria-hidden="true"><s>–30%</s><s>2x1</s><s>¿Me hacés precio?</s></span><span class="tt"><b>Producto o servicio</b><span>Precio, percepción y método</span><em>Ver las 3 clases</em></span></button>
-<button type="button" class="tapa t4" data-mod="3"><span class="redes" aria-hidden="true">Instagram<br>TikTok<br>Facebook<br>YouTube<br>LinkedIn<br>Pinterest<br>Behance</span><span class="tt"><b>Redes sociales</b><span>Qué te da cada red y cuál te conviene</span><em>Ver las 9 clases</em></span></button>
-<button type="button" class="tapa t5" data-mod="4"><img class="fot" src="/img/captura/milena-portada-clara.webp" alt="" loading="lazy"><span class="tt"><b>Tu perfil de Instagram</b><span>Foto, biografía, destacados y fijadas</span><em>Ver las 5 clases</em></span></button>
-<button type="button" class="tapa t6" data-mod="5"><img class="fot esc" src="/img/captura/evento-escenario.webp" alt="" loading="lazy"><span class="tt"><b>Estrategia de contenidos</b><span>Contenido con objetivo, embudo y gestión</span><em>Ver las 10 clases</em></span></button>
-<button type="button" class="tapa t7" data-mod="6"><img class="fot hab" src="/img/captura/evento-hablando.webp" alt="" loading="lazy"><span class="tt"><b>Persuasión</b><span>Reels, carruseles y textos que se leen hasta el final</span><em>Ver las 8 clases</em></span></button>
-<button type="button" class="tapa t8" data-mod="7"><span class="chat" aria-hidden="true"><i>Hola, ¿precio?</i><i class="yo">¡Hola! Contame qué necesitás</i><i>Quiero agendar</i></span><span class="tt"><b>WhatsApp y vivos</b><span>Que la charla termine en venta</span><em>Ver las 3 clases</em></span></button>
-<button type="button" class="tapa t9" data-mod="8"><img class="fot" src="/img/captura/evento-con-alumna-1.webp" alt="" loading="lazy"><span class="tt"><b>Más ventas</b><span>Que quien ya compró vuelva y te recomiende</span><em>Ver las 5 clases</em></span></button>
+<button type="button" class="tapa t1" data-mod="0"><img class="fot alta" src="/img/captura/evento-credencial.webp" alt="" loading="lazy"><span class="tt"><b>Inicia aquí</b><span>Cómo seguir el curso y por dónde empezar</span><em>Ver las 3 clases</em></span></button>
+<button type="button" class="tapa t2" data-mod="1"><img class="fot " src="/img/captura/milena-portada-oscura.webp" alt="" loading="lazy"><span class="tt"><b>Posicionamiento y autoridad</b><span>Tu rubro, tu cliente y la imagen de tu marca</span><em>Ver las 7 clases</em></span></button>
+<button type="button" class="tapa t3" data-mod="2"><img class="fot der" src="/img/venta/mod-precio.webp" alt="" loading="lazy"><span class="tt"><b>Producto o servicio</b><span>Precio, percepción y método</span><em>Ver las 3 clases</em></span></button>
+<button type="button" class="tapa t4" data-mod="3"><img class="fot alta" src="/img/venta/mod-redes.webp" alt="" loading="lazy"><span class="tt"><b>Redes sociales</b><span>Qué te da cada red y cuál te conviene</span><em>Ver las 9 clases</em></span></button>
+<button type="button" class="tapa t5" data-mod="4"><img class="fot ig" src="/img/venta/instagram-real.webp" alt="" loading="lazy"><span class="tt"><b>Tu perfil de Instagram</b><span>Foto, biografía, destacados y fijadas</span><em>Ver las 5 clases</em></span></button>
+<button type="button" class="tapa t6" data-mod="5"><img class="fot med" src="/img/venta/mod-estrategia.webp" alt="" loading="lazy"><span class="tt"><b>Estrategia de contenidos</b><span>Contenido con objetivo, embudo y gestión</span><em>Ver las 10 clases</em></span></button>
+<button type="button" class="tapa t7" data-mod="6"><img class="fot med" src="/img/venta/mod-persuasion.webp" alt="" loading="lazy"><span class="tt"><b>Persuasión</b><span>Reels, carruseles y textos que se leen hasta el final</span><em>Ver las 8 clases</em></span></button>
+<button type="button" class="tapa t8" data-mod="7"><img class="fot chatr" src="/img/captura/testimonio-curso-1.webp" alt="" loading="lazy"><span class="tt"><b>WhatsApp y vivos</b><span>Que la charla termine en venta</span><em>Ver las 3 clases</em></span></button>
+<button type="button" class="tapa t9" data-mod="8"><img class="fot der" src="/img/venta/brindis.webp" alt="" loading="lazy"><span class="tt"><b>Más ventas</b><span>Que quien ya compró vuelva y te recomiende</span><em>Ver las 5 clases</em></span></button>
   </div>
 </div></section>
 <template data-t="0"><h3>Inicia aquí</h3><p>Cómo seguir el curso y por dónde empezar.</p><ul><li>Por qué este curso es diferente y qué tipo de alumna vas a ser</li><li>Alineando expectativas</li><li>El mapa de los 10 extremos: por dónde empezar</li></ul></template>
@@ -429,18 +445,36 @@ fbq('track', 'PageView');
 <section class="quienes"><div class="w"><p class="g">Para abogadas, arquitectas, contadoras, nutricionistas, psicólogas, esteticistas, prestadoras de servicio y empresas que quieren <span class="gt">vivir de lo que saben hacer.</span></p></div></section>
 
 <section class="voz"><div class="w">
-  <blockquote class="g">“CMM es una <span class="gt">cirugía mental”</span></blockquote>
-  <p class="de">Lo escribió una alumna. Y otras contaron esto mientras hacían el curso:</p>
+  <h2>Lo que cambia <span class="gt">lo cuentan ellas</span></h2>
+  <div class="citas">
+    <blockquote>“…entendí que no puedo agradar a todos y que la vergüenza no vende.”<cite>Gladys, después del CMM</cite></blockquote>
+    <blockquote>“CMM es una cirugía mental.”<cite>Comentario de una alumna</cite></blockquote>
+  </div>
   <div class="cap">
     <figure><img src="/img/captura/testimonio-curso-3.webp" alt="Mensaje de una alumna: voy anotando todo y realmente es un curso bastante completo, cada vez que avanzo siento que es el curso que necesitaba" width="1212" height="909" loading="lazy"></figure>
     <figure><img src="/img/captura/testimonio-curso-2.webp" alt="Mensaje de una alumna: estoy demasiado feliz, en el vivo vi que era el curso que estaba buscando. Muestra fotos de sus apuntes" width="1311" height="1230" loading="lazy"></figure>
     <figure><img src="/img/captura/testimonio-curso-1.webp" alt="Mensaje de una alumna: asistí a los primeros 4, me encantó, ya voy anotando todo para poder avanzar" width="1119" height="990" loading="lazy"></figure>
+    <figure class="largo"><img src="/img/captura/testimonio-curso-4.webp" alt="Comentario en un vivo: vos ya nos diste algo grandioso con CMM, además tenemos una bolsita donde juntamos los diamantes que das a más" width="1032" height="420" loading="lazy"></figure>
+    <figure class="largo"><img src="/img/captura/testimonio-2.webp" alt="Mensaje de una asistente al evento: gracias Mile por todo, tuve uno de los mejores días de mi vida" width="1526" height="630" loading="lazy"></figure>
   </div>
 </div></section>
 
-<section class="sala"><div class="w">
-  <h2>Milena enseña esto <span class="gt">desde el escenario y desde la práctica</span></h2>
-  <div><p>Trabaja en estrategia y posicionamiento desde 2018. Acompaña a dueñas de empresa y profesionales de todo el Paraguay a posicionar su marca, ordenar sus procesos y manejar sus redes con estrategia.</p><p>En el CMM puso ese camino en orden, para que sepas qué hacer primero.</p></div>
+<section class="vida" aria-label="Fotos de los eventos presenciales"><div class="tira">
+  <img src="/img/venta/palco-pantalla.webp" alt="Milena en el escenario junto a una pantalla que dice Marketing en contenidos" width="2000" height="1333" loading="lazy">
+  <img src="/img/venta/brindis.webp" alt="Milena con una alumna frente a un cartel de neón que dice Un brindis a tus éxitos" width="1200" height="1041" loading="lazy">
+  <img src="/img/venta/apuntes.webp" alt="Una alumna tomando apuntes con el cuaderno y la lapicera del CMM" width="1200" height="800" loading="lazy">
+  <img src="/img/captura/evento-sala-llena.webp" alt="Sala llena durante una charla de Milena" width="1400" height="933" loading="lazy">
+  <img src="/img/captura/evento-con-alumna-1.webp" alt="Milena con una asistente" width="900" height="966" loading="lazy">
+  <img src="/img/captura/evento-escenario.webp" alt="Milena presentando frente a un grupo" width="1400" height="933" loading="lazy">
+</div></section>
+
+<section class="quien"><div class="w">
+  <img src="/img/venta/milena-sonrisa.webp" alt="Milena Machado sonriendo durante su evento" width="1000" height="1215" loading="lazy">
+  <div>
+    <h2>Un gusto, <span class="gt">soy Milena</span></h2>
+    <p>Soy especialista en estrategia y posicionamiento. Desde 2018 acompaño a dueñas de empresa y profesionales de todo el Paraguay a posicionar su marca, estructurar sus procesos y gestionar sus redes con estrategia.</p>
+    <p>El CMM es ese camino puesto en orden, para que sepas qué hacer primero y dejes de probar a ciegas.</p>
+  </div>
 </div></section>
 
 <section class="bonos"><div class="w">
@@ -487,11 +521,11 @@ fbq('track', 'PageView');
   </div>
 </div></section>
 
-<section class="cierre"><div class="w">
-  <div><h2>Este año, que tu marca <span class="gt">trabaje con vos.</span></h2>
+<section class="cierre">
+  <img class="fondo" src="/img/venta/palco-pantalla.webp" alt="" width="2000" height="1333" loading="lazy">
+  <div class="w"><h2>Este año, que tu marca <span class="gt">trabaje con vos.</span></h2>
   <a class="boton" data-cta="Cierre" href="/md/cmm">Quiero entrar al CMM</a><span class="nota" data-bajo></span></div>
-  <img src="/img/venta/milena-cafe.webp" alt="Milena Machado con una taza de café" width="738" height="1142" loading="lazy">
-</div></section>
+</section>
 </main>
 <footer><div class="w">Creando Mentes Millonarias, de Milena Machado. <a href="/privacidad">Privacidad</a></div></footer>
 <div class="barra" id="barra"><a class="boton" data-cta="Barra" href="/md/cmm">Quiero entrar al CMM</a></div>
