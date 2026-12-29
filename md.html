@@ -152,7 +152,8 @@ const PIEZAS = {
     aviso: '📲 <b>Te mando un recordatorio</b> antes de empezar, para que no te la pierdas.',
     abiertoTit: '¡Estamos en vivo!',
     boton: 'ENTRAR A LA CLASE EN VIVO',
-    modo: 'boton'
+    modo: 'boton',
+    alGrupo: true   // después de inscribirse, el paso siguiente es el grupo de WhatsApp
   },
   parte2: {
     etiqueta: 'MOVIMIENTO DIRECTO · PARTE 2',
@@ -188,6 +189,7 @@ const ORIGEN = String(PARAMS.get('origen') || PARAMS.get('o') || SLUG).replace(/
 let YO = null;
 let INFO = null;
 let enviando = false;
+let RECIEN = false;   // acaba de inscribirse: la llevamos sola al grupo
 let reloj = null;
 
 const app = document.getElementById('app');
@@ -319,6 +321,7 @@ async function registrar(ev, form){
     guardar(YO);
     await consultar();
     if(INFO && !INFO.grupo && d.grupo) INFO.grupo = d.grupo;
+    RECIEN = true;
     seguir();
   }catch(e){
     ver(e.message || 'No pudimos guardar tu registro. Probá de nuevo.');
@@ -345,7 +348,39 @@ const htmlGrupo = txt => INFO && INFO.grupo
     (txt ? '<div class="nota">' + txt + '</div>' : '') + '</div>'
   : '';
 
+const hayGrupo = () => !!(INFO && /^https:\/\/chat\.whatsapp\.com\//.test(INFO.grupo || ''));
+function clicGrupo(como){
+  clearInterval(irSolo);
+  try{ if(typeof anotarEvento === 'function') anotarEvento('clic_whatsapp', { detalle: 'grupo ' + PAGINA + (como ? ' · ' + como : '') }); }catch(e){}
+}
+let irSolo = null;
+function pintarGrupo(){
+  const nombre = YO && YO.nombre ? YO.nombre.split(' ')[0] : '';
+  app.innerHTML =
+    '<div class="etiqueta">' + (nombre ? '¡LISTO, ' + limpiar(nombre.toUpperCase()) + '! YA ESTÁS INSCRIPTA' : 'YA ESTÁS INSCRIPTA') + '</div>' +
+    '<h1>Último paso: <span class="oro">entrá al grupo</span></h1>' +
+    '<p class="lead">El link de la clase en vivo del <b>' + diaHora(liberaEn()) + '</b> (hora de Paraguay) lo mandamos en el grupo de WhatsApp.</p>' +
+    '<div class="wa-zona"><a class="boton wa" id="irGrupo" href="' + limpiar(INFO.grupo) + '" onclick="clicGrupo()">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>' +
+      '<div class="nota" id="irNota" role="status">Tocá el botón y después «Unirme al grupo».</div></div>' +
+    htmlReloj();
+  arrancarReloj(liberaEn());
+  if(!RECIEN) return;
+  RECIEN = false;
+  let n = 5;
+  const nota = document.getElementById('irNota');
+  const decir = () => { nota.textContent = 'Te llevamos al grupo en ' + n + '…'; };
+  decir();
+  clearInterval(irSolo);
+  irSolo = setInterval(() => {
+    if(--n > 0) return decir();
+    clicGrupo('solo');
+    nota.textContent = '¿No se abrió? Tocá el botón.';
+    location.href = INFO.grupo;
+  }, 1000);
+}
+
 function pintarPronto(){
+  if(PIEZA.alGrupo && hayGrupo()) return pintarGrupo();
   const nombre = YO && YO.nombre ? YO.nombre.split(' ')[0] : '';
   app.innerHTML =
     '<div class="etiqueta">' + (nombre ? '¡LISTO, ' + limpiar(nombre.toUpperCase()) + '!' : PIEZA.etiqueta) + '</div>' +
