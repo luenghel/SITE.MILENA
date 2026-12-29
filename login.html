@@ -756,6 +756,7 @@ function destinoLogin(){
   try{
     const c = sessionStorage.getItem('cmm_volver_curso');
     if(c){ sessionStorage.removeItem('cmm_volver_curso'); return '/curso-detalle?id=' + encodeURIComponent(c); }
+    if(sessionStorage.getItem('cmm_volver_comunidad')){ sessionStorage.removeItem('cmm_volver_comunidad'); return '/comunidad'; }
   }catch(e){}
   return '/index';
 }
@@ -1149,6 +1150,10 @@ if(typeof crearMedidorPassword === 'function'){
   try{
     const q = new URLSearchParams(window.location.search);
     const quiereRegistro = q.get('registro') === '1' || window.location.hash === '#registro';
+
+    // Ya tiene cuenta: le dejamos el email escrito en ENTRAR
+    const preLogin = sessionStorage.getItem('cmm_pre_login') || '';
+    if(preLogin){ document.getElementById('loginEmail').value = preLogin; sessionStorage.removeItem('cmm_pre_login'); }
 
     const preNombre = sessionStorage.getItem('cmm_pre_nombre') || '';
     const preEmail  = sessionStorage.getItem('cmm_pre_email') || '';

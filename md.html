@@ -354,6 +354,27 @@ function clicGrupo(como){
   try{ if(typeof anotarEvento === 'function') anotarEvento('clic_whatsapp', { detalle: 'grupo ' + PAGINA + (como ? ' · ' + como : '') }); }catch(e){}
 }
 let irSolo = null;
+// Al final de la inscripción: entrar a la comunidad, con nombre y email ya escritos
+const htmlComunidad = () => '<div class="wa-zona"><a class="boton" href="/login?registro=1" onclick="return irComunidad(event, this)"><span>ENTRAR A LA COMUNIDAD</span>' + FLECHA + '</a>' +
+  '<div class="nota">Ahí tenés la clase gratuita de tu profesión y a las demás alumnas.</div></div>';
+async function irComunidad(ev, a){
+  ev.preventDefault();
+  clearInterval(irSolo);
+  let tiene = false;
+  a.style.opacity = '.7';
+  try{
+    const c = new AbortController(); setTimeout(() => c.abort(), 4000);
+    const x = await fetch(CAP_URL + '/rest/v1/rpc/email_tiene_cuenta', { method: 'POST', headers: cabeceras(), body: JSON.stringify({ p_email: YO.email }), signal: c.signal });
+    tiene = (await x.json()) === true;
+  }catch(e){}
+  try{
+    sessionStorage.setItem('cmm_volver_comunidad', '1');
+    if(tiene) sessionStorage.setItem('cmm_pre_login', YO.email || '');
+    else { sessionStorage.setItem('cmm_pre_nombre', YO.nombre || ''); sessionStorage.setItem('cmm_pre_email', YO.email || ''); }
+  }catch(e){}
+  location.href = tiene ? '/login' : '/login?registro=1';
+  return false;
+}
 function pintarGrupo(){
   const nombre = YO && YO.nombre ? YO.nombre.split(' ')[0] : '';
   app.innerHTML =
@@ -362,6 +383,7 @@ function pintarGrupo(){
     '<p class="lead">El link de la clase en vivo del <b>' + diaHora(liberaEn()) + '</b> (hora de Paraguay) lo mandamos en el grupo de WhatsApp.</p>' +
     '<div class="wa-zona"><a class="boton wa" id="irGrupo" href="' + limpiar(INFO.grupo) + '" onclick="clicGrupo()">' + ICONO_WA + '<span>ENTRAR AL GRUPO DE WHATSAPP</span></a>' +
       '<div class="nota" id="irNota" role="status">Tocá el botón y después «Unirme al grupo».</div></div>' +
+    htmlComunidad() +
     htmlReloj();
   arrancarReloj(liberaEn());
   if(!RECIEN) return;
@@ -389,7 +411,8 @@ function pintarPronto(){
     htmlReloj() +
     '<div class="chips">' + chipVivo() + '</div>' +
     '<div class="aviso">' + PIEZA.aviso + '</div>' +
-    htmlGrupo('Ahí avisamos cada novedad de Movimiento Directo.');
+    htmlGrupo('Ahí avisamos cada novedad de Movimiento Directo.') +
+    (PIEZA.alGrupo ? htmlComunidad() : '');
   arrancarReloj(liberaEn());
 }
 
