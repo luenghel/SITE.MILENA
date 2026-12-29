@@ -362,6 +362,14 @@ async function irComunidad(ev, a){
   clearInterval(irSolo);
   let tiene = false;
   a.style.opacity = '.7';
+  a.querySelector('span').textContent = 'UN MOMENTO…';
+  // ¿Ya está adentro? Directo. ¿Email nuevo? El sistema le crea la cuenta y entra sin contraseña
+  try{
+    const s = await sb.auth.getSession();
+    const e = s.data.session && s.data.session.user.email;
+    if(e && e.toLowerCase() === String(YO.email).toLowerCase()){ location.href = '/comunidad'; return false; }
+  }catch(e){}
+  try{ if(YO.nombre && await crearCuentaSinClave({ email: YO.email, nombre: YO.nombre, origen: PAGINA }) === 'lista'){ location.href = '/comunidad'; return false; } }catch(e){}
   try{
     const c = new AbortController(); setTimeout(() => c.abort(), 4000);
     const x = await fetch(CAP_URL + '/rest/v1/rpc/email_tiene_cuenta', { method: 'POST', headers: cabeceras(), body: JSON.stringify({ p_email: YO.email }), signal: c.signal });

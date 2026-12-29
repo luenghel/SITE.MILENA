@@ -993,3 +993,21 @@ document.addEventListener('click', function(ev){
     if(/^\/aula\/[a-z]+$/.test(location.pathname)) localStorage.setItem('cmm_rec_volver', location.pathname);
   }catch(e){}
 }, true);
+
+// ═══ CUENTA SIN CONTRASEÑA (solo para emails nuevos) ═══
+// Devuelve 'lista' (cuenta creada y sesión abierta) · 'existe' (ese email ya tenía cuenta) · '' (no se pudo)
+async function crearCuentaSinClave(d){
+  try{
+    for(let i = 0; i < 40 && (typeof sb === 'undefined' || !sb); i++) await new Promise(r => setTimeout(r, 150));
+    const { data, error } = await sb.functions.invoke('crear-cuenta', { body: d });
+    if(error || !data) return '';
+    if(data.existe) return 'existe';
+    if(!data.token_hash) return '';
+    const v = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: 'email' });
+    if(v.error || !v.data || !v.data.session) return '';
+    try{ await refrescarCacheSesion(); }catch(e){}
+    try{ pixel('CompleteRegistration', { content_name: d.rubro || d.origen || 'registro', status: 'creada' }); }catch(e){}
+    try{ anotarEvento('clic', { detalle: 'Creó su cuenta sin contraseña' }); }catch(e){}
+    return 'lista';
+  }catch(e){ return ''; }
+}

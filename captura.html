@@ -780,7 +780,7 @@ function mostrarGracias(nombre, grupo){
     num++;
     html += '<div class="g-paso ahora" id="gCuenta"><div class="g-num">' + num + '</div><div class="g-cont">' +
       '<b>¿Creamos tu cuenta en la plataforma?</b>' +
-      '<p>Es donde vas a ver tu clase. Tus datos ya están cargados: solo elegí una contraseña.</p>' +
+      '<p>Es donde vas a ver tu clase. Tus datos ya están cargados: tocá el botón y listo, sin contraseña.</p>' +
       '<div class="g-datos">' + limpiar(YO.nombre) + ' · ' + limpiar(YO.email) + '</div>' +
 
       '<div id="gPregunta" class="g-acc">' +
@@ -854,7 +854,14 @@ function pasarAlGrupo(){
   g.classList.add('ahora');
   setTimeout(() => g.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
 }
-function cuentaSi(){
+async function cuentaSi(){
+  const b = document.querySelector('#gPregunta .boton'), t = b.querySelector('span');
+  b.disabled = true; t.textContent = 'CREANDO TU CUENTA…';
+  const c = typeof crearCuentaSinClave === 'function' ? await crearCuentaSinClave({ email: YO.email, nombre: YO.nombre, rubro: YO.rubro || '', origen: 'captura' }) : '';
+  b.disabled = false; t.textContent = 'SÍ, CREAR MI CUENTA';
+  if(c === 'lista') return cuentaLista('¡Tu cuenta está lista y ya estás adentro! <a href="/index">Ir a la plataforma →</a>');
+  if(c === 'existe') return cuentaLista('Ese email ya tenía cuenta. Tu clase la ves con solo escribir tu email: <a href="/aula">Ir a mi clase →</a>');
+  // Si no se pudo, queda el camino de siempre, con contraseña
   document.getElementById('gPregunta').hidden = true;
   document.getElementById('gForm').hidden = false;
   setTimeout(() => document.getElementById('gPass').focus(), 60);
