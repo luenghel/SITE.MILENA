@@ -750,10 +750,15 @@ async function reenviar2Pasos(){
     const q = new URLSearchParams(window.location.search);
     const c = (q.get('curso') || '').trim();
     if(c && /^[\w-]{1,80}$/.test(c)) sessionStorage.setItem('cmm_volver_curso', c);
+    // Venía a comprar: después de entrar vuelve a la compra
+    const v = q.get('volver') || '';
+    if(/^\/checkout\?curso=[\w-]{1,80}(&pago=(unico|cuotas))?$/.test(v)) sessionStorage.setItem('cmm_volver_compra', v);
   }catch(e){}
 })();
 function destinoLogin(){
   try{
+    const v = sessionStorage.getItem('cmm_volver_compra');
+    if(v){ sessionStorage.removeItem('cmm_volver_compra'); return v; }
     const c = sessionStorage.getItem('cmm_volver_curso');
     if(c){ sessionStorage.removeItem('cmm_volver_curso'); return '/curso-detalle?id=' + encodeURIComponent(c); }
     if(sessionStorage.getItem('cmm_volver_comunidad')){ sessionStorage.removeItem('cmm_volver_comunidad'); return '/comunidad'; }

@@ -99,6 +99,13 @@
   /* ═══ Evitar el zoom automático del iPhone ═══
      Safari hace zoom en cualquier campo con letra menor a 16px.
      En el celular los agrandamos; en escritorio quedan como estaban. */
+  .planes{border:none;padding:0;margin:0 0 20px}
+  .planes legend{font-size:13px;font-weight:600;margin-bottom:9px;padding:0}
+  .planes label{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1.5px solid rgba(45,24,24,.2);border-radius:12px;margin-bottom:9px;cursor:pointer}
+  .planes label:has(input:checked){border-color:#B8294A;background:rgba(184,41,74,.06)}
+  .planes input{width:19px;height:19px;accent-color:#B8294A;flex-shrink:0}
+  .planes b{display:block;font-size:16px}
+  .planes span span{display:block;font-size:13px;opacity:.75;margin-top:2px}
   @media (max-width: 820px){
     input, textarea, select,
     input[type="text"], input[type="email"], input[type="password"],
@@ -168,6 +175,8 @@ fbq('track', 'PageView');
         <input class="field-input" id="ckDocumento" placeholder="1234567">
       </div>
 
+      <fieldset class="planes" id="planes" style="display:none"></fieldset>
+
       <div id="bonoCaja" style="display:none"></div>
 
       <button class="pay-button" id="payBtn" onclick="iniciarPago()" style="display:none">
@@ -222,6 +231,33 @@ fbq('track', 'PageView');
   const params = new URLSearchParams(window.location.search);
   const cursoSlug = params.get('curso') || 'cmm';
   let cursoActual = null;
+
+  // ═══ FORMAS DE PAGO POR CURSO ═══ (el pago único es el precio del curso en el Admin)
+  const EN_CUOTAS = { cmm: { cantidad: 3, valor: 970000 } };
+  const gs = n => 'Gs ' + Number(n || 0).toLocaleString('es-PY');
+  let forma = params.get('pago') === 'cuotas' && EN_CUOTAS[cursoSlug] ? 'cuotas' : 'unico';
+  function planElegido(){
+    const c = EN_CUOTAS[cursoSlug], precio = (cursoActual && cursoActual.precio_gs) || 0;
+    return c && forma === 'cuotas'
+      ? { monto: c.cantidad * c.valor, texto: c.cantidad + ' cuotas de ' + gs(c.valor) }
+      : { monto: precio, texto: c ? gs(precio) + ', pago único' : gs(precio) };
+  }
+  function pintarPlanes(){
+    const c = EN_CUOTAS[cursoSlug], caja = document.getElementById('planes');
+    if(!c || !cursoActual) return;
+    const op = (v, t, s) => '<label><input type="radio" name="forma" value="' + v + '"' + (forma === v ? ' checked' : '') + '><span><b>' + t + '</b><span>' + s + '</span></span></label>';
+    caja.innerHTML = '<legend>¿Cómo querés pagar?</legend>' +
+      op('unico', gs(cursoActual.precio_gs), 'Pago único') +
+      op('cuotas', c.cantidad + ' cuotas de ' + gs(c.valor), 'Total ' + gs(c.cantidad * c.valor));
+    caja.style.display = '';
+    caja.onchange = e => { forma = e.target.value; pintarTotal(); };
+    pintarTotal();
+  }
+  function pintarTotal(){
+    const p = planElegido(), c = EN_CUOTAS[cursoSlug];
+    document.getElementById('sumSubtotal').textContent = forma === 'cuotas' && c ? c.cantidad + ' × ' + gs(c.valor) : gs(p.monto);
+    document.getElementById('sumTotal').textContent = gs(p.monto);
+  }
   let esTester = false;
 
   function mostrarError(msg) {
@@ -282,6 +318,7 @@ fbq('track', 'PageView');
       document.getElementById('sumPoster').style.background = curso.color_gradient || 'linear-gradient(160deg,#2D0A18,#4A0F1E,#1A0509)';
       document.getElementById('sumSubtotal').textContent = precio;
       document.getElementById('sumTotal').textContent = precio;
+      pintarPlanes();
 
       // Si es gratis, cambiamos el discurso: no hay pago
       const esGratis = curso.precio_gs === 0 || curso.acceso === 'gratis';
@@ -460,7 +497,7 @@ fbq('track', 'PageView');
 
     const { data: { user } } = await sb.auth.getUser();
     if(!user){
-      window.location.href = '/login?volver=' + encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = '/login?volver=' + encodeURIComponent('/checkout?curso=' + cursoSlug + (EN_CUOTAS[cursoSlug] ? '&pago=' + forma : ''));
       return;
     }
 
@@ -484,7 +521,8 @@ fbq('track', 'PageView');
         nombre: nombre,
         email: email,
         telefono: telefono || null,
-        monto_gs: (cursoActual && cursoActual.precio_gs) || 0
+        monto_gs: planElegido().monto,
+        notas: EN_CUOTAS[cursoSlug] ? 'Forma de pago: ' + planElegido().texto : null
       }).select('codigo').single();
 
       codigo = (ped && ped.codigo) || '';
@@ -501,7 +539,7 @@ fbq('track', 'PageView');
     const wa = String(datosPago.pago_whatsapp || '595986200740').replace(/[^0-9]/g, '');
 
     const monto = (cursoActual && cursoActual.precio_gs)
-      ? 'Gs ' + cursoActual.precio_gs.toLocaleString('es-PY') : '';
+      ? planElegido().texto : '';
 
     const texto =
       'Hola! Quiero comprar el curso *' + ((cursoActual && cursoActual.titulo) || '') + '*' +

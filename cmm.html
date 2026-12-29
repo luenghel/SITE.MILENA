@@ -131,6 +131,7 @@ dialog li{padding:13px 0;border-top:2px solid var(--rosa2);font-weight:600;line-
 .reloj b{display:block;font-weight:850;font-size:35px;line-height:1}
 .reloj span{font-size:13.5px;color:#FFD6E0}
 .garantia{margin:26px 0 0 !important;font-size:16px}
+.cuo{white-space:nowrap}
 
 /* dudas */
 .dudas{padding:104px 0}
@@ -536,8 +537,8 @@ const ABRE   = '2027-01-04T20:00:00-03:00';   // durante la clase en vivo de las
 const FIN_BONO = '2027-01-07T23:59:59-03:00'; // LuenYo Financiero
 const PRIMERAS = true;    // poner false cuando ya no queden el kit de grabación y el aparato
 const CIERRA = '2027-01-10T23:59:59-03:00';
-const PRECIO = 2500000;
-const CUOTAS   = '';      // ej: '5 cuotas de Gs. 550.000'
+const PRECIO = 2200000;    // pago único (el mismo valor va en Admin → Cursos y en checkout.html)
+const CUOTAS   = '3 cuotas de Gs. 970.000';
 const GARANTIA = '';      // ej: 'Garantía de 7 días: si no te gusta, te devolvemos tu dinero.'
 const VIDEO    = '';      // ej: 'https://player.vimeo.com/video/123456'
 const COMPRAR = '/checkout?curso=cmm';           // cuando está abierta
@@ -577,7 +578,7 @@ function pintar(){
   const R = '<div class="reloj" role="timer">' + ['días', 'horas', 'min', 'seg'].map(x => '<div><b>0</b><span>' + x + '</span></div>').join('') + '</div>';
   document.querySelector('[data-caja]').innerHTML =
     (e === 'antes' ? '<h3>Abre el lunes 4 de enero</h3><p>Milena abre las inscripciones en su clase en vivo gratuita, a las 19:30. Dejá tus datos para entrar por ahí mismo.</p>' + R
-    : e === 'abierta' ? '<h3>Tu lugar en el CMM</h3><p class="sep">Todo por separado: <s>Gs. ' + suma.toLocaleString('es-PY') + '</s></p><div class="monto">Gs. ' + PRECIO.toLocaleString('es-PY') + '</div>' + (CUOTAS ? '<p>o ' + CUOTAS + '</p>' : '') + '<p>Cierra el domingo 10 de enero en</p>' + R
+    : e === 'abierta' ? '<h3>Tu lugar en el CMM</h3><p class="sep">Todo por separado: <s>Gs. ' + suma.toLocaleString('es-PY') + '</s></p><div class="monto">Gs. ' + PRECIO.toLocaleString('es-PY') + '</div><p>en un pago único' + (CUOTAS ? ', o <b class="cuo">' + CUOTAS + '</b>' : '') + '</p>' + '<p>Cierra el domingo 10 de enero en</p>' + R
     : '<h3>Inscripciones cerradas</h3><p>Dejanos tus datos y te avisamos cuando abra la próxima.</p>') +
     '<a class="boton oro" data-cta="Precio" href="' + href + '">' + t.boton + '</a>' +
     (GARANTIA && e === 'abierta' ? '<p class="garantia">' + GARANTIA + '</p>' : '');
