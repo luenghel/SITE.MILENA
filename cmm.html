@@ -131,7 +131,14 @@ dialog li{padding:13px 0;border-top:2px solid var(--rosa2);font-weight:600;line-
 .reloj b{display:block;font-weight:850;font-size:35px;line-height:1}
 .reloj span{font-size:13.5px;color:#FFD6E0}
 .garantia{margin:26px 0 0 !important;font-size:16px}
-.cuo{white-space:nowrap}
+.formas{border:none;padding:0;margin:10px 0 22px;display:grid;gap:10px;text-align:left}
+.formas legend{font-weight:650;font-size:16.5px;color:#3D1208;margin-bottom:10px;padding:0}
+.formas label{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1.5px solid rgba(61,18,8,.4);border-radius:13px;cursor:pointer;color:#3D1208}
+.formas label:has(input:checked){border-color:#3D1208;background:rgba(255,245,240,.42)}
+.formas label:has(input:focus-visible){outline:3px solid #3D1208;outline-offset:2px}
+.formas input{width:21px;height:21px;accent-color:#4A0F1E;flex-shrink:0;margin:0}
+.formas b{display:block;font-size:18.5px;line-height:1.25}.formas small{display:block;font-size:14.5px;color:#4d1a0c}
+.pase-r .nota-wa{margin:14px 0 12px;font-size:15.5px}
 
 /* dudas */
 .dudas{padding:104px 0}
@@ -384,7 +391,7 @@ fbq('track', 'PageView');
   <div class="hero-t" id="ht">
     <h1>Que te elijan <span class="gt">sin pedirte descuento.</span></h1>
     <p>Creando Mentes Millonarias: 53 clases para armar una marca que se entiende en segundos, contenido con objetivo y un WhatsApp que cierra ventas.</p>
-    <a class="boton" data-cta="Inicio" href="/md/cmm">Quiero entrar al CMM</a>
+    <a class="boton" data-cta="Inicio" href="#inscripcion">Comprar ahora</a>
     <strong class="nota" data-estado></strong>
   </div>
 </div></section>
@@ -517,7 +524,7 @@ fbq('track', 'PageView');
   <details><summary>¿Sirve para mi profesión?</summary><p>Está pensado para profesionales, prestadoras de servicio y empresas. Posicionamiento, contenidos, WhatsApp y fidelización se adaptan a tu rubro.</p></details>
   <details><summary>¿Las clases son en vivo?</summary><p>El curso está grabado, para verlo cuando podés. Además tenés 6 clases en vivo con Milena, una por semana, para aplicarlo en tu negocio.</p></details>
   <details><summary>¿Dónde veo el curso?</summary><p>En milenacmm.com, con tu email y tu contraseña. Funciona en el celular y en la computadora.</p></details>
-  <details><summary>¿Hasta cuándo puedo inscribirme?</summary><p>Las inscripciones abren el lunes 4 de enero, en la clase en vivo de las 19:30, y cierran el domingo 10 de enero de 2027 a las 23:59, hora de Paraguay.</p></details>
+  <details><summary>¿Hasta cuándo puedo inscribirme?</summary><p>Las inscripciones ya están abiertas y cierran el domingo 10 de enero de 2027 a las 23:59, hora de Paraguay.</p></details>
   <details><summary>Tengo otra duda, ¿a quién le escribo?</summary><p>Escribinos por Instagram a <a href="https://www.instagram.com/milenamachado_cmm" target="_blank" rel="noopener">@milenamachado_cmm</a>.</p></details>
   </div>
 </div></section>
@@ -525,23 +532,24 @@ fbq('track', 'PageView');
 <section class="cierre">
   <img class="fondo" src="/img/venta/palco-pantalla.webp" alt="" width="2000" height="1333" loading="lazy">
   <div class="w"><h2>Este año, que tu marca <span class="gt">trabaje con vos.</span></h2>
-  <a class="boton" data-cta="Cierre" href="/md/cmm">Quiero entrar al CMM</a><span class="nota" data-bajo></span></div>
+  <a class="boton" data-cta="Cierre" href="#inscripcion">Comprar ahora</a><span class="nota" data-bajo></span></div>
 </section>
 </main>
 <footer><div class="w">Creando Mentes Millonarias, de Milena Machado. <a href="/privacidad">Privacidad</a></div></footer>
-<div class="barra" id="barra"><a class="boton" data-cta="Barra" href="/md/cmm">Quiero entrar al CMM</a></div>
+<div class="barra" id="barra"><a class="boton" data-cta="Barra" href="#inscripcion">Comprar ahora</a></div>
 
 <script>
 // ═══ LO QUE SE CAMBIA ══════════════════════════════════════════════
-const ABRE   = '2027-01-04T20:00:00-03:00';   // durante la clase en vivo de las 19:30
+const ABRE   = '2026-12-29T00:00:00-03:00';   // venta abierta desde el 29/12 (antes: '2027-01-04T20:00:00-03:00')
 const FIN_BONO = '2027-01-07T23:59:59-03:00'; // LuenYo Financiero
 const PRIMERAS = true;    // poner false cuando ya no queden el kit de grabación y el aparato
 const CIERRA = '2027-01-10T23:59:59-03:00';
 const PRECIO = 2200000;    // pago único (el mismo valor va en Admin → Cursos y en checkout.html)
-const CUOTAS   = '3 cuotas de Gs. 970.000';
+const CUOTAS   = { cantidad: 3, valor: 970000 };   // pago en 3 veces
+const WHATSAPP = '595986200740';                   // acá llegan las compras
 const GARANTIA = '';      // ej: 'Garantía de 7 días: si no te gusta, te devolvemos tu dinero.'
 const VIDEO    = '';      // ej: 'https://player.vimeo.com/video/123456'
-const COMPRAR = '/checkout?curso=cmm';           // cuando está abierta
+const COMPRAR = '#inscripcion';                  // los botones bajan a elegir la forma de pago
 const AVISAME = '/md/cmm?origen=VENTA';          // antes y después
 // Para mirar cómo queda en cada momento: /cmm?ver=antes · ?ver=abierta · ?ver=cerrada
 // ═══════════════════════════════════════════════════════════════════
@@ -550,7 +558,7 @@ const etapa = () => ['antes', 'abierta', 'cerrada'].includes(VER) ? VER
   : Date.now() < new Date(ABRE) ? 'antes' : Date.now() <= new Date(CIERRA) ? 'abierta' : 'cerrada';
 const TXT = {
   antes:   { estado: 'Las inscripciones abren el lunes 4 de enero', boton: 'Avisame cuando abra', bajo: 'Dejás tus datos y entrás por ahí mismo el 4 de enero.' },
-  abierta: { estado: 'Inscripciones abiertas hasta el domingo 10 de enero', boton: 'Quiero entrar al CMM', bajo: 'Cierran el domingo 10 de enero a las 23:59.' },
+  abierta: { estado: 'Inscripciones abiertas hasta el domingo 10 de enero', boton: 'Comprar ahora', bajo: 'Cierran el domingo 10 de enero a las 23:59.' },
   cerrada: { estado: 'Las inscripciones de enero ya cerraron', boton: 'Avisame de la próxima', bajo: 'Te escribimos cuando vuelvan a abrir.' }
 };
 let reloj = null, ultima = '';
@@ -567,6 +575,13 @@ function cajaReloj(hasta){
   };
   tic(); reloj = setInterval(tic, 1000);
 }
+const gs = n => 'Gs. ' + n.toLocaleString('es-PY');
+let forma = 'unico';
+const opcion = (v, t, d) => '<label><input type="radio" name="forma" value="' + v + '"' + (forma === v ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>';
+function linkCompra(){
+  const pago = forma === 'cuotas' ? 'en ' + CUOTAS.cantidad + ' pagos de ' + gs(CUOTAS.valor) : 'pago único de ' + gs(PRECIO);
+  return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('¡Hola! Quiero comprar el curso *Creando Mentes Millonarias (CMM)*.\n\nForma de pago: *' + pago + '*\n\n¿Me pasan los datos para hacer el pago?');
+}
 function pintar(){
   const e = ultima = etapa(), t = TXT[e], href = e === 'abierta' ? COMPRAR : AVISAME;
   const conFin = Date.now() <= new Date(FIN_BONO);
@@ -578,12 +593,18 @@ function pintar(){
   const R = '<div class="reloj" role="timer">' + ['días', 'horas', 'min', 'seg'].map(x => '<div><b>0</b><span>' + x + '</span></div>').join('') + '</div>';
   document.querySelector('[data-caja]').innerHTML =
     (e === 'antes' ? '<h3>Abre el lunes 4 de enero</h3><p>Milena abre las inscripciones en su clase en vivo gratuita, a las 19:30. Dejá tus datos para entrar por ahí mismo.</p>' + R
-    : e === 'abierta' ? '<h3>Tu lugar en el CMM</h3><p class="sep">Todo por separado: <s>Gs. ' + suma.toLocaleString('es-PY') + '</s></p><div class="monto">Gs. ' + PRECIO.toLocaleString('es-PY') + '</div><p>en un pago único' + (CUOTAS ? ', o <b class="cuo">' + CUOTAS + '</b>' : '') + '</p>' + '<p>Cierra el domingo 10 de enero en</p>' + R
+    : e === 'abierta' ? '<h3>Tu lugar en el CMM</h3><p class="sep">Todo por separado: <s>' + gs(suma) + '</s></p><div class="monto">' + gs(PRECIO) + '</div>' +
+      '<fieldset class="formas"><legend>Elegí cómo querés pagar</legend>' +
+        opcion('unico', gs(PRECIO), 'Pago único') + opcion('cuotas', CUOTAS.cantidad + ' pagos de ' + gs(CUOTAS.valor), 'Total ' + gs(CUOTAS.cantidad * CUOTAS.valor)) +
+      '</fieldset>'
     : '<h3>Inscripciones cerradas</h3><p>Dejanos tus datos y te avisamos cuando abra la próxima.</p>') +
-    '<a class="boton oro" data-cta="Precio" href="' + href + '">' + t.boton + '</a>' +
+    (e === 'abierta'
+      ? '<a class="boton oro" id="comprar" target="_blank" rel="noopener" href="' + linkCompra() + '">Comprar ahora</a><p class="nota-wa">Te lleva a WhatsApp con tu pedido ya escrito. Cierra el domingo 10 de enero en</p>' + R
+      : '<a class="boton oro" data-cta="Precio" href="' + href + '">' + t.boton + '</a>') +
     (GARANTIA && e === 'abierta' ? '<p class="garantia">' + GARANTIA + '</p>' : '');
   document.querySelector('[data-cinta]').innerHTML = ('<span>' + t.estado + '</span><span>Creando Mentes Millonarias</span><span>9 módulos y 53 clases</span>').repeat(6);
   todos('[data-cta]', a => { a.href = href; a.textContent = t.boton; });
+  todos('[name=forma]', x => x.addEventListener('change', () => { forma = x.value; document.getElementById('comprar').href = linkCompra(); }));
   clearInterval(reloj);
   if(e !== 'cerrada') cajaReloj(e === 'antes' ? ABRE : CIERRA);
 }
@@ -598,9 +619,14 @@ todos('[data-mod]', b => b.addEventListener('click', () => {
 }));
 dlg.addEventListener('click', ev => { if(ev.target === dlg || ev.target.closest('.x')) dlg.close(); });
 document.addEventListener('click', ev => {
+  if(ev.target.closest('#comprar')){
+    try{ if(typeof anotarEvento === 'function') anotarEvento('clic_comprar', { detalle: 'CMM por WhatsApp: ' + (forma === 'cuotas' ? '3 pagos' : 'pago único') }); }catch(e){}
+    try{ if(typeof fbq === 'function') fbq('track', 'InitiateCheckout', { content_name: 'cmm', currency: 'PYG', value: forma === 'cuotas' ? CUOTAS.cantidad * CUOTAS.valor : PRECIO }); }catch(e){}
+    return;
+  }
   const a = ev.target.closest('[data-cta]'); if(!a) return;
   try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: 'Página de venta CMM: ' + a.dataset.cta }); }catch(e){}
-  try{ if(typeof fbq === 'function') fbq(ultima === 'abierta' ? 'track' : 'trackCustom', ultima === 'abierta' ? 'InitiateCheckout' : 'AvisameCMM', { content_name: 'cmm' }); }catch(e){}
+  try{ if(typeof fbq === 'function') ultima !== 'abierta' && fbq('trackCustom', 'AvisameCMM', { content_name: 'cmm' }); }catch(e){}
 });
 try{ if(typeof fbq === 'function') fbq('track', 'ViewContent', { content_name: 'cmm', content_category: 'pagina-de-venta' }); }catch(e){}
 // En el celular, el botón fijo aparece al pasar la portada y se esconde sobre la caja de inscripción
