@@ -876,6 +876,13 @@ async function hacerRegistro(){
 
   if(error) return mostrarAlerta(traducirError(error.message));
 
+  // Ese email ya tenía cuenta: Supabase no avisa ni manda código, así que se lo decimos
+  if(data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0){
+    cambiarTab('entrar');
+    document.getElementById('loginEmail').value = email;
+    return mostrarAlerta('Ya tenés una cuenta con ese email. Entrá con tu contraseña de siempre o tocá «¿Olvidaste tu contraseña?».', 'info');
+  }
+
   // Meta Pixel: se registró
   try{
     let desde = 'registro';

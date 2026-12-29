@@ -149,17 +149,24 @@ fbq('track', 'PageView');
         Cerramos las sesiones abiertas en otros dispositivos.<br>
         Te mandamos un email confirmando el cambio.
       </span></p>
-    <a href="/index" class="cta-gold submit-btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">IR AL SITIO</a>
+    <a href="/index" id="btnSeguir" class="cta-gold submit-btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">IR AL SITIO</a>
   </div>
 
   <!-- Enlace vencido -->
   <div id="estadoVencido" style="display:none;text-align:center">
-    <div class="rec-icon mal">
+    <div class="rec-icon mal" id="pedirIcono" style="display:none">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF8090" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5" /><path d="M12 16h.01"/></svg>
     </div>
-    <h1 class="rec-title serif">El enlace ya no sirve</h1>
-    <p class="rec-sub">Los enlaces para cambiar la contraseña duran 1 hora.<br>Pedí uno nuevo y probá otra vez.</p>
-    <a href="/login" class="cta-gold submit-btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">PEDIR UNO NUEVO</a>
+    <h1 class="rec-title serif" id="pedirTitulo">¿Olvidaste tu contraseña?</h1>
+    <p class="rec-sub" id="pedirTexto">Escribí el email con el que te registraste y te mandamos un enlace para elegir una nueva.</p>
+    <form id="pedirForm" onsubmit="return pedirEnlace(event)" novalidate style="text-align:left">
+      <div class="field-group">
+        <label class="field-label" for="pedirEmail">TU EMAIL</label>
+        <input class="input-padded" style="padding-left:16px" type="email" id="pedirEmail" inputmode="email" autocomplete="email" maxlength="120" placeholder="tu@email.com">
+      </div>
+      <button class="cta-gold submit-btn" id="btnPedir" type="submit">MANDARME EL ENLACE</button>
+    </form>
+    <a href="/login" class="volver">Volver al inicio de sesión</a>
   </div>
 
 </div>
@@ -209,6 +216,44 @@ fbq('track', 'PageView');
     }
   });
 
+  // Sin enlace válido: se pide uno acá mismo, sin mandar a la persona a otra página
+  function mostrarPedido(vencido){
+    if(vencido){
+      document.getElementById("pedirIcono").style.display = "";
+      document.getElementById('pedirTitulo').textContent = 'El enlace ya no sirve';
+      document.getElementById('pedirTexto').textContent = 'Los enlaces duran 1 hora y se usan una sola vez. Escribí tu email y te mandamos uno nuevo.';
+    }
+    try{ const e = sessionStorage.getItem('cmm_rec_email'); if(e) document.getElementById('pedirEmail').value = e; }catch(e){}
+    mostrar('estadoVencido');
+  }
+
+  async function pedirEnlace(ev){
+    ev.preventDefault();
+    ocultarAlerta();
+    const email = document.getElementById('pedirEmail').value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ mostrarAlerta('Revisá tu email'); return false; }
+    const btn = document.getElementById('btnPedir');
+    btn.disabled = true; btn.textContent = 'ENVIANDO...';
+    let error = null, tiene = null;
+    try{ const r = await sb.rpc('email_tiene_cuenta', { p_email: email }); tiene = r && typeof r.data === 'boolean' ? r.data : null; }catch(e){}
+    if(tiene === false){
+      btn.disabled = false; btn.textContent = 'MANDARME EL ENLACE';
+      mostrarAlerta('No hay ninguna cuenta con ese email. Fijate si está bien escrito o si te registraste con otro.');
+      return false;
+    }
+    try{ error = (await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/recuperar' })).error; }catch(e){ error = e; }
+    if(error){
+      btn.disabled = false; btn.textContent = 'MANDARME EL ENLACE';
+      const m = String(error.message || '').toLowerCase();
+      mostrarAlerta(m.includes('security') || m.includes('rate') ? 'Ya te mandamos un enlace recién. Esperá un minuto y probá de nuevo.' : 'No pudimos enviarlo. Revisá tu internet y probá de nuevo.');
+      return false;
+    }
+    btn.textContent = 'ENLACE ENVIADO';
+    mostrarAlerta('✓ Te mandamos un email a ' + email + '. Abrilo y tocá el enlace para elegir tu contraseña nueva. Mirá también en Spam.', 'success');
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'MANDAR DE NUEVO'; }, 60000);
+    return false;
+  }
+
   async function guardarPass(){
     ocultarAlerta();
     const p1 = document.getElementById('pass1').value;
@@ -236,7 +281,7 @@ fbq('track', 'PageView');
     if(error){
       const m = (error.message || '').toLowerCase();
       if(m.includes('session') || m.includes('expired') || m.includes('jwt')){
-        return mostrar('estadoVencido');
+        return mostrarPedido(true);
       }
       if(m.includes('should be different') || m.includes('same')){
         return mostrarAlerta('Esa es tu contraseña actual. Elegí una distinta.');
@@ -253,6 +298,14 @@ fbq('track', 'PageView');
       avisarCambioPassword('El cambio se hizo desde el enlace de recuperación que pediste por email.');
     }
 
+    // Si venía de una clase, la devolvemos a su clase
+    try{
+      const v = localStorage.getItem('cmm_rec_volver') || '';
+      if(/^\/aula\/[a-z]+$/.test(v)){
+        const b = document.getElementById('btnSeguir'); b.href = v; b.textContent = 'VER MI CLASE';
+        localStorage.removeItem('cmm_rec_volver');
+      }
+    }catch(e){}
     mostrar('estadoListo');
   }
 
@@ -269,10 +322,10 @@ fbq('track', 'PageView');
       const hash = window.location.hash || '';
 
       if(hash.includes('error')){
-        return mostrar('estadoVencido');
+        return mostrarPedido(true);
       }
       if(!session){
-        return mostrar('estadoVencido');
+        return mostrarPedido(false);
       }
 
       // Mostramos de qué cuenta se trata

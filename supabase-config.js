@@ -982,3 +982,14 @@ function medirTiempo(claseId, cursoId) {
 
   return { mandar: () => mandar(true), parar: () => clearInterval(reloj) };
 }
+
+// Al tocar «¿Olvidaste tu contraseña?» llevamos el email ya escrito y recordamos la clase
+document.addEventListener('click', function(ev){
+  var a = ev.target && ev.target.closest && ev.target.closest('a[href="/recuperar"]');
+  if(!a) return;
+  try{
+    var i = Array.prototype.find.call(document.querySelectorAll('input[type=email]'), function(x){ return x.value.trim(); });
+    if(i) sessionStorage.setItem('cmm_rec_email', i.value.trim().toLowerCase());
+    if(/^\/aula\/[a-z]+$/.test(location.pathname)) localStorage.setItem('cmm_rec_volver', location.pathname);
+  }catch(e){}
+}, true);
