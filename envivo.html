@@ -137,7 +137,7 @@ fbq('track', 'PageView');
 const GRUPO = 'https://chat.whatsapp.com/HyHE7rhGr4oFlBEbgL5SVP';
 const VENTA = '/cmm?origen=VIVO';   // cuando la clase ya terminó
 // Durante el vivo el botón va directo al WhatsApp de ventas, con el mensaje listo
-const COMPRA = 'https://wa.me/595986200740?text=' + encodeURIComponent('¡Hola! Estoy en la clase en vivo y quiero entrar al *CMM* (Creando Mentes Millonarias).\n\n¿Me pasan los datos para inscribirme?');
+const COMPRA = 'https://wa.me/595986200740?text=' + encodeURIComponent('¡Hola! Estoy en la clase en vivo y quiero adquirir *CMM* (Creando Mentes Millonarias) y todos sus bonos.\n\n¿Me pasan los datos para inscribirme?');
 const CADA  = 3000;       // cada cuánto se actualiza el chat (milisegundos)
 // El enlace de YouTube, empezar, terminar y mostrar la oferta: en el panel verde
 // de esta misma página, entrando con una cuenta del equipo.
@@ -190,7 +190,7 @@ function pintarAntes(){
 }
 function pintarFin(){
   app.innerHTML = '<div class="espera">' + FOTO + '<h1>La clase en vivo ya terminó</h1><p>Gracias por estar. Las inscripciones al CMM están abiertas hasta el <b>lunes 11 de enero a las 23:59</b>.</p>' +
-    '<div class="acciones"><a class="boton" href="' + VENTA + '" onclick="anotar(\'Vivo: fue al CMM al terminar\')">Quiero entrar al CMM</a>' +
+    '<div class="acciones"><a class="boton" href="' + VENTA + '" onclick="anotar(\'Vivo: fue al CMM al terminar\')">Quiero adquirir CMM y todos sus bonos</a>' +
     '<a class="boton otro" href="' + GRUPO + '" target="_blank" rel="noopener">Entrar al grupo de WhatsApp</a></div></div>';
 }
 
@@ -199,7 +199,7 @@ function pintarSala(){
   app.innerHTML = '<div class="sala"><header class="cab"><h1>' + limpio(E.titulo) + '</h1><span class="vivo" id="cartel"></span></header>' +
     '<section class="izq"><div class="video" id="video"></div>' +
     '<div class="oferta" id="oferta" hidden><span>Las inscripciones al CMM están abiertas</span>' +
-    '<a class="boton" href="' + COMPRA + '" target="_blank" rel="noopener" onclick="anotar(\'Vivo: tocó Quiero entrar al CMM\')">Quiero entrar al CMM</a></div></section>' +
+    '<a class="boton" href="' + COMPRA + '" target="_blank" rel="noopener" onclick="anotar(\'Vivo: tocó Quiero adquirir CMM y todos sus bonos\')">Quiero adquirir CMM y todos sus bonos</a></div></section>' +
     '<section class="chat" aria-label="Chat"><div class="lista" id="lista" role="log"><a class="afuera" id="afuera" target="_blank" rel="noopener" hidden>¿No se ve el video? Abrir en YouTube</a><div class="vacio">Contanos desde dónde nos mirás y a qué te dedicás.</div></div>' +
     '<button class="abajo" id="abajo" type="button" hidden>Ver mensajes nuevos</button><div class="escribir" id="escribir"></div></section></div>';
   $('#abajo').onclick = alFinal;
