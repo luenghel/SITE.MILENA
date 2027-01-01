@@ -66,10 +66,9 @@
   .afuera{align-self:center;color:var(--mudo);font-size:13px;padding:4px}
   .m{font-size:15px;line-height:1.42;overflow-wrap:anywhere}
   .m b{color:var(--oro);font-weight:600;margin-right:6px}
-  .sello{width:14px;height:14px;margin-left:4px;vertical-align:-2px}
   .m.mio b{color:#9FE1CB}
   .m.eq{padding:9px 12px;border-radius:12px;background:rgba(250,199,117,.13)}
-  .m.eq b::after{content:' equipo';font-weight:500;font-size:13px;opacity:.8}
+  .m.eq b::after{content:' (equipo)';font-weight:500}
   .m button{float:right;border:0;background:none;color:var(--mudo);font-size:19px;line-height:1;width:32px;height:24px;cursor:pointer}
   .m .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;clear:both}
   .m .ops button{float:none;width:auto;height:auto;min-height:40px;padding:6px 14px;border:1px solid var(--linea);border-radius:20px;color:var(--tinta);font-size:14px;line-height:1.2}
@@ -97,7 +96,6 @@
   .panel button{flex:1;min-width:0;min-height:42px;border-radius:10px;border:1px solid #2f6b56;background:none;cursor:pointer;font-size:13.5px;padding:4px 8px}
   .panel button.si{background:#9FE1CB;color:#08251c;font-weight:600}
   .panel .bl{display:grid;gap:6px}.panel .bl div{display:flex;align-items:center;gap:10px}.panel .bl span{flex:1;min-width:0;overflow-wrap:anywhere}.panel .bl button{flex:none}
-  .panel .ct{display:grid;gap:8px;margin-top:10px}.panel .ct[hidden]{display:none}.panel .ct div{display:flex;align-items:center;gap:10px}.panel .ct span{flex:1;min-width:0;overflow-wrap:anywhere}.panel .ct small{display:block;color:#bfe3d6;font-size:13px}.panel .ct a{color:#9FE1CB;padding:8px 0}
   .panel .ok{color:#9FE1CB}.panel .ok:empty{display:none}
 
   @media(max-width:900px){
@@ -209,7 +207,7 @@ function pintarSala(){
 const pegado = () => { const l = $('#lista'); return l.scrollHeight - l.scrollTop - l.clientHeight < 90; };
 function alFinal(){ const l = $('#lista'); l.scrollTop = l.scrollHeight; $('#abajo').hidden = true; }
 
-// Para comentar: nombre y WhatsApp, o entrar con su cuenta. Para mirar no hace falta nada.
+// Para comentar: nombre, email y teléfono, o entrar con su cuenta. Para mirar no hace falta nada.
 let pidiendoDatos = false;
 const modoEscribir = () => E && E.bloqueada ? 'bloqueada' : E && !E.chat && !E.equipo ? 'pausa' : E && E.yo ? 'yo:' + E.yo : pidiendoDatos ? 'datos' : 'invitar';
 function pintarEscribir(foco){
@@ -227,25 +225,28 @@ function pintarEscribir(foco){
   }
   if(q === 'datos'){
     let g = {}; try{ g = JSON.parse(leer('cmm_lead') || 'null') || JSON.parse(leer('cmm_aula') || 'null') || {}; }catch(e){}
-    z.innerHTML = '<form class="datos" novalidate><p>Para comentar, dejá tu nombre y tu WhatsApp. En el chat solo se ve tu nombre.</p>' +
+    z.innerHTML = '<form class="datos" novalidate><p>Dejá tus datos para comentar. En el chat solo se ve tu nombre.</p>' +
       '<input name="nombre" maxlength="80" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name">' +
+      '<input name="email" type="email" inputmode="email" maxlength="120" placeholder="Tu email" aria-label="Tu email" autocomplete="email">' +
       '<input name="tel" type="tel" inputmode="tel" maxlength="25" placeholder="Tu WhatsApp, ej. 0981 123 456" aria-label="Tu WhatsApp" autocomplete="tel">' +
       '<div class="dos"><button class="boton">Entrar al chat</button><button class="boton otro" type="button">Ahora no</button></div>' + caja +
       '<div class="quien">¿Ya tenés cuenta? <a href="' + LOGIN + '">Iniciar sesión</a></div></form>';
     const f = z.querySelector('form'), mal = z.querySelector('.mal'), error = (t, c) => { mal.textContent = t; mal.hidden = !t; if(c) c.focus(); };
-    f.nombre.value = g.nombre || ''; f.tel.value = g.whatsapp || '';
+    f.nombre.value = g.nombre || ''; f.email.value = g.email || ''; f.tel.value = g.whatsapp || '';
     f.querySelector('.otro').onclick = () => { pidiendoDatos = false; pintarEscribir(); };
     if(foco) (f.nombre.value ? f.querySelector('.boton') : f.nombre).focus();
     f.onsubmit = async ev => {
       ev.preventDefault(); error('');
-      const n = f.nombre.value.trim(), t = f.tel.value.trim();
+      const n = f.nombre.value.trim(), em = f.email.value.trim().toLowerCase(), t = f.tel.value.trim();
       if(n.length < 2) return error('Poné tu nombre.', f.nombre);
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return error('Revisá tu email: parece que falta algo.', f.email);
+      { const av = typeof corregirEmailCampo === 'function' ? corregirEmailCampo(f.email) : ''; if(av) return error(av, f.email); }
       if(t.replace(/\D/g, '').length < 7) return error('Revisá tu WhatsApp: parece que falta algo.', f.tel);
       const b = f.querySelector('.boton'); b.disabled = true;
-      const r = await rpc('vivo_identificar', { p_sala: SALA, p_visitante: YO, p_nombre: n, p_telefono: t });
+      const r = await rpc('vivo_identificar', { p_sala: SALA, p_visitante: YO, p_nombre: n, p_email: em, p_telefono: t });
       b.disabled = false;
       if(!r || r.error) return error(r ? r.error : 'No se guardó. Revisá tu conexión y probá de nuevo.');
-      try{ guardar('cmm_lead', JSON.stringify(Object.assign({}, g, { nombre: n, whatsapp: t }))); }catch(e){}
+      try{ guardar('cmm_lead', JSON.stringify(Object.assign({}, g, { nombre: n, email: em, whatsapp: t }))); }catch(e){}
       anotar('Vivo: dejó sus datos para comentar');
       pidiendoDatos = false; E.yo = r.nombre; pintarEscribir(true);
     };
@@ -267,8 +268,6 @@ function pintarEscribir(foco){
     i.value = ''; i.focus(); alFinal(); consultar();
   };
 }
-// Sello pequeño: solo quienes entraron con su cuenta
-const SELLO = '<svg class="sello" viewBox="0 0 24 24" role="img" aria-label="Cuenta verificada"><path fill="#4DA3FF" d="M12 1l2.9 2.3 3.7-.3 1 3.6 3 2.1L21.3 12l1.3 3.3-3 2.1-1 3.6-3.7-.3L12 23l-2.9-2.3-3.7.3-1-3.6-3-2.1L2.7 12 1.4 8.7l3-2.1 1-3.6 3.7.3z"/><path fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M7.800 12.300l2.900 2.900 5.500-5.800"/></svg>';
 function ponerMensajes(){
   const l = $('#lista'), abajo = pegado();
   let nuevos = 0;
@@ -278,7 +277,7 @@ function ponerMensajes(){
     const v = l.querySelector('.vacio'); if(v) v.remove();
     const d = document.createElement('div');
     d.className = 'm' + (m.e ? ' eq' : m.mio ? ' mio' : ''); d.dataset.id = m.id;
-    d.innerHTML = (E.equipo ? '<button type="button" aria-label="Opciones del mensaje">⋯</button>' : '') + '<b>' + limpio(m.n) + (m.v ? SELLO : '') + '</b>' + limpio(m.t);
+    d.innerHTML = (E.equipo ? '<button type="button" aria-label="Opciones del mensaje">⋯</button>' : '') + '<b>' + limpio(m.n) + '</b>' + limpio(m.t);
     if(E.equipo) d.querySelector('button').onclick = () => opciones(d, m);
     l.appendChild(d);
   });
@@ -308,27 +307,6 @@ function ponerVideo(){
 
 // ─── El equipo ───
 async function controlar(c){ const r = await rpc('vivo_controlar', { p_sala: SALA, p_cambios: c }); await consultar(); return !!(r && r.ok); }
-let LISTA = [];
-const fechaPY = d => new Date(d).toLocaleString('es-PY', { timeZone: 'America/Asuncion', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-function numeroWa(t){ let n = String(t || '').replace(/\D/g, ''); if(/^0?9\d{8}$/.test(n)) n = '595' + n.replace(/^0/, ''); return n; }
-async function contactos(){
-  const c = document.querySelector('#panel .ct'), b = document.querySelector('#panel [data-ct]');
-  b.textContent = 'Cargando';
-  const r = await rpc('vivo_contactos', { p_sala: SALA });
-  b.textContent = 'Actualizar los datos'; c.hidden = false;
-  if(!r || r.error){ c.textContent = 'No se pudo cargar. Tocá de nuevo.'; return; }
-  LISTA = r.lista;
-  c.innerHTML = !LISTA.length ? 'Todavía no dejó sus datos nadie.' :
-    '<button type="button" data-csv>Descargar la lista (' + LISTA.length + ')</button>' +
-    LISTA.map(x => '<div><span>' + limpio(x.nombre) + (x.cuenta ? SELLO : '') + '<small>' + limpio(x.whatsapp || x.email || '') + '</small></span>' +
-      (x.whatsapp ? '<a href="https://wa.me/' + numeroWa(x.whatsapp) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>').join('');
-  const d = c.querySelector('[data-csv]');
-  if(d) d.onclick = () => {
-    const q = v => { v = String(v == null ? '' : v); if(/^[=@\t\r-]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    const t = '\ufeff' + [['Nombre', 'WhatsApp', 'Email', 'Tiene cuenta', 'Mensajes', 'Fecha']].concat(LISTA.map(x => [x.nombre, numeroWa(x.whatsapp), x.email, x.cuenta ? 'sí' : 'no', x.mensajes, fechaPY(x.cuando)])).map(f => f.map(q).join(';')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'chat-en-vivo.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  };
-}
 function ponerPanel(){
   let p = document.getElementById('panel'), bt = document.getElementById('eq');
   if(!E.equipo){ if(p) p.remove(); if(bt) bt.remove(); return; }
@@ -344,11 +322,9 @@ function ponerPanel(){
       '<form><label for="yt">Enlace de YouTube</label><div class="fila"><input id="yt" placeholder="https://youtube.com/live/..."><button style="flex:0 0 84px">Guardar</button></div></form>' +
       [['estado', 'La clase', [['auto', 'Automático'], ['vivo', 'Abrir ahora'], ['fin', 'Terminar']]], ['oferta', 'Botón del CMM', [['auto', 'A las 20:00'], ['si', 'Mostrar'], ['no', 'Ocultar']]], ['chat', 'Chat', [['true', 'Abierto'], ['false', 'En pausa']]]]
         .map(g => '<div><label>' + g[1] + '</label><div class="fila">' + g[2].map(o => '<button type="button" data-k="' + g[0] + '" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>').join('') +
-      '<div><button type="button" data-ct style="width:100%">Ver los datos de quienes comentan</button><div class="ct" hidden></div></div>' +
       '<div data-bl hidden><label>Personas bloqueadas</label><div class="bl"></div></div><div class="ok" role="status"></div></div>';
     document.body.appendChild(p);
     p.querySelector('[data-x]').onclick = () => { p.hidden = true; document.getElementById('eq').setAttribute('aria-expanded', 'false'); };
-    p.querySelector('[data-ct]').onclick = contactos;
     const ok = t => { p.querySelector('.ok').textContent = t; };
     p.querySelector('#yt').value = E.youtube || '';
     p.querySelector('form').onsubmit = async ev => {
