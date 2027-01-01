@@ -47,67 +47,68 @@
   .acciones{display:flex;flex-wrap:wrap;gap:10px}.acciones .boton{flex:1 1 220px}
 
   /* La sala */
-  .sala{max-width:1320px;margin:0 auto;padding:18px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;gap:16px 20px;height:100vh;height:100dvh;min-height:560px}
-  .cab{grid-column:1/-1;display:flex;align-items:center;gap:14px}
-  .cab h1{font-size:30px;flex:1}
-  .vivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
-  .izq{min-height:0;overflow:auto}
-  .video{position:relative;aspect-ratio:16/9;max-height:calc(100dvh - 236px);width:100%;background:#000;border-radius:16px;overflow:hidden}
+  .sala{max-width:1320px;margin:0 auto;padding:16px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr);gap:14px 20px;height:100vh;height:100dvh;min-height:520px}
+  .cab{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-height:40px}
+  .cab h1{font-size:28px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .vivo{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
+  .eq-btn{border:1px solid #2f6b56;background:#0E2A22;color:#bfe3d6;border-radius:99px;padding:7px 13px;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+  body > .eq-btn{position:fixed;right:14px;top:14px;z-index:15}
+  .video{position:relative;aspect-ratio:16/9;max-height:calc(100dvh - 176px);width:100%;background:#000;border-radius:16px;overflow:hidden}
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .video .nada{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--suave);font-size:16px}
-  .pie-video{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--mudo);margin-top:10px}
-  .pie-video a{color:var(--suave)}
-  .oferta{display:flex;align-items:center;gap:18px;margin-top:14px;padding:18px 20px;border-radius:16px;background:#FFF5F0;color:#2A0D16}
-  .oferta div{flex:1}.oferta b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;line-height:1.1}
-  .oferta small{font-size:14px;color:#5c3a44}
+  .oferta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:14px}
+  .oferta span{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;line-height:1.1}
 
-  .chat{min-height:0;display:flex;flex-direction:column;border:1px solid var(--linea);border-radius:16px;background:rgba(20,9,15,.55);overflow:hidden;position:relative}
-  .lista{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
-  .lista .vacio{margin:auto;text-align:center;color:var(--mudo);font-size:15px;max-width:24ch}
+  .chat{min-height:0;display:flex;flex-direction:column;border:1px solid var(--linea);border-radius:16px;overflow:hidden;position:relative}
+  .lista{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:11px;overscroll-behavior:contain}
+  .lista > :first-child{margin-top:auto}
+  .lista .vacio{text-align:center;color:var(--mudo);font-size:15px;max-width:26ch;margin:0 auto auto}
+  .afuera{align-self:center;color:var(--mudo);font-size:13px;padding:4px}
   .m{font-size:15px;line-height:1.42;overflow-wrap:anywhere}
   .m b{color:var(--oro);font-weight:600;margin-right:6px}
   .m.mio b{color:#9FE1CB}
-  .m.eq{padding:10px 12px;border-radius:12px;background:rgba(250,199,117,.13)}
+  .m.eq{padding:9px 12px;border-radius:12px;background:rgba(250,199,117,.13)}
   .m.eq b::after{content:' (equipo)';font-weight:500}
-  .m button{float:right;border:0;background:none;color:var(--mudo);font-size:13px;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
-  .abajo{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;border:0;border-radius:99px;padding:9px 16px;background:var(--oro);color:#2E1108;font-weight:600;font-size:14px;cursor:pointer}
-  .escribir{border-top:1px solid var(--linea);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .m button{float:right;border:0;background:none;color:var(--mudo);font-size:19px;line-height:1;width:32px;height:24px;cursor:pointer}
+  .abajo{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;border:0;border-radius:99px;padding:9px 16px;background:var(--tinta);color:#2E1108;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+  .escribir{padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
   .escribir form{display:flex;gap:8px;align-items:center}
-  .escribir input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--linea);background:rgba(255,245,240,.07);font-size:16px}
+  .escribir input{flex:1;min-width:0;height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--linea);background:rgba(255,245,240,.07);font-size:16px}
   .escribir input::placeholder{color:var(--mudo)}
-  .escribir .boton{min-height:46px;padding:0 16px;font-size:15px}
-  .escribir .quien{font-size:13px;color:var(--mudo);margin-bottom:7px}
-  .escribir .quien button{border:0;background:none;color:var(--suave);text-decoration:underline;font-size:13px;cursor:pointer}
-  .escribir .datos{display:grid;gap:8px}.escribir .datos p{font-size:14px;color:var(--suave)}.escribir .datos input{width:100%}.escribir .quien a{color:var(--tinta)}
+  .escribir .boton{min-height:48px;padding:0 16px;font-size:15px;border-radius:24px}
+  .escribir .mandar{flex:none;width:48px;padding:0}
+  .escribir .quien{font-size:13px;color:var(--mudo);text-align:center}.escribir .quien a{color:var(--tinta)}
+  .escribir .datos{display:grid;gap:8px}.escribir .datos p{font-size:14px;color:var(--suave)}.escribir .datos input{width:100%}
   .dos{display:flex;gap:8px}.escribir .dos .boton{flex:1;padding:0 10px}
   .escribir .mal{font-size:13.5px;color:#FF9AA6;margin-top:7px}
 
   /* Solo el equipo */
-  .panel{position:fixed;left:14px;bottom:14px;z-index:20;width:340px;max-width:calc(100vw - 28px);background:#0E2A22;border:1px solid #2f6b56;border-radius:16px;font-size:14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
-  .panel summary{padding:13px 16px;cursor:pointer;font-weight:600}
-  .panel .in{padding:0 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-height:70dvh;overflow:auto}
+  .panel{position:fixed;right:22px;top:64px;z-index:20;width:350px;max-width:calc(100vw - 24px);background:#0E2A22;border:1px solid #2f6b56;border-radius:18px;font-size:14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .panel .in{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:13px;max-height:80dvh;overflow:auto}
+  .panel .tit{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+  .panel .tit button{flex:none;border:0;text-decoration:underline;padding:4px 0;min-height:32px}
   .panel label{display:block;margin-bottom:5px;color:#bfe3d6}
   .panel .fila{display:flex;gap:6px}
   .panel input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid #2f6b56;background:#0a1f19;padding:0 11px;font-size:16px}
-  .panel button{flex:1;min-width:0;min-height:40px;border-radius:10px;border:1px solid #2f6b56;background:none;cursor:pointer;font-size:13.5px;padding:4px 8px}
+  .panel button{flex:1;min-width:0;min-height:42px;border-radius:10px;border:1px solid #2f6b56;background:none;cursor:pointer;font-size:13.5px;padding:4px 8px}
   .panel button.si{background:#9FE1CB;color:#08251c;font-weight:600}
-  .panel .ok{color:#9FE1CB;min-height:20px}
+  .panel .ok{color:#9FE1CB}.panel .ok:empty{display:none}
 
   @media(max-width:900px){
     .sala{display:flex;flex-direction:column;gap:0;padding:0;min-height:0}
-    .cab{padding:calc(9px + env(safe-area-inset-top,0px)) 14px 9px}.cab h1{font-size:20px}
-    .vivo{font-size:13px}
-    .izq{flex:none;overflow:visible}
+    .cab{padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px;gap:12px;min-height:46px}.cab h1{font-size:21px}
+    .vivo{font-size:13.5px}.eq-btn{padding:6px 11px;font-size:13px}
+    .izq{flex:none}
     .video{border-radius:0;max-height:42dvh}
-    .pie-video{margin:0;padding:7px 14px;font-size:13px}
-    .oferta{margin:0;border-radius:0;padding:11px 14px;gap:12px}.oferta b{font-size:19px}.oferta small{display:none}
-    .oferta .boton{min-height:44px;padding:8px 14px;font-size:14.5px}
-    .chat{flex:1;border:0;border-top:1px solid var(--linea);border-radius:0}
-    .lista{padding:12px 14px}
-    .panel{top:calc(50px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:10px}.panel:not([open]){width:auto}
-    .escribiendo .oferta,.escribiendo .pie-video{display:none}
+    .oferta{margin:0;padding:10px 12px 2px}.oferta span{display:none}
+    .oferta .boton{flex:1;min-height:46px;padding:8px 14px;font-size:15.5px;border-radius:23px}
+    .chat{flex:1;border:0;border-radius:0}
+    .lista{padding:10px 16px}
+    .panel{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;border-radius:20px 20px 0 0;border-width:1px 0 0}
+    .panel .in{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+    .escribiendo .oferta{display:none}
   }
-  @media(max-height:480px) and (orientation:landscape){.sala{display:block;height:auto}.cab,.pie-video{display:none}.video{max-height:none;height:100dvh;aspect-ratio:auto}.chat{height:100dvh}}
+  @media(max-height:480px) and (orientation:landscape){.sala{display:block;height:auto}.cab{display:none}.video{max-height:none;height:100dvh;aspect-ratio:auto}.chat{height:100dvh}}
 </style>
 <!-- Meta Pixel (BM 1 - Luenyo) -->
 <script>
@@ -128,7 +129,9 @@ fbq('track', 'PageView');
 <script>
 // ═══ LO QUE SE CAMBIA ══════════════════════════════════════════════
 const GRUPO = 'https://chat.whatsapp.com/HyHE7rhGr4oFlBEbgL5SVP';
-const VENTA = '/cmm?origen=VIVO';
+const VENTA = '/cmm?origen=VIVO';   // cuando la clase ya terminó
+// Durante el vivo el botón va directo al WhatsApp de ventas, con el mensaje listo
+const COMPRA = 'https://wa.me/595986200740?text=' + encodeURIComponent('¡Hola! Estoy en la clase en vivo y quiero entrar al *CMM* (Creando Mentes Millonarias).\n\n¿Me pasan los datos para inscribirme?');
 const CADA  = 3000;       // cada cuánto se actualiza el chat (milisegundos)
 // El enlace de YouTube, empezar, terminar y mostrar la oferta: en el panel verde
 // de esta misma página, entrando con una cuenta del equipo.
@@ -188,10 +191,10 @@ function pintarFin(){
 // ─── La sala ───
 function pintarSala(){
   app.innerHTML = '<div class="sala"><header class="cab"><h1>' + limpio(E.titulo) + '</h1><span class="vivo" id="cartel"></span></header>' +
-    '<section class="izq"><div class="video" id="video"></div><div class="pie-video"><span>Si no escuchás, subí el volumen del video.</span><a id="afuera" target="_blank" rel="noopener" hidden>¿No se ve? Abrir en YouTube</a></div>' +
-    '<div class="oferta" id="oferta" hidden><div><b>Las inscripciones al CMM están abiertas</b><small>Se abre en otra pestaña y la clase sigue acá.</small></div>' +
-    '<a class="boton" href="' + VENTA + '" target="_blank" rel="noopener" onclick="anotar(\'Vivo: tocó Quiero entrar al CMM\')">Quiero entrar al CMM</a></div></section>' +
-    '<section class="chat" aria-label="Chat"><div class="lista" id="lista" role="log"><div class="vacio">Contanos desde dónde nos mirás y a qué te dedicás.</div></div>' +
+    '<section class="izq"><div class="video" id="video"></div>' +
+    '<div class="oferta" id="oferta" hidden><span>Las inscripciones al CMM están abiertas</span>' +
+    '<a class="boton" href="' + COMPRA + '" target="_blank" rel="noopener" onclick="anotar(\'Vivo: tocó Quiero entrar al CMM\')">Quiero entrar al CMM</a></div></section>' +
+    '<section class="chat" aria-label="Chat"><div class="lista" id="lista" role="log"><a class="afuera" id="afuera" target="_blank" rel="noopener" hidden>¿No se ve el video? Abrir en YouTube</a><div class="vacio">Contanos desde dónde nos mirás y a qué te dedicás.</div></div>' +
     '<button class="abajo" id="abajo" type="button" hidden>Ver mensajes nuevos</button><div class="escribir" id="escribir"></div></section></div>';
   $('#abajo').onclick = alFinal;
   $('#lista').addEventListener('scroll', () => { if(pegado()) $('#abajo').hidden = true; }, { passive: true });
@@ -211,7 +214,7 @@ function pintarEscribir(foco){
   if(q === 'pausa'){ z.innerHTML = '<div class="quien">El chat está en pausa.</div>'; return; }
   const LOGIN = '/login?volver=' + encodeURIComponent('/envivo' + (SALA === 'ensayo' ? '?sala=ensayo' : ''));
   if(q === 'invitar'){
-    z.innerHTML = '<div class="dos"><button class="boton" type="button">Quiero comentar</button><a class="boton otro" href="' + LOGIN + '">Ya tengo cuenta</a></div>';
+    z.innerHTML = '<div class="dos"><button class="boton otro" type="button">Quiero comentar</button><a class="boton otro" href="' + LOGIN + '">Ya tengo cuenta</a></div>';
     z.querySelector('button').onclick = () => { pidiendoDatos = true; pintarEscribir(true); };
     return;
   }
@@ -244,7 +247,7 @@ function pintarEscribir(foco){
     };
     return;
   }
-  z.innerHTML = '<div class="quien">Comentás como ' + limpio(E.yo) + '</div><form><input maxlength="300" placeholder="Escribí tu mensaje" aria-label="Tu mensaje" autocomplete="off" enterkeyhint="send"><button class="boton">Enviar</button></form>' + caja;
+  z.innerHTML = '<form><input maxlength="300" placeholder="Comentar como ' + limpio(E.yo) + '" aria-label="Tu mensaje" autocomplete="off" enterkeyhint="send"><button class="boton mandar" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>' + caja;
   const f = z.querySelector('form'), i = f.querySelector('input'), mal = z.querySelector('.mal');
   const error = t => { mal.textContent = t; mal.hidden = !t; };
   i.onfocus = () => document.body.classList.add('escribiendo');
@@ -269,12 +272,12 @@ function ponerMensajes(){
     const v = l.querySelector('.vacio'); if(v) v.remove();
     const d = document.createElement('div');
     d.className = 'm' + (m.e ? ' eq' : m.mio ? ' mio' : ''); d.dataset.id = m.id;
-    d.innerHTML = (E.equipo ? '<button type="button">Borrar</button>' : '') + '<b>' + limpio(m.n) + '</b>' + limpio(m.t);
+    d.innerHTML = (E.equipo ? '<button type="button" aria-label="Borrar mensaje">×</button>' : '') + '<b>' + limpio(m.n) + '</b>' + limpio(m.t);
     if(E.equipo) d.querySelector('button').onclick = () => { d.remove(); controlar({ ocultar: m.id }); };
     l.appendChild(d);
   });
   (E.ocultos || []).forEach(id => { const d = l.querySelector('[data-id="' + id + '"]'); if(d) d.remove(); });
-  while(l.children.length > 250) l.firstChild.remove();
+  while(l.children.length > 250) l.children[1].remove();
   if(nuevos){ if(abajo) alFinal(); else $('#abajo').hidden = false; }
 }
 function ponerVideo(){
@@ -290,16 +293,23 @@ function ponerVideo(){
 // ─── El equipo ───
 async function controlar(c){ const r = await rpc('vivo_controlar', { p_sala: SALA, p_cambios: c }); await consultar(); return !!(r && r.ok); }
 function ponerPanel(){
-  let p = document.getElementById('panel');
-  if(!E.equipo){ if(p) p.remove(); return; }
+  let p = document.getElementById('panel'), bt = document.getElementById('eq');
+  if(!E.equipo){ if(p) p.remove(); if(bt) bt.remove(); return; }
+  if(!bt){
+    bt = document.createElement('button'); bt.id = 'eq'; bt.type = 'button'; bt.className = 'eq-btn';
+    bt.onclick = () => { const x = document.getElementById('panel'); x.hidden = !x.hidden; bt.setAttribute('aria-expanded', String(!x.hidden)); };
+  }
+  const lugar = $('.cab') || document.body;
+  if(bt.parentNode !== lugar) lugar.appendChild(bt);
   if(!p){
-    p = document.createElement('details'); p.id = 'panel'; p.className = 'panel';
-    p.innerHTML = '<summary></summary><div class="in"><div data-n></div>' +
+    p = document.createElement('div'); p.id = 'panel'; p.className = 'panel'; p.hidden = true;
+    p.innerHTML = '<div class="in"><div class="tit"><b>Panel del equipo</b><button type="button" data-x>Cerrar</button></div><div data-n></div>' +
       '<form><label for="yt">Enlace de YouTube</label><div class="fila"><input id="yt" placeholder="https://youtube.com/live/..."><button style="flex:0 0 84px">Guardar</button></div></form>' +
       [['estado', 'La clase', [['auto', 'Automático'], ['vivo', 'Abrir ahora'], ['fin', 'Terminar']]], ['oferta', 'Botón del CMM', [['auto', 'A las 20:00'], ['si', 'Mostrar'], ['no', 'Ocultar']]], ['chat', 'Chat', [['true', 'Abierto'], ['false', 'En pausa']]]]
         .map(g => '<div><label>' + g[1] + '</label><div class="fila">' + g[2].map(o => '<button type="button" data-k="' + g[0] + '" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>').join('') +
       '<div class="ok" role="status"></div></div>';
     document.body.appendChild(p);
+    p.querySelector('[data-x]').onclick = () => { p.hidden = true; document.getElementById('eq').setAttribute('aria-expanded', 'false'); };
     const ok = t => { p.querySelector('.ok').textContent = t; };
     p.querySelector('#yt').value = E.youtube || '';
     p.querySelector('form').onsubmit = async ev => {
@@ -312,8 +322,8 @@ function ponerPanel(){
     }; });
   }
   const q = E.equipo;
-  p.querySelector('summary').textContent = 'Equipo: ' + q.mirando + ' mirando';
-  p.querySelector('[data-n]').textContent = 'Máximo juntas: ' + q.pico + '. Entraron en total: ' + q.entraron + '. Mensajes: ' + q.mensajes + '.' + (SALA === 'ensayo' ? ' Esta es la sala de ensayo.' : '');
+  bt.textContent = q.mirando + ' en línea';
+  p.querySelector('[data-n]').textContent = 'En línea ahora: ' + q.mirando + '. Máximo: ' + q.pico + '. Entraron en total: ' + q.entraron + '. Mensajes: ' + q.mensajes + '.' + (SALA === 'ensayo' ? ' Esta es la sala de ensayo.' : '');
   const val = { estado: q.estado, oferta: q.oferta, chat: String(E.chat) };
   p.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('si', val[b.dataset.k] === b.dataset.v));
 }
