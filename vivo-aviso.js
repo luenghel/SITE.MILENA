@@ -7,11 +7,11 @@
 (function(){
   const VIVO = new Date('2027-01-04T19:30:00-03:00').getTime();
   const FIN  = new Date('2027-01-04T21:30:00-03:00').getTime();
-  const ENLACE = '/md/vivo?origen=AULA';
+  const ENLACE = '/envivo';
   const CALENDARIO = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
     '&text=' + encodeURIComponent('Clase en vivo con Milena Machado · Movimiento Directo') +
     '&dates=20270104T223000Z/20270105T003000Z' +
-    '&details=' + encodeURIComponent('Entrá por acá: https://www.milenacmm.com/md/vivo');
+    '&details=' + encodeURIComponent('Entrá por acá: https://www.milenacmm.com/envivo');
   const CURSOS = ['abo', 'arqui', 'conta', 'empre', 'este', 'nutri', 'pasi', 'servi'];
   const ESPERA = 45000;   // aparece a los 45 segundos de clase
   let reloj = null;
@@ -75,7 +75,7 @@
       (enVivo()
         ? '<h3>¡Estamos en vivo!</h3><p>Milena ya empezó la clase en vivo. Entrá ahora.</p>'
         : '<h3>Esto sigue en vivo</h3><p>El <b>lunes 04/01 a las 19:30</b> Milena te espera en la clase en vivo, donde va más a fondo.</p>') +
-      '<div class="cv-botones"><a class="cv-si" href="' + ENLACE + '" target="_blank" rel="noopener">' + (enVivo() ? 'Entrar al vivo' : 'Reservar mi lugar') + '</a>' +
+      '<div class="cv-botones"><a class="cv-si" href="' + ENLACE + '" target="_blank" rel="noopener">' + (enVivo() ? 'Entrar al vivo' : 'Ver cómo entrar') + '</a>' +
         (enVivo() ? '' : '<a class="cv-agenda" href="' + CALENDARIO + '" target="_blank" rel="noopener">Agendar</a>') + '</div>';
     d.querySelector('.cv-x').onclick = () => { cerrar(); anotar('Cerró el aviso del vivo'); };
     d.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { anotar(a.className === 'cv-si' ? 'Aviso del vivo: reservar' : 'Aviso del vivo: agenda'); setTimeout(cerrar, 300); }));
