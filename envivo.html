@@ -70,6 +70,9 @@
   .m.eq{padding:9px 12px;border-radius:12px;background:rgba(250,199,117,.13)}
   .m.eq b::after{content:' (equipo)';font-weight:500}
   .m button{float:right;border:0;background:none;color:var(--mudo);font-size:19px;line-height:1;width:32px;height:24px;cursor:pointer}
+  .m .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;clear:both}
+  .m .ops button{float:none;width:auto;height:auto;min-height:40px;padding:6px 14px;border:1px solid var(--linea);border-radius:20px;color:var(--tinta);font-size:14px;line-height:1.2}
+  .m .ops [data-q]{border-color:#FF9AA6;color:#FFB3BC}
   .abajo{position:absolute;left:50%;transform:translateX(-50%);bottom:80px;border:0;border-radius:99px;padding:9px 16px;background:var(--tinta);color:#2E1108;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
   .escribir{padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
   .escribir form{display:flex;gap:8px;align-items:center}
@@ -92,6 +95,7 @@
   .panel input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid #2f6b56;background:#0a1f19;padding:0 11px;font-size:16px}
   .panel button{flex:1;min-width:0;min-height:42px;border-radius:10px;border:1px solid #2f6b56;background:none;cursor:pointer;font-size:13.5px;padding:4px 8px}
   .panel button.si{background:#9FE1CB;color:#08251c;font-weight:600}
+  .panel .bl{display:grid;gap:6px}.panel .bl div{display:flex;align-items:center;gap:10px}.panel .bl span{flex:1;min-width:0;overflow-wrap:anywhere}.panel .bl button{flex:none}
   .panel .ok{color:#9FE1CB}.panel .ok:empty{display:none}
 
   @media(max-width:900px){
@@ -205,12 +209,13 @@ function alFinal(){ const l = $('#lista'); l.scrollTop = l.scrollHeight; $('#aba
 
 // Para comentar: nombre, email y teléfono, o entrar con su cuenta. Para mirar no hace falta nada.
 let pidiendoDatos = false;
-const modoEscribir = () => E && !E.chat && !E.equipo ? 'pausa' : E && E.yo ? 'yo:' + E.yo : pidiendoDatos ? 'datos' : 'invitar';
+const modoEscribir = () => E && E.bloqueada ? 'bloqueada' : E && !E.chat && !E.equipo ? 'pausa' : E && E.yo ? 'yo:' + E.yo : pidiendoDatos ? 'datos' : 'invitar';
 function pintarEscribir(foco){
   const z = $('#escribir'); if(!z) return;
   const q = modoEscribir(); z.dataset.q = q;
   document.body.classList.toggle('escribiendo', q === 'datos');
   const caja = '<div class="mal" role="alert" hidden></div>';
+  if(q === 'bloqueada'){ z.innerHTML = '<div class="quien">No podés comentar en este chat. La clase la seguís viendo igual.</div>'; return; }
   if(q === 'pausa'){ z.innerHTML = '<div class="quien">El chat está en pausa.</div>'; return; }
   const LOGIN = '/login?volver=' + encodeURIComponent('/envivo' + (SALA === 'ensayo' ? '?sala=ensayo' : ''));
   if(q === 'invitar'){
@@ -272,13 +277,23 @@ function ponerMensajes(){
     const v = l.querySelector('.vacio'); if(v) v.remove();
     const d = document.createElement('div');
     d.className = 'm' + (m.e ? ' eq' : m.mio ? ' mio' : ''); d.dataset.id = m.id;
-    d.innerHTML = (E.equipo ? '<button type="button" aria-label="Borrar mensaje">×</button>' : '') + '<b>' + limpio(m.n) + '</b>' + limpio(m.t);
-    if(E.equipo) d.querySelector('button').onclick = () => { d.remove(); controlar({ ocultar: m.id }); };
+    d.innerHTML = (E.equipo ? '<button type="button" aria-label="Opciones del mensaje">⋯</button>' : '') + '<b>' + limpio(m.n) + '</b>' + limpio(m.t);
+    if(E.equipo) d.querySelector('button').onclick = () => opciones(d, m);
     l.appendChild(d);
   });
   (E.ocultos || []).forEach(id => { const d = l.querySelector('[data-id="' + id + '"]'); if(d) d.remove(); });
   while(l.children.length > 250) l.children[1].remove();
   if(nuevos){ if(abajo) alFinal(); else $('#abajo').hidden = false; }
+}
+// Solo el equipo: borrar el mensaje o bloquear a la persona
+function opciones(d, m){
+  const abierta = d.querySelector('.ops'); app.querySelectorAll('.ops').forEach(x => x.remove()); if(abierta) return;
+  const o = document.createElement('div'); o.className = 'ops';
+  o.innerHTML = '<button type="button" data-b>Borrar mensaje</button>' + (m.e ? '' : '<button type="button" data-q>Bloquear a ' + limpio(m.n) + '</button>');
+  o.querySelector('[data-b]').onclick = () => { d.remove(); controlar({ ocultar: m.id }); };
+  const q = o.querySelector('[data-q]');
+  if(q) q.onclick = async () => { q.disabled = true; if(!(await controlar({ bloquear: m.id }))){ q.disabled = false; q.textContent = 'No se pudo. Tocá de nuevo'; } };
+  d.appendChild(o); o.scrollIntoView({ block: 'nearest' });
 }
 function ponerVideo(){
   const cf = esCloudflare(E.youtube) ? E.youtube.trim() : '', id = cf || idYoutube(E.youtube), caja = $('#video');
@@ -307,7 +322,7 @@ function ponerPanel(){
       '<form><label for="yt">Enlace de YouTube</label><div class="fila"><input id="yt" placeholder="https://youtube.com/live/..."><button style="flex:0 0 84px">Guardar</button></div></form>' +
       [['estado', 'La clase', [['auto', 'Automático'], ['vivo', 'Abrir ahora'], ['fin', 'Terminar']]], ['oferta', 'Botón del CMM', [['auto', 'A las 20:00'], ['si', 'Mostrar'], ['no', 'Ocultar']]], ['chat', 'Chat', [['true', 'Abierto'], ['false', 'En pausa']]]]
         .map(g => '<div><label>' + g[1] + '</label><div class="fila">' + g[2].map(o => '<button type="button" data-k="' + g[0] + '" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>').join('') +
-      '<div class="ok" role="status"></div></div>';
+      '<div data-bl hidden><label>Personas bloqueadas</label><div class="bl"></div></div><div class="ok" role="status"></div></div>';
     document.body.appendChild(p);
     p.querySelector('[data-x]').onclick = () => { p.hidden = true; document.getElementById('eq').setAttribute('aria-expanded', 'false'); };
     const ok = t => { p.querySelector('.ok').textContent = t; };
@@ -323,6 +338,13 @@ function ponerPanel(){
   }
   const q = E.equipo;
   bt.textContent = q.mirando + ' en línea';
+  const bl = q.bloqueos || [], caja = p.querySelector('.bl'), firma = JSON.stringify(bl);
+  p.querySelector('[data-bl]').hidden = !bl.length;
+  if(caja.dataset.f !== firma){
+    caja.dataset.f = firma;
+    caja.innerHTML = bl.map(x => '<div><span>' + limpio(x.n) + '</span><button type="button" data-d="' + x.id + '">Desbloquear</button></div>').join('');
+    caja.querySelectorAll('[data-d]').forEach(x => { x.onclick = () => { x.disabled = true; controlar({ desbloquear: Number(x.dataset.d) }); }; });
+  }
   p.querySelector('[data-n]').textContent = 'En línea ahora: ' + q.mirando + '. Máximo: ' + q.pico + '. Entraron en total: ' + q.entraron + '. Mensajes: ' + q.mensajes + '.' + (SALA === 'ensayo' ? ' Esta es la sala de ensayo.' : '');
   const val = { estado: q.estado, oferta: q.oferta, chat: String(E.chat) };
   p.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('si', val[b.dataset.k] === b.dataset.v));
