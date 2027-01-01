@@ -78,6 +78,8 @@
   .escribir .boton{min-height:46px;padding:0 16px;font-size:15px}
   .escribir .quien{font-size:13px;color:var(--mudo);margin-bottom:7px}
   .escribir .quien button{border:0;background:none;color:var(--suave);text-decoration:underline;font-size:13px;cursor:pointer}
+  .escribir .datos{display:grid;gap:8px}.escribir .datos p{font-size:14px;color:var(--suave)}.escribir .datos input{width:100%}.escribir .quien a{color:var(--tinta)}
+  .dos{display:flex;gap:8px}.escribir .dos .boton{flex:1;padding:0 10px}
   .escribir .mal{font-size:13.5px;color:#FF9AA6;margin-top:7px}
 
   /* Solo el equipo */
@@ -141,8 +143,7 @@ const guardar = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
 const anotar = d => { try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: d, referencia: '' }); }catch(e){} };
 let YO = leer('cmm_vivo_id');
 if(!/^[A-Za-z0-9_-]{8,64}$/.test(YO)){ YO = 'v' + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''); guardar('cmm_vivo_id', YO); }
-let nombre = leer('cmm_vivo_nombre'), token = '', E = null, ultimo = 0, vista = '', video = null, corr = 0, reloj = null, turno = null, pidiendo = false;
-if(!nombre){ try{ nombre = String((JSON.parse(leer('cmm_lead') || 'null') || {}).nombre || '').trim().split(/\s+/)[0].slice(0, 30); }catch(e){} }
+let token = '', E = null, ultimo = 0, vista = '', video = null, corr = 0, reloj = null, turno = null, pidiendo = false;
 
 async function rpc(f, d){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
@@ -199,29 +200,61 @@ function pintarSala(){
 const pegado = () => { const l = $('#lista'); return l.scrollHeight - l.scrollTop - l.clientHeight < 90; };
 function alFinal(){ const l = $('#lista'); l.scrollTop = l.scrollHeight; $('#abajo').hidden = true; }
 
-function pintarEscribir(){
+// Para comentar: nombre, email y teléfono, o entrar con su cuenta. Para mirar no hace falta nada.
+let pidiendoDatos = false;
+const modoEscribir = () => E && !E.chat && !E.equipo ? 'pausa' : E && E.yo ? 'yo:' + E.yo : pidiendoDatos ? 'datos' : 'invitar';
+function pintarEscribir(foco){
   const z = $('#escribir'); if(!z) return;
-  if(E && !E.chat && !E.equipo){ z.dataset.q = 'pausa'; z.innerHTML = '<div class="quien">El chat está en pausa.</div>'; return; }
-  z.dataset.q = 'ok';
-  z.innerHTML = nombre
-    ? '<div class="quien">Comentás como ' + limpio(nombre) + '. <button type="button">Cambiar</button></div><form><input maxlength="300" placeholder="Escribí tu mensaje" aria-label="Tu mensaje" autocomplete="off" enterkeyhint="send"><button class="boton">Enviar</button></form><div class="mal" role="alert" hidden></div>'
-    : '<form><input maxlength="30" placeholder="Tu nombre, para comentar" aria-label="Tu nombre" autocomplete="given-name"><button class="boton">Comentar</button></form><div class="mal" role="alert" hidden></div>';
-  const f = z.querySelector('form'), i = f.querySelector('input'), mal = z.querySelector('.mal'), cambiar = z.querySelector('.quien button');
+  const q = modoEscribir(); z.dataset.q = q;
+  document.body.classList.toggle('escribiendo', q === 'datos');
+  const caja = '<div class="mal" role="alert" hidden></div>';
+  if(q === 'pausa'){ z.innerHTML = '<div class="quien">El chat está en pausa.</div>'; return; }
+  const LOGIN = '/login?volver=' + encodeURIComponent('/envivo' + (SALA === 'ensayo' ? '?sala=ensayo' : ''));
+  if(q === 'invitar'){
+    z.innerHTML = '<div class="dos"><button class="boton" type="button">Quiero comentar</button><a class="boton otro" href="' + LOGIN + '">Ya tengo cuenta</a></div>';
+    z.querySelector('button').onclick = () => { pidiendoDatos = true; pintarEscribir(true); };
+    return;
+  }
+  if(q === 'datos'){
+    let g = {}; try{ g = JSON.parse(leer('cmm_lead') || 'null') || JSON.parse(leer('cmm_aula') || 'null') || {}; }catch(e){}
+    z.innerHTML = '<form class="datos" novalidate><p>Dejá tus datos para comentar. En el chat solo se ve tu nombre.</p>' +
+      '<input name="nombre" maxlength="80" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name">' +
+      '<input name="email" type="email" inputmode="email" maxlength="120" placeholder="Tu email" aria-label="Tu email" autocomplete="email">' +
+      '<input name="tel" type="tel" inputmode="tel" maxlength="25" placeholder="Tu WhatsApp, ej. 0981 123 456" aria-label="Tu WhatsApp" autocomplete="tel">' +
+      '<div class="dos"><button class="boton">Entrar al chat</button><button class="boton otro" type="button">Ahora no</button></div>' + caja +
+      '<div class="quien">¿Ya tenés cuenta? <a href="' + LOGIN + '">Iniciar sesión</a></div></form>';
+    const f = z.querySelector('form'), mal = z.querySelector('.mal'), error = (t, c) => { mal.textContent = t; mal.hidden = !t; if(c) c.focus(); };
+    f.nombre.value = g.nombre || ''; f.email.value = g.email || ''; f.tel.value = g.whatsapp || '';
+    f.querySelector('.otro').onclick = () => { pidiendoDatos = false; pintarEscribir(); };
+    if(foco) (f.nombre.value ? f.querySelector('.boton') : f.nombre).focus();
+    f.onsubmit = async ev => {
+      ev.preventDefault(); error('');
+      const n = f.nombre.value.trim(), em = f.email.value.trim().toLowerCase(), t = f.tel.value.trim();
+      if(n.length < 2) return error('Poné tu nombre.', f.nombre);
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return error('Revisá tu email: parece que falta algo.', f.email);
+      { const av = typeof corregirEmailCampo === 'function' ? corregirEmailCampo(f.email) : ''; if(av) return error(av, f.email); }
+      if(t.replace(/\D/g, '').length < 7) return error('Revisá tu WhatsApp: parece que falta algo.', f.tel);
+      const b = f.querySelector('.boton'); b.disabled = true;
+      const r = await rpc('vivo_identificar', { p_sala: SALA, p_visitante: YO, p_nombre: n, p_email: em, p_telefono: t });
+      b.disabled = false;
+      if(!r || r.error) return error(r ? r.error : 'No se guardó. Revisá tu conexión y probá de nuevo.');
+      try{ guardar('cmm_lead', JSON.stringify(Object.assign({}, g, { nombre: n, email: em, whatsapp: t }))); }catch(e){}
+      anotar('Vivo: dejó sus datos para comentar');
+      pidiendoDatos = false; E.yo = r.nombre; pintarEscribir(true);
+    };
+    return;
+  }
+  z.innerHTML = '<div class="quien">Comentás como ' + limpio(E.yo) + '</div><form><input maxlength="300" placeholder="Escribí tu mensaje" aria-label="Tu mensaje" autocomplete="off" enterkeyhint="send"><button class="boton">Enviar</button></form>' + caja;
+  const f = z.querySelector('form'), i = f.querySelector('input'), mal = z.querySelector('.mal');
   const error = t => { mal.textContent = t; mal.hidden = !t; };
   i.onfocus = () => document.body.classList.add('escribiendo');
   i.onblur = () => setTimeout(() => document.body.classList.remove('escribiendo'), 200);
-  if(cambiar) cambiar.onclick = () => { nombre = ''; pintarEscribir(); $('#escribir input').focus(); };
+  if(foco) i.focus();
   f.onsubmit = async ev => {
     ev.preventDefault(); error('');
-    const t = i.value.trim();
-    if(!nombre){
-      if(t.length < 2) return error('Escribí tu nombre para comentar.');
-      if(/milena\s*machado|equipo/i.test(t) && !(E && E.equipo)) return error('Usá tu propio nombre.');
-      nombre = t; guardar('cmm_vivo_nombre', t); pintarEscribir(); return $('#escribir input').focus();
-    }
-    if(!t) return;
+    const t = i.value.trim(); if(!t) return;
     const b = f.querySelector('.boton'); b.disabled = true;
-    const r = await rpc('vivo_escribir', { p_sala: SALA, p_visitante: YO, p_nombre: nombre, p_texto: t });
+    const r = await rpc('vivo_escribir', { p_sala: SALA, p_visitante: YO, p_texto: t });
     b.disabled = false;
     if(!r || r.error) return error(r ? r.error : 'No salió. Revisá tu conexión y volvé a enviar.');
     i.value = ''; i.focus(); alFinal(); consultar();
@@ -301,7 +334,7 @@ async function consultar(){
   if(vista === 'sala'){
     $('#cartel').innerHTML = d.fase === 'vivo' ? '<span class="punto"></span>En vivo' : 'Empieza a las 19:30';
     $('#oferta').hidden = !d.oferta;
-    if(($('#escribir').dataset.q === 'pausa') !== (!d.chat && !d.equipo)) pintarEscribir();
+    if($('#escribir').dataset.q !== modoEscribir()) pintarEscribir();
     ponerVideo(); ponerMensajes();
   }
   ponerPanel();

@@ -752,7 +752,7 @@ async function reenviar2Pasos(){
     if(c && /^[\w-]{1,80}$/.test(c)) sessionStorage.setItem('cmm_volver_curso', c);
     // Venía a comprar: después de entrar vuelve a la compra
     const v = q.get('volver') || '';
-    if(/^\/checkout\?curso=[\w-]{1,80}(&pago=(unico|cuotas))?$/.test(v)) sessionStorage.setItem('cmm_volver_compra', v);
+    if(/^\/checkout\?curso=[\w-]{1,80}(&pago=(unico|cuotas))?$/.test(v) || /^\/envivo(\?sala=ensayo)?$/.test(v)) sessionStorage.setItem('cmm_volver_compra', v);
   }catch(e){}
 })();
 function destinoLogin(){
