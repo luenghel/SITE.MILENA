@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Clase en vivo con Milena Machado</title>
+<meta name="description" content="Lunes 4 de enero a las 19:30, hora de Paraguay. Gratis y sin registrarte.">
+<meta property="og:title" content="▶ Entrar a la clase en vivo">
+<meta property="og:description" content="Lunes 4 de enero, 19:30 (hora de Paraguay). Tocá acá y mirala. Con Milena Machado.">
+<meta property="og:image" content="https://www.milenacmm.com/img/og-vivo.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.milenacmm.com/envivo">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14090F">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="preconnect" href="https://pdwooahpyustbqlrvlxz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* CLASE EN VIVO ABIERTA · /envivo (cualquiera con el enlace) · /envivo?sala=ensayo para probar */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{--tinta:#FFF5F0;--suave:rgba(255,245,240,.76);--mudo:rgba(255,245,240,.58);--linea:rgba(255,245,240,.14);--oro:#FAC775;
+    font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;color:var(--tinta);min-height:100vh;min-height:100dvh;
+    background:#14090F radial-gradient(120% 60% at 50% 0%,#3A1220 0%,#14090F 62%) no-repeat;-webkit-font-smoothing:antialiased}
+  button,input,textarea{font-family:inherit;color:inherit}
+  [hidden]{display:none !important}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+  h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance}
+  .boton{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 26px;border:0;border-radius:13px;cursor:pointer;
+    font-size:16px;font-weight:700;color:#2E1108;text-decoration:none;background:linear-gradient(135deg,#F7CD7C,#DDA63F)}
+  .boton.otro{background:none;border:1px solid var(--linea);color:var(--tinta);font-weight:600}
+  .punto{width:9px;height:9px;border-radius:50%;background:#FF5F6E;flex:none}
+
+  /* Antes y después */
+  .espera{max-width:620px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 50px}
+  .espera .foto{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 18%;border-radius:20px;margin-bottom:26px;display:block}
+  .espera h1{font-size:clamp(38px,9vw,56px);margin-bottom:14px}
+  .espera p{font-size:17px;color:var(--suave);margin-bottom:22px;max-width:52ch}
+  .espera p b{color:var(--tinta)}
+  .reloj{display:flex;gap:10px;margin-bottom:26px}
+  .reloj div{flex:1;text-align:center;padding:14px 4px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+  .reloj b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:42px;line-height:1;color:var(--oro);font-variant-numeric:tabular-nums lining-nums}
+  .reloj span{font-size:13px;color:var(--mudo)}
+  .acciones{display:flex;flex-wrap:wrap;gap:10px}.acciones .boton{flex:1 1 220px}
+
+  /* La sala */
+  .sala{max-width:1320px;margin:0 auto;padding:18px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;gap:16px 20px;height:100vh;height:100dvh;min-height:560px}
+  .cab{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+  .cab h1{font-size:30px;flex:1}
+  .vivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+  .izq{min-height:0;overflow:auto}
+  .video{position:relative;aspect-ratio:16/9;max-height:calc(100dvh - 210px);width:100%;background:#000;border-radius:16px;overflow:hidden}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video .nada{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--suave);font-size:16px}
+  .pie-video{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--mudo);margin-top:10px}
+  .pie-video a{color:var(--suave)}
+  .oferta{display:flex;align-items:center;gap:18px;margin-top:14px;padding:18px 20px;border-radius:16px;background:#FFF5F0;color:#2A0D16}
+  .oferta div{flex:1}.oferta b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;line-height:1.1}
+  .oferta small{font-size:14px;color:#5c3a44}
+
+  .chat{min-height:0;display:flex;flex-direction:column;border:1px solid var(--linea);border-radius:16px;background:rgba(20,9,15,.55);overflow:hidden;position:relative}
+  .lista{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+  .lista .vacio{margin:auto;text-align:center;color:var(--mudo);font-size:15px;max-width:24ch}
+  .m{font-size:15px;line-height:1.42;overflow-wrap:anywhere}
+  .m b{color:var(--oro);font-weight:600;margin-right:6px}
+  .m.mio b{color:#9FE1CB}
+  .m.eq{padding:10px 12px;border-radius:12px;background:rgba(250,199,117,.13)}
+  .m.eq b::after{content:' (equipo)';font-weight:500}
+  .m button{float:right;border:0;background:none;color:var(--mudo);font-size:13px;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
+  .abajo{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;border:0;border-radius:99px;padding:9px 16px;background:var(--oro);color:#2E1108;font-weight:600;font-size:14px;cursor:pointer}
+  .escribir{border-top:1px solid var(--linea);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .escribir form{display:flex;gap:8px;align-items:center}
+  .escribir input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--linea);background:rgba(255,245,240,.07);font-size:16px}
+  .escribir input::placeholder{color:var(--mudo)}
+  .escribir .boton{min-height:46px;padding:0 16px;font-size:15px}
+  .escribir .quien{font-size:13px;color:var(--mudo);margin-bottom:7px}
+  .escribir .quien button{border:0;background:none;color:var(--suave);text-decoration:underline;font-size:13px;cursor:pointer}
+  .escribir .mal{font-size:13.5px;color:#FF9AA6;margin-top:7px}
+
+  /* Solo el equipo */
+  .panel{position:fixed;left:14px;bottom:14px;z-index:20;width:340px;max-width:calc(100vw - 28px);background:#0E2A22;border:1px solid #2f6b56;border-radius:16px;font-size:14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .panel summary{padding:13px 16px;cursor:pointer;font-weight:600}
+  .panel .in{padding:0 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-height:70dvh;overflow:auto}
+  .panel label{display:block;margin-bottom:5px;color:#bfe3d6}
+  .panel .fila{display:flex;gap:6px}
+  .panel input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid #2f6b56;background:#0a1f19;padding:0 11px;font-size:16px}
+  .panel button{flex:1;min-width:0;min-height:40px;border-radius:10px;border:1px solid #2f6b56;background:none;cursor:pointer;font-size:13.5px;padding:4px 8px}
+  .panel button.si{background:#9FE1CB;color:#08251c;font-weight:600}
+  .panel .ok{color:#9FE1CB;min-height:20px}
+
+  @media(max-width:900px){
+    .sala{display:flex;flex-direction:column;gap:0;padding:0;min-height:0}
+    .cab{padding:calc(9px + env(safe-area-inset-top,0px)) 14px 9px}.cab h1{font-size:20px}
+    .vivo{font-size:13px}
+    .izq{flex:none;overflow:visible}
+    .video{border-radius:0;max-height:42dvh}
+    .pie-video{margin:0;padding:7px 14px;font-size:13px}
+    .oferta{margin:0;border-radius:0;padding:11px 14px;gap:12px}.oferta b{font-size:19px}.oferta small{display:none}
+    .oferta .boton{min-height:44px;padding:8px 14px;font-size:14.5px}
+    .chat{flex:1;border:0;border-top:1px solid var(--linea);border-radius:0}
+    .lista{padding:12px 14px}
+    .panel{top:calc(50px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:10px}.panel:not([open]){width:auto}
+    .escribiendo .oferta,.escribiendo .pie-video{display:none}
+  }
+  @media(max-height:480px) and (orientation:landscape){.sala{display:block;height:auto}.cab,.pie-video{display:none}.video{max-height:none;height:100dvh;aspect-ratio:auto}.chat{height:100dvh}}
+</style>
+<!-- Meta Pixel (BM 1 - Luenyo) -->
+<script>
+window.__cmmPx='1036765590609432';
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1036765590609432');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1036765590609432&ev=PageView&noscript=1"/></noscript>
+<!-- Fin Meta Pixel -->
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ═══ LO QUE SE CAMBIA ══════════════════════════════════════════════
+const GRUPO = 'https://chat.whatsapp.com/HyHE7rhGr4oFlBEbgL5SVP';
+const VENTA = '/cmm?origen=VIVO';
+const CADA  = 3000;       // cada cuánto se actualiza el chat (milisegundos)
+// El enlace de YouTube, empezar, terminar y mostrar la oferta: en el panel verde
+// de esta misma página, entrando con una cuenta del equipo.
+// ═══════════════════════════════════════════════════════════════════
+const URL_SB = 'https://pdwooahpyustbqlrvlxz.supabase.co', CLAVE = 'sb_publishable_3ED52aGMAAPuOTnFGRWM1Q_IHjmgmOp';
+const SALA = new URLSearchParams(location.search).get('sala') === 'ensayo' ? 'ensayo' : 'md';
+const app = document.getElementById('app');
+const $ = s => app.querySelector(s);
+const limpio = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const leer = k => { try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } };
+const guardar = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+const anotar = d => { try{ if(typeof anotarEvento === 'function') anotarEvento('clic', { detalle: d, referencia: '' }); }catch(e){} };
+let YO = leer('cmm_vivo_id');
+if(!/^[A-Za-z0-9_-]{8,64}$/.test(YO)){ YO = 'v' + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''); guardar('cmm_vivo_id', YO); }
+let nombre = leer('cmm_vivo_nombre'), token = '', E = null, ultimo = 0, vista = '', video = null, corr = 0, reloj = null, turno = null, pidiendo = false;
+if(!nombre){ try{ nombre = String((JSON.parse(leer('cmm_lead') || 'null') || {}).nombre || '').trim().split(/\s+/)[0].slice(0, 30); }catch(e){} }
+
+async function rpc(f, d){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+  try{
+    const r = await fetch(URL_SB + '/rest/v1/rpc/' + f, { method: 'POST', signal: ctl.signal, body: JSON.stringify(d),
+      headers: { apikey: CLAVE, Authorization: 'Bearer ' + (token || CLAVE), 'Content-Type': 'application/json' } });
+    if(r.status === 401 && token) token = '';
+    return r.ok ? await r.json() : null;
+  }catch(e){ return null; }finally{ clearTimeout(t); }
+}
+function idYoutube(u){
+  const m = String(u || '').match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/|video\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+// Sin YouTube: enlace del reproductor de Cloudflare Stream
+const esCloudflare = u => /^https:\/\/([a-z0-9-]+\.cloudflarestream\.com|iframe\.videodelivery\.net)\/[\w\/?=&.-]+$/i.test(String(u || '').trim());
+
+// ─── Antes y después ───
+const FOTO = '<img class="foto" src="/img/venta/milena-sonrisa.webp" alt="Milena Machado">';
+function pintarAntes(){
+  const ini = new Date(E.empieza), fin = new Date(ini.getTime() + 72e5), z = d => d.toISOString().replace(/[-:]|\.\d+/g, '');
+  const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Clase en vivo con Milena Machado') +
+    '&dates=' + z(ini) + '/' + z(fin) + '&details=' + encodeURIComponent('Entrá por acá: https://www.milenacmm.com/envivo');
+  app.innerHTML = '<div class="espera">' + FOTO + '<h1>Nos vemos en vivo el lunes 4 de enero</h1>' +
+    '<p>A las <b>19:30, hora de Paraguay</b>. La clase se abre acá mismo: volvé a este enlace y entrás directo, sin registrarte.</p>' +
+    '<div class="reloj" role="timer">' + ['días', 'horas', 'min', 'seg'].map(x => '<div><b>0</b><span>' + x + '</span></div>').join('') + '</div>' +
+    '<div class="acciones"><a class="boton" href="' + GRUPO + '" target="_blank" rel="noopener">Entrar al grupo de WhatsApp</a>' +
+    '<a class="boton otro" href="' + limpio(cal) + '" target="_blank" rel="noopener">Agendar en mi calendario</a></div></div>';
+  const tic = () => {
+    const s = Math.max(0, Math.floor((new Date(E.empieza) - Date.now() - corr) / 1000)), v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    app.querySelectorAll('.reloj b').forEach((b, i) => { b.textContent = i ? String(v[i]).padStart(2, '0') : v[i]; });
+  };
+  tic(); reloj = setInterval(tic, 1000);
+}
+function pintarFin(){
+  app.innerHTML = '<div class="espera">' + FOTO + '<h1>La clase en vivo ya terminó</h1><p>Gracias por estar. Las inscripciones al CMM están abiertas hasta el <b>lunes 11 de enero a las 23:59</b>.</p>' +
+    '<div class="acciones"><a class="boton" href="' + VENTA + '" onclick="anotar(\'Vivo: fue al CMM al terminar\')">Quiero entrar al CMM</a>' +
+    '<a class="boton otro" href="' + GRUPO + '" target="_blank" rel="noopener">Entrar al grupo de WhatsApp</a></div></div>';
+}
+
+// ─── La sala ───
+function pintarSala(){
+  app.innerHTML = '<div class="sala"><header class="cab"><h1>' + limpio(E.titulo) + '</h1><span class="vivo" id="cartel"></span></header>' +
+    '<section class="izq"><div class="video" id="video"></div><div class="pie-video"><span>Si no escuchás, subí el volumen del video.</span><a id="afuera" target="_blank" rel="noopener" hidden>¿No se ve? Abrir en YouTube</a></div>' +
+    '<div class="oferta" id="oferta" hidden><div><b>Las inscripciones al CMM están abiertas</b><small>Se abre en otra pestaña y la clase sigue acá.</small></div>' +
+    '<a class="boton" href="' + VENTA + '" target="_blank" rel="noopener" onclick="anotar(\'Vivo: tocó Quiero entrar al CMM\')">Quiero entrar al CMM</a></div></section>' +
+    '<section class="chat" aria-label="Chat"><div class="lista" id="lista" role="log"><div class="vacio">Contanos desde dónde nos mirás y a qué te dedicás.</div></div>' +
+    '<button class="abajo" id="abajo" type="button" hidden>Ver mensajes nuevos</button><div class="escribir" id="escribir"></div></section></div>';
+  $('#abajo').onclick = alFinal;
+  $('#lista').addEventListener('scroll', () => { if(pegado()) $('#abajo').hidden = true; }, { passive: true });
+  ultimo = 0; video = null; pintarEscribir();
+}
+const pegado = () => { const l = $('#lista'); return l.scrollHeight - l.scrollTop - l.clientHeight < 90; };
+function alFinal(){ const l = $('#lista'); l.scrollTop = l.scrollHeight; $('#abajo').hidden = true; }
+
+function pintarEscribir(){
+  const z = $('#escribir'); if(!z) return;
+  if(E && !E.chat && !E.equipo){ z.dataset.q = 'pausa'; z.innerHTML = '<div class="quien">El chat está en pausa.</div>'; return; }
+  z.dataset.q = 'ok';
+  z.innerHTML = nombre
+    ? '<div class="quien">Comentás como ' + limpio(nombre) + '. <button type="button">Cambiar</button></div><form><input maxlength="300" placeholder="Escribí tu mensaje" aria-label="Tu mensaje" autocomplete="off" enterkeyhint="send"><button class="boton">Enviar</button></form><div class="mal" role="alert" hidden></div>'
+    : '<form><input maxlength="30" placeholder="Tu nombre, para comentar" aria-label="Tu nombre" autocomplete="given-name"><button class="boton">Comentar</button></form><div class="mal" role="alert" hidden></div>';
+  const f = z.querySelector('form'), i = f.querySelector('input'), mal = z.querySelector('.mal'), cambiar = z.querySelector('.quien button');
+  const error = t => { mal.textContent = t; mal.hidden = !t; };
+  i.onfocus = () => document.body.classList.add('escribiendo');
+  i.onblur = () => setTimeout(() => document.body.classList.remove('escribiendo'), 200);
+  if(cambiar) cambiar.onclick = () => { nombre = ''; pintarEscribir(); $('#escribir input').focus(); };
+  f.onsubmit = async ev => {
+    ev.preventDefault(); error('');
+    const t = i.value.trim();
+    if(!nombre){
+      if(t.length < 2) return error('Escribí tu nombre para comentar.');
+      if(/milena\s*machado|equipo/i.test(t) && !(E && E.equipo)) return error('Usá tu propio nombre.');
+      nombre = t; guardar('cmm_vivo_nombre', t); pintarEscribir(); return $('#escribir input').focus();
+    }
+    if(!t) return;
+    const b = f.querySelector('.boton'); b.disabled = true;
+    const r = await rpc('vivo_escribir', { p_sala: SALA, p_visitante: YO, p_nombre: nombre, p_texto: t });
+    b.disabled = false;
+    if(!r || r.error) return error(r ? r.error : 'No salió. Revisá tu conexión y volvé a enviar.');
+    i.value = ''; i.focus(); alFinal(); consultar();
+  };
+}
+function ponerMensajes(){
+  const l = $('#lista'), abajo = pegado();
+  let nuevos = 0;
+  (E.mensajes || []).forEach(m => {
+    if(m.id <= ultimo) return;
+    ultimo = m.id; nuevos++;
+    const v = l.querySelector('.vacio'); if(v) v.remove();
+    const d = document.createElement('div');
+    d.className = 'm' + (m.e ? ' eq' : m.mio ? ' mio' : ''); d.dataset.id = m.id;
+    d.innerHTML = (E.equipo ? '<button type="button">Borrar</button>' : '') + '<b>' + limpio(m.n) + '</b>' + limpio(m.t);
+    if(E.equipo) d.querySelector('button').onclick = () => { d.remove(); controlar({ ocultar: m.id }); };
+    l.appendChild(d);
+  });
+  (E.ocultos || []).forEach(id => { const d = l.querySelector('[data-id="' + id + '"]'); if(d) d.remove(); });
+  while(l.children.length > 250) l.firstChild.remove();
+  if(nuevos){ if(abajo) alFinal(); else $('#abajo').hidden = false; }
+}
+function ponerVideo(){
+  const cf = esCloudflare(E.youtube) ? E.youtube.trim() : '', id = cf || idYoutube(E.youtube), caja = $('#video');
+  if(video === (id || 'nada')) return;
+  video = id || 'nada';
+  caja.innerHTML = id
+    ? '<iframe title="Clase en vivo" src="' + (cf ? limpio(cf) : 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+    : '<div class="nada">Ya casi empezamos. El video aparece acá solo, no hace falta recargar.</div>';
+  const a = $('#afuera'); a.hidden = !id || !!cf; if(id && !cf) a.href = 'https://www.youtube.com/watch?v=' + id;
+}
+
+// ─── El equipo ───
+async function controlar(c){ const r = await rpc('vivo_controlar', { p_sala: SALA, p_cambios: c }); await consultar(); return !!(r && r.ok); }
+function ponerPanel(){
+  let p = document.getElementById('panel');
+  if(!E.equipo){ if(p) p.remove(); return; }
+  if(!p){
+    p = document.createElement('details'); p.id = 'panel'; p.className = 'panel';
+    p.innerHTML = '<summary></summary><div class="in"><div data-n></div>' +
+      '<form><label for="yt">Enlace de YouTube</label><div class="fila"><input id="yt" placeholder="https://youtube.com/live/..."><button style="flex:0 0 84px">Guardar</button></div></form>' +
+      [['estado', 'La clase', [['auto', 'Automático'], ['vivo', 'Abrir ahora'], ['fin', 'Terminar']]], ['oferta', 'Botón del CMM', [['auto', 'A las 20:00'], ['si', 'Mostrar'], ['no', 'Ocultar']]], ['chat', 'Chat', [['true', 'Abierto'], ['false', 'En pausa']]]]
+        .map(g => '<div><label>' + g[1] + '</label><div class="fila">' + g[2].map(o => '<button type="button" data-k="' + g[0] + '" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div>').join('') +
+      '<div class="ok" role="status"></div></div>';
+    document.body.appendChild(p);
+    const ok = t => { p.querySelector('.ok').textContent = t; };
+    p.querySelector('#yt').value = E.youtube || '';
+    p.querySelector('form').onsubmit = async ev => {
+      ev.preventDefault(); const u = p.querySelector('#yt').value.trim();
+      if(u && !idYoutube(u) && !esCloudflare(u)) return ok('Ese enlace no parece de un video de YouTube.');
+      ok(await controlar({ youtube: u }) ? 'Enlace guardado.' : 'No se guardó. Probá de nuevo.');
+    };
+    p.querySelectorAll('[data-k]').forEach(b => { b.onclick = async () => {
+      const k = b.dataset.k; ok(await controlar({ [k]: k === 'chat' ? b.dataset.v === 'true' : b.dataset.v }) ? 'Guardado.' : 'No se guardó. Probá de nuevo.');
+    }; });
+  }
+  const q = E.equipo;
+  p.querySelector('summary').textContent = 'Equipo: ' + q.mirando + ' mirando';
+  p.querySelector('[data-n]').textContent = 'Máximo juntas: ' + q.pico + '. Entraron en total: ' + q.entraron + '. Mensajes: ' + q.mensajes + '.' + (SALA === 'ensayo' ? ' Esta es la sala de ensayo.' : '');
+  const val = { estado: q.estado, oferta: q.oferta, chat: String(E.chat) };
+  p.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('si', val[b.dataset.k] === b.dataset.v));
+}
+
+// ─── Actualizar ───
+async function consultar(){
+  if(pidiendo) return; pidiendo = true;
+  const d = await rpc('vivo_estado', { p_sala: SALA, p_visitante: YO, p_desde: ultimo });
+  pidiendo = false;
+  if(!d || d.error){ if(!E && !vista) app.innerHTML = '<div class="espera"><h1>Abriendo la clase</h1><p>Si tarda, revisá tu conexión.</p></div>'; return; }
+  E = d; corr = new Date(d.ahora) - Date.now();
+  const nueva = d.fase === 'antes' ? 'antes' : d.fase === 'fin' ? 'fin' : 'sala';
+  if(nueva !== vista){
+    clearInterval(reloj); vista = nueva;
+    nueva === 'antes' ? pintarAntes() : nueva === 'fin' ? pintarFin() : pintarSala();
+    if(nueva === 'sala') anotar('Entró a la clase en vivo' + (SALA === 'ensayo' ? ' (ensayo)' : ''));
+  }
+  if(vista === 'sala'){
+    $('#cartel').innerHTML = d.fase === 'vivo' ? '<span class="punto"></span>En vivo' : 'Empieza a las 19:30';
+    $('#oferta').hidden = !d.oferta;
+    if(($('#escribir').dataset.q === 'pausa') !== (!d.chat && !d.equipo)) pintarEscribir();
+    ponerVideo(); ponerMensajes();
+  }
+  ponerPanel();
+}
+function seguir(){
+  clearTimeout(turno);
+  let ms = document.hidden ? 20000 : CADA;
+  if(vista === 'antes'){ const f = new Date(E.empieza) - 9e5 - Date.now() - corr; ms = f > 0 ? Math.min(6e4, f + Math.random() * 4000) : 4000; }
+  if(vista === 'fin') ms = 60000;
+  turno = setTimeout(async () => { await consultar(); seguir(); }, ms * (.9 + Math.random() * .2));
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) consultar().then(seguir); });
+consultar().then(seguir);
+// Si es alguien del equipo con la sesión abierta, aparece el panel verde
+async function sesion(){ try{ if(typeof sb !== 'undefined' && sb){ const { data } = await sb.auth.getSession(); const t = data && data.session ? data.session.access_token : ''; if(t !== token){ token = t; consultar(); } return true; } }catch(e){} return false; }
+(async function espera(n){ if(!(await sesion()) && n < 20) setTimeout(() => espera(n + 1), 500); })(0);
+setInterval(sesion, 60000);
+</script>
+<script src="/supabase-config.js" defer></script>
+</body>
+</html>
