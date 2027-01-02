@@ -802,7 +802,7 @@ function mostrarFinDeMuestra(){
   } else if(curso.tipo_acceso === 'dias' && curso.dias_acceso){
     const meses = Math.round(curso.dias_acceso / 30);
     items.push(meses >= 12
-      ? (Math.round(curso.dias_acceso / 365)) + ' año(s) de acceso'
+      ? (Math.round(curso.dias_acceso / 365) === 1 ? 'Un año de acceso' : Math.round(curso.dias_acceso / 365) + ' años de acceso')
       : meses + ' meses de acceso');
   } else {
     items.push('Acceso de por vida');

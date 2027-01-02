@@ -509,7 +509,7 @@ fbq('track', 'PageView');
           </div>
           <div class="compra-includes-item">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5DCAA5" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-            Acceso de por vida
+            Acceso al curso
           </div>
           <div class="compra-includes-item">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5DCAA5" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -606,7 +606,14 @@ function aplicarDatosCurso(curso) {
       }
       items.push(texto);
     }
-    items.push('Acceso de por vida');
+    if (curso.tipo_acceso === 'fecha' && curso.acceso_hasta_fecha) {
+      items.push('Acceso hasta el ' + new Date(curso.acceso_hasta_fecha).toLocaleDateString('es-PY', { day: 'numeric', month: 'long' }));
+    } else if (curso.tipo_acceso === 'dias' && curso.dias_acceso) {
+      const anios = Math.round(curso.dias_acceso / 365);
+      items.push(curso.dias_acceso >= 360 ? 'Acceso por ' + (anios === 1 ? 'un año' : anios + ' años') : 'Acceso por ' + curso.dias_acceso + ' días');
+    } else {
+      items.push('Acceso de por vida');
+    }
     items.push('Comunidad privada CMM');
     items.push('Garantía de 7 días');
 
